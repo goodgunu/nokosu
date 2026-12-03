@@ -3,14 +3,25 @@ import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal-page";
 import { PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
 import { CONTACT_EMAIL } from "@/lib/legal";
+import { JsonLd, buildFaqJsonLd, canonicalMetadata } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: "よくある質問・料金と保存について",
   description: "のこすの料金（無料）、保存できる件数と保存期間、対応するURL、通知の止め方、退会とデータ削除、写真の扱いについてのよくある質問です。",
-  alternates: { canonical: "/faq" },
+  ...canonicalMetadata("/faq"),
 };
 
 const FAQ_UPDATED = "2026年12月3日";
+
+// 検索エンジン向けの FAQPage（画面の質問と同じ内容を、文字だけで短くまとめたもの）
+const FAQ_JSON_LD = buildFaqJsonLd([
+  { question: "料金はかかりますか？", answer: "無料で使えます。有料プランはなく、有料プランへの自動移行もありません。" },
+  { question: "保存できる件数と保存期間は？", answer: `保存できる車の台数に上限はありません。写真は1台につき${PHOTO_KEEP_LIMIT}枚まで選んで残せます。保存期間に期限はなく、ご自身で削除しないかぎりアカウントに残ります。` },
+  { question: "どのサイトの、どんなURLに対応していますか？", answer: "カーセンサー・グーネット・カババ・ヤフオク（自動車の中古車・新車カテゴリ）の、中古車1台ごとの詳細ページのURLに対応しています。一覧や検索結果のページは保存できません。" },
+  { question: "LINE通知を止めるには？", answer: "ログイン後の一覧の下にある「LINE通知」のスイッチをオフにします。1台だけ止めるときは、その車の♡を押してお気に入りから外します。" },
+  { question: "退会したい・データを消したいときは？", answer: `保存した車は1台ずつ詳細画面のメニューから削除できます。退会やアカウントに残る情報の削除は ${CONTACT_EMAIL} へご連絡ください。ご本人であることを確認したうえで削除します。` },
+  { question: "写真はどう扱われますか？", answer: "保存のときに選んだ写真を、のこすの保存先にアカウントごとに保管します。写真はご自身のアカウントでだけ見られます（Xで共有した車は、共有ページのURLを知っている人も見られます）。" },
+]);
 
 // JSオフ・視差効果オフでも読めるよう、開閉はネイティブの details / summary だけを使う（クライアントJSなし）
 function Item({ id, q, children }: { id: string; q: string; children: React.ReactNode }) {
@@ -32,6 +43,7 @@ function Code({ children }: { children: React.ReactNode }) {
 export default function FaqPage() {
   return (
     <LegalPage title="よくある質問・料金と保存について" updated={FAQ_UPDATED}>
+      <JsonLd data={FAQ_JSON_LD} />
       <Section title="料金と保存について">
         <dl className="grid gap-3 sm:grid-cols-3" data-faq="pricing">
           <div className="rounded-2xl border bg-white p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }}>
@@ -77,7 +89,7 @@ export default function FaqPage() {
           <Item id="delete" q="退会したい・データを消したいときは？">
             <p>保存した車は、1台ずつ詳細画面のメニューから「削除」できます。削除すると、その車の文章・メモ・保存した写真がアカウントから消え、Xで共有していた共有ページも止まります。書き出していなければ元に戻せません。</p>
             <p>アプリの中には、アカウントそのものを消す（退会する）ボタンはまだありません。退会やアカウントに残る情報の削除を希望される場合は、<a href={`mailto:${CONTACT_EMAIL}`} className="underline" style={{ color: "#9C3D12" }}>{CONTACT_EMAIL}</a> へご連絡ください。ご本人であることを確認したうえで削除します（<Link href="/privacy" className="underline" style={{ color: "#9C3D12" }}>プライバシーポリシー</Link>の「開示・訂正・削除のご依頼」）。</p>
-            <p>ログアウトしても、保存したデータは消えません。消す前に手元へ残したいときは、一覧の「書き出し・読み込み」から写真ごとファイルに書き出せます。</p>
+            <p>ログアウトしても、保存したデータは消えません。消す前に手元へ残したいときは、一覧の「書き出し・読み込み」から写真ごとファイルに書き出せるほか、車の一覧をCSV（Excelで開けます）でも書き出せます。</p>
           </Item>
 
           <Item id="photos" q="写真はどう扱われますか？">

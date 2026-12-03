@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { canonicalMetadata } from "@/components/json-ld";
 import { LegalPage, Section } from "@/components/legal-page";
 import { CONTACT_EMAIL, LEGAL_UPDATED, OPERATOR_NAME } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "プライバシーポリシー" };
+export const metadata: Metadata = { title: "プライバシーポリシー", ...canonicalMetadata("/privacy") };
 
 export default function PrivacyPage() {
   return (
