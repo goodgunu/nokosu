@@ -69,7 +69,7 @@ export function LandingPage() {
             <button
               type="button"
               className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs font-bold sm:px-4 sm:text-sm"
-              style={{ background: "#FFFFFF", color: "#9C3D12" }}
+              style={{ background: "#FFFFFF", color: "#7A2E0B" }}
               data-control="header-other"
               onClick={() => openLogin()}
             >
@@ -105,7 +105,7 @@ export function LandingPage() {
         </div>
         <div className="mx-auto grid max-w-6xl items-center gap-4 px-4 pt-5 pb-8 sm:gap-6 sm:px-7 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] lg:gap-8">
           <Reveal variant="fade-up" immediate index={1}>
-            <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "#9C3D12" }}>
+            <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "#7A2E0B" }}>
               掲載が終わる前に
             </p>
             <h1 className="mt-2 text-[1.7rem] leading-snug font-bold tracking-tight sm:text-4xl">
@@ -132,13 +132,13 @@ export function LandingPage() {
               <button
                 type="button"
                 className="inline-flex h-11 items-center text-xs font-bold underline underline-offset-4 sm:text-sm"
-                style={{ color: "#9C3D12" }}
+                style={{ color: "#7A2E0B" }}
                 onClick={() => openLogin()}
               >
                 メール・Googleなどでログイン
               </button>
             </div>
-            <p className="mt-2 text-xs leading-5 sm:mt-3 sm:text-sm sm:leading-6" style={{ color: "#9C3D12" }}>
+            <p className="mt-2 text-xs leading-5 sm:mt-3 sm:text-sm sm:leading-6" style={{ color: "#7A2E0B" }}>
               カーセンサー・グーネットなどの共有ボタンから、公式LINE「のこす」に送っても残せます。
             </p>
           </Reveal>
@@ -169,7 +169,7 @@ export function LandingPage() {
             <p className="text-sm font-bold">対応サイト</p>
             <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="対応サイト" data-landing="sites">
               {SITES.map((site) => (
-                <li key={site} className="rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: "#FFF1E6", color: "#9C3D12" }}>
+                <li key={site} className="rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: "#FFF1E6", color: "#7A2E0B" }}>
                   {site}
                 </li>
               ))}
@@ -248,17 +248,17 @@ export function LandingPage() {
           <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-lg lg:mx-0" style={{ color: "#1C1917" }} data-promo-card>
             <div className="relative aspect-[16/10] w-full">
               <Image src="/gtr-hero-3.jpg" alt="例のオレンジのGT-R" fill sizes="(min-width: 1024px) 384px, 90vw" className="object-cover" style={{ objectPosition: "30% 50%" }} />
-              <span className="absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow" style={{ background: "#E7692F" }}>例</span>
+              <span className="absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-xs font-bold text-white shadow" style={{ background: "#E7692F" }}>例</span>
             </div>
             <div className="border-t-2 p-4" style={{ borderTopColor: "#E7692F" }}>
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium" style={{ color: "#6B6560" }}>日産</p>
-                <span className="text-[11px]" style={{ color: "#6B6560" }}>今朝の確認</span>
+                <p className="text-xs font-medium" style={{ color: "#44403C" }}>日産</p>
+                <span className="text-xs" style={{ color: "#44403C" }}>今朝の確認</span>
               </div>
               <p className="mt-0.5 text-[17px] leading-snug font-bold">GT-R プレミアムエディション</p>
               <Reveal variant="fade" className="pd">
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="text-[11px] font-bold" style={{ color: "#6B6560" }}>支払総額</span>
+                  <span className="text-xs font-bold" style={{ color: "#44403C" }}>支払総額</span>
                   <span className="pd-old text-base font-bold tabular-nums line-through decoration-2" style={{ color: "#57534E" }}>1,280万円</span>
                   <span className="pd-arrow text-[20px] font-bold" style={{ color: "#E7692F" }} aria-hidden>→</span>
                   <span className="pd-new text-[2rem] leading-none font-extrabold tabular-nums" style={{ color: "#E7692F" }}>1,270<span className="text-sm font-bold" style={{ color: "#1C1917" }}>万円</span></span>
@@ -267,7 +267,7 @@ export function LandingPage() {
                   10万円値下げ
                 </p>
               </Reveal>
-              <p className="mt-2.5 text-xs leading-5" style={{ color: "#6B6560" }}>※ 表示のイメージです。実際の金額ではありません。</p>
+              <p className="mt-2.5 text-xs leading-5" style={{ color: "#44403C" }}>※ 表示のイメージです。実際の金額ではありません。</p>
             </div>
           </div>
         </Stagger>
@@ -294,7 +294,7 @@ export function LandingPage() {
           }}
         >
           <div className="w-full max-w-sm rounded-2xl bg-white p-5">
-            <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "#9C3D12" }}>ログイン・新規登録</p>
+            <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "#7A2E0B" }}>ログイン・新規登録</p>
             <h2 className="mt-1 text-lg font-bold">のこすをはじめる</h2>
             <p className="text-muted-foreground mt-1 mb-4 text-xs leading-5">はじめての方は、そのまま登録されます。登録済みの方はそのままログインできます。</p>
             <LoginOptions />
@@ -315,7 +315,7 @@ export function LandingPage() {
                   <Icon className="size-[18px]" aria-hidden />
                 </span>
                 <p className="mt-2.5 text-sm font-bold">{title}</p>
-                <p className="mt-1 text-xs leading-5" style={{ color: "#6B6560" }}>{body}</p>
+                <p className="mt-1 text-xs leading-5" style={{ color: "#44403C" }}>{body}</p>
               </li>
             ))}
           </Stagger>
@@ -356,26 +356,26 @@ export function LandingPage() {
           <h2 className="text-lg font-bold">料金と保存について</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border bg-white p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }}>
-              <dt className="text-sm font-bold" style={{ color: "#9C3D12" }}>料金</dt>
+              <dt className="text-sm font-bold" style={{ color: "#7A2E0B" }}>料金</dt>
               <dd className="text-muted-foreground mt-1 text-xs leading-6">
                 無料で使えます。有料プランへの自動移行はありません。
               </dd>
             </div>
             <div className="rounded-2xl border bg-white p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }}>
-              <dt className="text-sm font-bold" style={{ color: "#9C3D12" }}>保存件数・保存期間</dt>
+              <dt className="text-sm font-bold" style={{ color: "#7A2E0B" }}>保存件数・保存期間</dt>
               <dd className="text-muted-foreground mt-1 text-xs leading-6">
                 保存件数の上限はなく、ご自身で削除しないかぎり写真やメモも含めてアカウントに残ります。
               </dd>
             </div>
             <div className="rounded-2xl border bg-white p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }}>
-              <dt className="text-sm font-bold" style={{ color: "#9C3D12" }}>毎朝の確認とLINE通知</dt>
+              <dt className="text-sm font-bold" style={{ color: "#7A2E0B" }}>毎朝の確認とLINE通知</dt>
               <dd className="text-muted-foreground mt-1 text-xs leading-6">
                 毎朝7時ごろに価格と掲載状況を自動確認します。LINE通知は、お気に入り（♡）に入れた車だけ1日1通にまとめて届きます。
               </dd>
             </div>
           </dl>
           <p className="mt-3 text-sm">
-            <a href="/faq" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4" style={{ color: "#9C3D12" }} data-landing="faq-link">
+            <a href="/faq" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4" style={{ color: "#7A2E0B" }} data-landing="faq-link">
               よくある質問・料金と保存について詳しく見る
             </a>
           </p>

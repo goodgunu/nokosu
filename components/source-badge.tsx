@@ -13,7 +13,7 @@ export function SourceBadge({ record }: { record: { source?: string; id?: string
   return (
     <span
       data-source={source}
-      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-bold leading-none ${SOURCE_BADGE_CLASS[source]}`}
+      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-bold leading-none ${SOURCE_BADGE_CLASS[source]}`}
     >
       {SOURCE_LABEL[source]}
     </span>

@@ -75,7 +75,7 @@ export function CheckLogCard() {
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground mt-2 text-[11px] leading-5">時刻はすべて日本時間です。LINEのお知らせはお気に入り（♡）の車だけ、1日1通にまとめて届きます。</p>
+          <p className="text-muted-foreground mt-2 text-xs leading-5">時刻はすべて日本時間です。LINEのお知らせはお気に入り（♡）の車だけ、1日1通にまとめて届きます。</p>
         </Collapse>
       )}
     </section>

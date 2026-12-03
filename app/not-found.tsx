@@ -22,9 +22,9 @@ export default function NotFound() {
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-5 py-16 text-center">
-        <p className="text-sm font-bold tracking-[0.14em]" style={{ color: "#9C3D12" }}>404</p>
+        <p className="text-sm font-bold tracking-[0.14em]" style={{ color: "#7A2E0B" }}>404</p>
         <h1 className="mt-2 text-2xl leading-snug font-bold sm:text-3xl">ページが見つかりません</h1>
-        <p className="mt-3 text-left text-sm leading-7 sm:text-center" style={{ color: "#57534E" }}>
+        <p className="mt-3 text-left text-sm leading-7 sm:text-center" style={{ color: "#44403C" }}>
           URLが間違っているか、共有が取り消された可能性があります。トップページからもう一度お試しください。
         </p>
         <Link
@@ -35,7 +35,9 @@ export default function NotFound() {
           トップへ戻る
         </Link>
       </main>
-      <footer className="px-4 py-4 text-center text-xs" style={{ color: "#6B6560" }}>
+      <footer className="px-4 py-4 text-center text-xs" style={{ color: "#44403C" }}>
+        <Link href="/faq" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">よくある質問</Link>
+        <Link href="/contact" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">お問い合わせ</Link>
         <Link href="/privacy" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">プライバシーポリシー</Link>
         <Link href="/terms" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">利用規約</Link>
       </footer>

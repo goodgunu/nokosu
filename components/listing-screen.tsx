@@ -359,7 +359,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         )}
         <div className={`mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 ${endInfo ? "text-sm opacity-80" : ""}`}>
           <p className="flex items-baseline gap-1 leading-none">
-            <span className={`text-muted-foreground font-bold ${sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "text-[15px]" : "text-[11px]"}`}>{sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "現在の" : ""}{record.totalPrice ? "支払総額" : "車両本体"}</span>
+            <span className={`text-muted-foreground font-bold ${sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "text-[15px]" : "text-xs"}`}>{sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "現在の" : ""}{record.totalPrice ? "支払総額" : "車両本体"}</span>
             <PriceNumber display={record.totalPrice || record.basePrice} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" />
             {showsMan(record.totalPrice || record.basePrice) && <span className="text-sm font-bold">万円</span>}
           </p>
@@ -409,7 +409,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             <dl className="mt-2 grid grid-cols-2 rounded-xl border bg-card px-4 shadow-sm">
               {keyFacts.map((item, index) => (
                 <div key={item.label} className={`border-b py-2 ${index % 2 === 1 ? "border-l pl-3" : "pr-3"}`}>
-                  <dt className="text-muted-foreground text-[11px]">{item.label}</dt>
+                  <dt className="text-muted-foreground text-xs">{item.label}</dt>
                   <dd className="mt-0.5 text-sm">{item.value}</dd>
                 </div>
               ))}
@@ -423,7 +423,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         <section className="mt-8 rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-baseline justify-between">
             <h2 className="text-sm font-bold">自分のメモ</h2>
-            <span className="text-muted-foreground text-[11px]">{notes.length ? `${notes.length}件` : ""}</span>
+            <span className="text-muted-foreground text-xs">{notes.length ? `${notes.length}件` : ""}</span>
           </div>
           {notes.map((entry, index) => (
             <div key={`${entry.at}-${index}`} className="mt-3 flex gap-3 text-sm">
@@ -499,7 +499,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
 
         <section className="py-5">
           <h2 className="border-b-2 border-orange pb-1 text-sm font-bold">{sourceOf(record) === "yahoo-auction" ? "出品者" : "販売店"}</h2>
-          <p className="text-muted-foreground mt-3 text-[11px]">{sourceOf(record) === "yahoo-auction" ? "出品者名" : "店名"}</p>
+          <p className="text-muted-foreground mt-3 text-xs">{sourceOf(record) === "yahoo-auction" ? "出品者名" : "店名"}</p>
           <p className="mt-1 text-sm">{(sourceOf(record) === "yahoo-auction" ? record.shopName.replace(/（(個人|ストア)）$/, "") : record.shopName) || (sourceOf(record) === "yahoo-auction" ? "出品者名は保存されていません" : "店名は保存されていません")}</p>
           {record.shopAddress && <p className="text-muted-foreground mt-1 text-sm">{record.shopAddress}</p>}
           {record.shopUrl && (
@@ -508,7 +508,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
               <ExternalLink className="size-3.5" />
             </a>
           )}
-          <p className="text-muted-foreground mt-4 text-[11px]">
+          <p className="text-muted-foreground mt-4 text-xs">
             {formatWhen(record.savedAt)} 保存
             {record.listedAt && jstFullDate(record.listedAt) ? ` ・ 掲載開始 ${jstFullDate(record.listedAt)}（掲載サイトの表示）` : ""}
             {record.photoTotal ? ` ・ 写真 ${record.photoCount} / ${record.photoTotal}枚` : ` ・ 写真 ${record.photoCount}枚`}

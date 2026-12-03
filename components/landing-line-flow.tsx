@@ -98,7 +98,7 @@ function ShareSheet() {
     <Frame label="中古車サイトの共有ボタンを押すと、友だちの並びに「のこす」が出る共有シートの画面（サンプル）" bg="#9AA3AE" height={350}>
       <div className="relative flex h-full flex-col justify-end overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-24 opacity-60 blur-[3px]">
-          <Image src="/86-card-2.jpg" alt="" fill sizes="260px" className="object-cover" />
+          <Image src="/86-card-2.jpg" alt="中古車サイトのトヨタ 86 GT の掲載写真" fill sizes="260px" className="object-cover" />
         </div>
         <Reveal
           variant="sheet-up"
@@ -231,7 +231,7 @@ export function LandingLineFlow() {
   return (
     <section id="line-flow" className="px-4 py-8 sm:px-7" style={{ background: "#FFFFFF" }}>
       <div className="mx-auto max-w-6xl">
-        <h2 className="text-sm font-bold tracking-[0.08em]" style={{ color: "#9C3D12" }}>使い方</h2>
+        <h2 className="text-sm font-bold tracking-[0.08em]" style={{ color: "#7A2E0B" }}>使い方</h2>
         <p className="mt-1 text-lg font-bold">LINEで共有するだけ</p>
         <p className="mt-1.5 text-sm leading-7" style={{ color: "#6B6560" }}>
           iPhoneは共有ボタンから「LINE」→「のこす」を選ぶだけ。Androidも共有メニューから同じように送れます。
@@ -268,7 +268,7 @@ export function LineChatPhone({ maxWidth = 290 }: { maxWidth?: number }) {
         <div className="absolute top-2 left-1/2 z-10 h-[22px] w-[84px] -translate-x-1/2 rounded-full" style={{ background: "#0B0B0B" }} />
         <div className="flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-bold" style={{ background: "#7F9FCB", color: "#111" }}>
           <span>12:52</span>
-          <span className="text-[9px]">●●●● ▮</span>
+          <span className="text-[11px]">●●●● ▮</span>
         </div>
         <div className="flex items-center gap-2 px-3 pt-3 pb-2" style={{ color: "#111" }}>
           <ChevronLeft className="size-4" aria-hidden />
@@ -278,7 +278,7 @@ export function LineChatPhone({ maxWidth = 290 }: { maxWidth?: number }) {
           <Menu className="size-3.5" aria-hidden />
         </div>
         <div className="flex flex-col gap-2.5 px-2.5 pt-1 pb-4">
-          <span className="mx-auto rounded-full px-2.5 py-0.5 text-[9px] text-white" style={{ background: "rgba(0,0,0,0.25)" }}>今日</span>
+          <span className="mx-auto rounded-full px-2.5 py-0.5 text-[11px] text-white" style={{ background: "rgba(0,0,0,0.25)" }}>今日</span>
           {/* 見えたら「URLを送る」→「保存しました」の順に吹き出しが出る（おくと同じ動き） */}
           <Reveal variant="slide-right" delay={150} className="flex items-end justify-end gap-1">
             <span className="text-right text-[8px] leading-3" style={{ color: "#33425e" }}>既読<br />12:52</span>
@@ -294,10 +294,10 @@ export function LineChatPhone({ maxWidth = 290 }: { maxWidth?: number }) {
                   <Image src="/86-card-2.jpg" alt="例のトヨタ 86 GT" fill sizes="200px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
                 </div>
                 <div className="border-t-2 px-2.5 py-2" style={{ borderColor: ORANGE }}>
-                  <p className="text-[10px] font-bold" style={{ color: "#9C3D12" }}>保存しました</p>
+                  <p className="text-[10px] font-bold" style={{ color: "#7A2E0B" }}>保存しました</p>
                   <p className="text-[12px] leading-tight font-bold">トヨタ 86 GT</p>
                   <p className="mt-1 text-[10px]">
-                    <span className="font-extrabold" style={{ color: "#9C3D12" }}>138.6</span>万円 ・ <span className="font-bold text-live">掲載中</span>
+                    <span className="font-extrabold" style={{ color: "#7A2E0B" }}>138.6</span>万円 ・ <span className="font-bold text-live">掲載中</span>
                   </p>
                 </div>
               </div>

@@ -71,7 +71,7 @@ export function CompareScreen() {
                     <Link href={`/listings/${record.id}`} className="block min-w-0">
                       <div className="bg-muted relative aspect-[4/3] overflow-hidden rounded-lg border-b-2" style={{ borderBottomColor: ORANGE }}>
                         {record.photoCount > 0 && (
-                          <ArchiveImage src={photoSrc(record.id, 0, record.updatedAt)} alt="" className="size-full object-cover" />
+                          <ArchiveImage src={photoSrc(record.id, 0, record.updatedAt)} alt={`${record.title}の写真`} className="size-full object-cover" />
                         )}
                         {record.favorite && (
                           <span className="absolute top-1 right-1 rounded-full bg-white/95 px-1.5 text-xs" style={{ color: "#9C3D12" }} aria-label="お気に入り">
@@ -79,10 +79,10 @@ export function CompareScreen() {
                           </span>
                         )}
                       </div>
-                      {heading.maker && <p className="text-muted-foreground mt-1.5 truncate text-[10px] font-medium">{heading.maker}</p>}
+                      {heading.maker && <p className="text-muted-foreground mt-1.5 truncate text-xs font-medium">{heading.maker}</p>}
                       <p className="line-clamp-2 text-[13px] leading-snug font-bold break-words">{heading.heading || record.title}</p>
                     </Link>
-                    <button type="button" className="text-muted-foreground mt-1 text-[11px] underline" onClick={() => remove(record.id)}>
+                    <button type="button" className="text-muted-foreground mt-1 text-xs underline" onClick={() => remove(record.id)}>
                       外す
                     </button>
                   </div>
@@ -119,7 +119,7 @@ export function CompareScreen() {
                       {items.length ? (
                         <ul className="flex flex-wrap gap-1">
                           {items.map((name) => (
-                            <li key={name} className="rounded-full border px-1.5 py-0.5 text-[11px] leading-4" style={{ borderColor: "#F0C8AE", background: "#FFF6EF" }}>
+                            <li key={name} className="rounded-full border px-2 py-0.5 text-xs leading-4" style={{ borderColor: "#F0C8AE", background: "#FFF6EF" }}>
                               {name}
                             </li>
                           ))}
@@ -142,7 +142,7 @@ export function CompareScreen() {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <div className="text-muted-foreground sticky left-0 z-10 border-b bg-card px-2 py-2 text-[11px] font-bold leading-5 sm:px-3 sm:text-xs">{label}</div>
+      <div className="text-muted-foreground sticky left-0 z-10 border-b bg-card px-2 py-2 text-xs font-bold leading-5 sm:px-3">{label}</div>
       {children}
     </>
   );

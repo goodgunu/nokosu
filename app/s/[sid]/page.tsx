@@ -83,7 +83,7 @@ export default async function SharePage({ params }: Props) {
               <div className="grid grid-cols-2 gap-2">
                 {indexes.slice(1).map((i) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={i} src={`/api/share/${share.id}/photos/${i}`} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-xl border bg-muted object-cover" />
+                  <img key={i} src={`/api/share/${share.id}/photos/${i}`} alt={`${title}の写真 ${i + 1}`} loading="lazy" className="aspect-[16/10] w-full rounded-xl border bg-muted object-cover" />
                 ))}
               </div>
             )}
@@ -95,7 +95,7 @@ export default async function SharePage({ params }: Props) {
           {status && <p className="text-muted-foreground mt-0.5 text-sm">{status}</p>}
           {listing.price && (
             <p className="mt-2 flex items-baseline gap-1 leading-none">
-              <span className="text-muted-foreground text-[11px] font-bold">{listing.priceLabel}</span>
+              <span className="text-muted-foreground text-xs font-bold">{listing.priceLabel}</span>
               <span className="text-[26px] font-extrabold tabular-nums" style={{ color: "#E4682C" }}>{listing.price.replace(/万円$/, "")}</span>
               {/万円$/.test(listing.price) && <span className="text-sm font-bold">万円</span>}
             </p>
@@ -109,7 +109,7 @@ export default async function SharePage({ params }: Props) {
           )}
           {inspection && (
             <p className="mt-2 text-sm" data-share="inspection">
-              <span className="text-muted-foreground mr-1.5 text-[11px] font-bold">車検</span>
+              <span className="text-muted-foreground mr-1.5 text-xs font-bold">車検</span>
               {inspection}
             </p>
           )}
@@ -131,7 +131,7 @@ export default async function SharePage({ params }: Props) {
           </Link>
         </section>
 
-        <p className="text-muted-foreground mt-6 text-center text-[11px] leading-5">
+        <p className="text-muted-foreground mt-6 text-center text-xs leading-5">
           {/^https?:\/\//.test(listing.sourceUrl) && (
             <>
               元の掲載ページ:{" "}

@@ -477,12 +477,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               aria-expanded={toolsOpen === "filters"}
               aria-controls="library-filters"
               data-control="toggle-filters"
-              className={sort || isExtraActive(extra) ? "border-[#E7692F] text-[#9C3D12]" : undefined}
+              className={sort || isExtraActive(extra) ? "border-[#E7692F] text-[#7A2E0B]" : undefined}
               onClick={() => setToolsOpen((open) => (open === "filters" ? "" : "filters"))}
             >
               並べ替え・絞り込み
               {(sort ? 1 : 0) + (isExtraActive(extra) ? 1 : 0) > 0 && (
-                <span className="grid size-4 place-items-center rounded-full bg-[#E4682C] text-[10px] text-white">{(sort ? 1 : 0) + (isExtraActive(extra) ? 1 : 0)}</span>
+                <span className="grid size-5 place-items-center rounded-full bg-[#E4682C] text-xs font-bold text-white">{(sort ? 1 : 0) + (isExtraActive(extra) ? 1 : 0)}</span>
               )}
               <ChevronDown className="size-4 transition-transform duration-[var(--motion-dur-short)] ease-[var(--motion-ease-out)] [[aria-expanded=true]>&]:rotate-180" aria-hidden />
             </Button>
@@ -524,7 +524,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           <Collapse open={toolsOpen === "filters"} id="library-filters">
           <div className="grid grid-cols-2 gap-2 p-0.5 sm:grid-cols-[1fr_1fr_auto]" aria-label="並べ替えと絞り込み">
             <label className="flex min-w-0 flex-col gap-1">
-              <span className="text-muted-foreground text-[11px] font-bold">並べ替え</span>
+              <span className="text-muted-foreground text-xs font-bold">並べ替え</span>
               <select
                 data-control="sort"
                 value={presetIdOf(sort)}
@@ -532,7 +532,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   const preset = SORT_PRESETS.find((item) => item.id === event.target.value);
                   setSort(preset && preset.id !== "saved-desc" ? preset.sort : null);
                 }}
-                className={`h-10 w-full min-w-0 rounded-lg border bg-card px-2 text-sm font-bold ${sort ? "border-[#E7692F] text-[#9C3D12]" : "border-border"}`}
+                className={`h-10 w-full min-w-0 rounded-lg border bg-card px-2 text-sm font-bold ${sort ? "border-[#E7692F] text-[#7A2E0B]" : "border-border"}`}
               >
                 {SORT_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.id}>
@@ -542,12 +542,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               </select>
             </label>
             <label className="flex min-w-0 flex-col gap-1">
-              <span className="text-muted-foreground text-[11px] font-bold">メーカー</span>
+              <span className="text-muted-foreground text-xs font-bold">メーカー</span>
               <select
                 data-control="maker"
                 value={extra.maker}
                 onChange={(event) => setExtra((current) => ({ ...current, maker: event.target.value }))}
-                className={`h-10 w-full min-w-0 rounded-lg border bg-card px-2 text-sm font-bold ${extra.maker ? "border-[#E7692F] text-[#9C3D12]" : "border-border"}`}
+                className={`h-10 w-full min-w-0 rounded-lg border bg-card px-2 text-sm font-bold ${extra.maker ? "border-[#E7692F] text-[#7A2E0B]" : "border-border"}`}
               >
                 <option value="">すべてのメーカー</option>
                 {makers.map((item) => (
@@ -595,7 +595,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           {isExtraActive(extra) && (
             <p className="text-muted-foreground flex items-center gap-2 text-xs">
               {visible.length}台を表示中
-              <button type="button" className="font-bold text-[#9C3D12] underline" onClick={() => setExtra(NO_EXTRA_FILTER)}>
+              <button type="button" className="font-bold text-[#7A2E0B] underline" onClick={() => setExtra(NO_EXTRA_FILTER)}>
                 絞り込みを解除
               </button>
             </p>
@@ -670,7 +670,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                     <SharedElement name={vtName("photo", listing.id)}>
                     <div className="bg-muted aspect-[16/10] w-full overflow-hidden" data-card-photo={listing.id}>
                       {listing.photoCount > 0 ? (
-                        <ArchiveImage src={photoSrc(listing.id, 0, listing.updatedAt)} alt="" className="size-full object-cover" />
+                        <ArchiveImage src={photoSrc(listing.id, 0, listing.updatedAt)} alt={`${listing.title}の写真`} className="size-full object-cover" />
                       ) : (
                         <div className="text-muted-foreground grid size-full place-items-center text-xs">写真なし</div>
                       )}
@@ -693,7 +693,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   ) : (
                   <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                     <p className="flex items-baseline gap-1 leading-none">
-                      <span className={`text-muted-foreground font-bold ${sourceOf(listing) === "yahoo-auction" && !ended ? "text-[15px]" : "text-[11px]"}`}>{sourceOf(listing) === "yahoo-auction" && !ended ? "現在の" : ""}支払総額</span>
+                      <span className={`text-muted-foreground font-bold ${sourceOf(listing) === "yahoo-auction" && !ended ? "text-[15px]" : "text-xs"}`}>{sourceOf(listing) === "yahoo-auction" && !ended ? "現在の" : ""}支払総額</span>
                       <PriceNumber display={listing.totalPrice || listing.basePrice} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" data-card="total" />
                       {showsMan(listing.totalPrice || listing.basePrice) && <span className="text-sm font-bold">万円</span>}
                     </p>
@@ -712,7 +712,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   </p>
                 </Link>
                 <div className="flex justify-end px-2 pb-1.5 sm:px-3">
-                  <label className="flex min-h-10 cursor-pointer items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-muted-foreground">
+                  <label className="flex min-h-10 cursor-pointer items-center gap-1 rounded-md px-2.5 text-xs font-medium text-muted-foreground">
                     <input type="checkbox" className="size-3.5" checked={compareIds.includes(listing.id)} onChange={() => toggleCompare(listing.id)} />
                     比べる
                   </label>
@@ -748,7 +748,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         <footer className="text-muted-foreground border-t pt-5 text-xs leading-6">
           のこすは各掲載サイトとは関係のない個人用のメモです。掲載の文章と写真の権利は販売店・出品者と各サイトにあります。保存した車はこのアカウントに残るので、同じメールアドレスで別の端末からも見られます。掲載が続いているかと価格は、毎朝7時ごろに自動で確認します。値下げとアップは一覧に出ます。LINEとつないでいると、お気に入りに入れた車の値下げや掲載終了をLINEでもお知らせします（1日1通まで）。
           <nav className="mt-2 flex flex-wrap gap-x-4" aria-label="案内">
-            <Link href="/faq" className="inline-flex min-h-10 items-center font-bold underline underline-offset-4" style={{ color: "#9C3D12" }} data-control="faq-link">よくある質問・料金と保存について</Link>
+            <Link href="/faq" className="inline-flex min-h-10 items-center font-bold underline underline-offset-4" style={{ color: "#7A2E0B" }} data-control="faq-link">よくある質問・料金と保存について</Link>
             <Link href="/contact" className="inline-flex min-h-10 items-center underline underline-offset-4">お問い合わせ</Link>
             <Link href="/privacy" className="inline-flex min-h-10 items-center underline underline-offset-4">プライバシーポリシー</Link>
             <Link href="/terms" className="inline-flex min-h-10 items-center underline underline-offset-4">利用規約</Link>

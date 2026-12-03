@@ -11,7 +11,7 @@ export function SpecChip({ label, value, tone = "plain" }: { label: string; valu
         : "border-border bg-card text-foreground font-bold";
   return (
     <span className={`inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-1 text-xs ${toneClass}`}>
-      <span className="text-[10px] font-medium opacity-70">{label}</span>
+      <span className="text-xs font-medium opacity-80">{label}</span>
       <span className="truncate text-sm">{value || "—"}</span>
     </span>
   );

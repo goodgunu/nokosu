@@ -22,7 +22,7 @@ export function ListingAgeBadge({
   const listed = badge.kind === "listed";
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${listed ? "" : "border"} ${className}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${listed ? "" : "border"} ${className}`}
       style={listed ? { background: "#FFF1E6", color: "#9C3D12" } : { borderColor: "#D6D3D1", color: "#57534E", background: "#FFFFFF" }}
       title={badge.title}
       data-age={badge.kind}

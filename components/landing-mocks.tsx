@@ -9,7 +9,7 @@ const ORANGE = "#E4682C";
 function Price({ size = 22 }: { size?: number }) {
   return (
     <p className="flex items-baseline gap-1 leading-none">
-      <span className="text-[10px] font-bold" style={{ color: "#666666" }}>支払総額</span>
+      <span className="text-xs font-bold" style={{ color: "#44403C" }}>支払総額</span>
       <span className="font-extrabold tabular-nums" style={{ color: ORANGE, fontSize: size }}>138.6</span>
       <span className="text-[11px] font-bold">万円</span>
     </p>
@@ -18,7 +18,7 @@ function Price({ size = 22 }: { size?: number }) {
 
 function Badge() {
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[9px] leading-none font-bold ${SOURCE_BADGE_CLASS.carsensor}`}>
+    <span className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[11px] leading-none font-bold ${SOURCE_BADGE_CLASS.carsensor}`}>
       {SOURCE_LABEL.carsensor}
     </span>
   );
@@ -31,7 +31,7 @@ export function MiniCard({ ended }: { ended: boolean }) {
         <Image src="/86-card-2.jpg" alt="例のトヨタ 86 GT" fill sizes="140px" className={`object-cover ${ended ? "grayscale" : ""}`} style={{ objectPosition: "20% 50%" }} />
       </div>
       <div className="min-w-0 flex-1 border-l-2 p-2.5" style={{ borderColor: ORANGE }}>
-        <p className="text-[10px] font-medium" style={{ color: "#666666" }}>トヨタ</p>
+        <p className="text-xs font-medium" style={{ color: "#44403C" }}>トヨタ</p>
         <p className="text-[13px] leading-snug font-bold">86 GT</p>
         <div className="mt-1"><Price size={20} /></div>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px]">
@@ -55,7 +55,7 @@ export function MockList() {
           <span className="kc-ended-tag absolute top-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] leading-none font-bold text-white">掲載終了</span>
         </div>
         <div className="min-w-0 flex-1 border-l-2 p-2.5" style={{ borderColor: ORANGE }}>
-          <p className="text-[10px] font-medium" style={{ color: "#666666" }}>トヨタ</p>
+          <p className="text-xs font-medium" style={{ color: "#44403C" }}>トヨタ</p>
           <p className="text-[13px] leading-snug font-bold">86 GT</p>
           <div className="mt-1"><Price size={20} /></div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px]">
@@ -66,12 +66,12 @@ export function MockList() {
             </span>
             <span className="text-muted-foreground"> ・ 検討中</span>
           </p>
-          <p className="kc-memo mt-1.5 rounded-lg px-2 py-1 text-[11px] leading-4 font-bold" style={{ background: "#FFF1E6", color: "#9C3D12" }}>
+          <p className="kc-memo mt-1.5 rounded-lg px-2 py-1 text-xs leading-5 font-bold" style={{ background: "#FFF1E6", color: "#7A2E0B" }}>
             メモ「電話した。試乗OK」
           </p>
         </div>
       </div>
-      <p className="mt-2 rounded-xl px-3 py-2 text-center text-[12px] leading-5 font-bold" style={{ background: "#FFFFFF", color: "#9C3D12", border: "1px solid #F0C8AE" }}>
+      <p className="mt-2 rounded-xl px-3 py-2 text-center text-[12px] leading-5 font-bold" style={{ background: "#FFFFFF", color: "#7A2E0B", border: "1px solid #F0C8AE" }}>
         掲載が終わっても、写真もメモも残ります
       </p>
     </div>
@@ -90,7 +90,7 @@ export function AppCard() {
         <h3 className="text-[17px] leading-snug font-bold">86 GT</h3>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <p className="flex items-baseline gap-1 leading-none whitespace-nowrap">
-            <span className="text-muted-foreground text-[11px] font-bold">支払総額</span>
+            <span className="text-muted-foreground text-xs font-bold">支払総額</span>
             <span className="text-[26px] font-extrabold tabular-nums" style={{ color: ORANGE }}>138.6</span>
             <span className="text-sm font-bold">万円</span>
           </p>
@@ -127,7 +127,7 @@ function NoticeBubble({ title, children, time }: { title: string; children: Reac
       <div className="flex min-w-0 flex-1 items-end gap-1">
         <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-white px-3 py-2.5 text-[12px] leading-[1.6]" style={{ color: "#1C1917" }}>
           <p className="font-bold">のこすからのお知らせ</p>
-          <p className="mt-1.5 font-bold" style={{ color: "#9C3D12" }}>{title}</p>
+          <p className="mt-1.5 font-bold" style={{ color: "#7A2E0B" }}>{title}</p>
           {children}
         </div>
         <span className="shrink-0 text-[10px]" style={{ color: "#33425e" }}>{time}</span>
@@ -156,9 +156,9 @@ export function LineNoticeMock() {
             <p className="mt-0.5">・日産 GT-R プレミアムエディション</p>
             <p className="pl-2.5">
               <span className="tabular-nums">1,280万円 → </span>
-              <span className="font-extrabold tabular-nums" style={{ color: "#9C3D12" }}>1,270万円</span>
+              <span className="font-extrabold tabular-nums" style={{ color: "#7A2E0B" }}>1,270万円</span>
             </p>
-            <p className="mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "#E7F6EC", color: "#046C30" }}>10万円値下げ</p>
+            <p className="mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: "#E7F6EC", color: "#046C30" }}>10万円値下げ</p>
           </NoticeBubble>
         </Reveal>
         <span className="mx-auto rounded-full px-2.5 py-0.5 text-[10px] text-white" style={{ background: "rgba(0,0,0,0.25)" }}>今日</span>

@@ -1,5 +1,4 @@
 import { ClerkProvider } from "@clerk/nextjs";
-import { jaJP } from "@clerk/localizations";
 import type { Metadata } from "next";
 import { AccountProvider } from "@/components/account-provider";
 import { MotionBoot } from "@/lib/motion/motion-boot";
@@ -62,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <style>{`
           :root {
             --orange: #E4682C;
-            --orange-ink: #9C3D12;
+            --orange-ink: #7A2E0B;
             --live: #008A00;
             --green: #E4682C;
             --background: #F7F7F7;
@@ -81,7 +80,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }
         `}</style>
         <ClerkProvider
-          localization={jaJP}
           signInUrl="/"
           signUpUrl="/"
           signInForceRedirectUrl="/"

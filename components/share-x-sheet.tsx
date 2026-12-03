@@ -153,9 +153,9 @@ export function ShareXSheet({ record, open, onOpenChange, mode = "x" }: { record
                     className={`relative aspect-square overflow-hidden rounded-lg border-2 ${order >= 0 ? "border-[#E4682C]" : "border-transparent"}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photoSrc(record.id, index, record.updatedAt)} alt="" loading="lazy" className="size-full object-cover" />
+                    <img src={photoSrc(record.id, index, record.updatedAt)} alt={`${record.title}の写真 ${index + 1}`} loading="lazy" className="size-full object-cover" />
                     {order >= 0 && (
-                      <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-[#E4682C] text-[11px] font-bold text-white">
+                      <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-[#E4682C] text-xs font-bold text-white">
                         {order + 1}
                       </span>
                     )}
@@ -185,7 +185,7 @@ export function ShareXSheet({ record, open, onOpenChange, mode = "x" }: { record
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <p className="text-muted-foreground text-[11px] leading-5">
+        <p className="text-muted-foreground text-xs leading-5">
           {mode === "x"
             ? "スマホでは、選んだ写真をつけてXアプリに渡します。つけられないときは、リンクカードつきの投稿画面を開きます。"
             : "選んだ写真と本文を、端末の共有メニューに渡します。共有メニューを使えないときは、共有ページのURLをコピーします。"}

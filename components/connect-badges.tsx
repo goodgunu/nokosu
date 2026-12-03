@@ -54,7 +54,7 @@ export function ConnectBadges() {
         </a>
       ) : null}
       {err ? (
-        <span role="alert" className="max-w-[14rem] text-[10px] font-bold leading-snug text-red-600 sm:max-w-xs">
+        <span role="alert" className="max-w-[14rem] text-xs font-bold leading-snug text-red-600 sm:max-w-xs">
           {err}
         </span>
       ) : null}
