@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { listingAgeBadge } from "@/lib/listing-age";
 import type { ArchiveRecord } from "@/lib/types";
 
@@ -12,7 +15,9 @@ export function ListingAgeBadge({
   now?: number;
   className?: string;
 }) {
-  const badge = listingAgeBadge(record, now ?? Date.now());
+  // 表示した時点の時刻で数える（再描画のたびに変わらないよう最初の1回だけ読む）
+  const [mountedAt] = useState(() => Date.now());
+  const badge = listingAgeBadge(record, now ?? mountedAt);
   if (!badge) return null;
   const listed = badge.kind === "listed";
   return (

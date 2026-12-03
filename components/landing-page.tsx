@@ -13,6 +13,8 @@ import { Reveal, Stagger } from "@/lib/motion";
 // 画面の下のほう（LINEの使い方の見本）は、別ファイルに分けて後から読み込む。最初の画面の実行を軽くするため。
 // サーバーでは先に描くので、見た目・JSなしの表示は変わらない。
 const LandingLineFlow = dynamic(() => import("@/components/landing-line-flow").then((m) => m.LandingLineFlow));
+// ホーム画面に追加する案内（ページの下のほう）。これも別ファイルに分けて、最初の画面の実行を軽くする
+const AddToHomeGuide = dynamic(() => import("@/components/add-to-home-guide").then((m) => m.AddToHomeGuide));
 
 const kept = [
   ["写真", "掲載の写真を選んで残す", Camera],
@@ -365,6 +367,9 @@ export function LandingPage() {
               よくある質問・料金と保存について詳しく見る
             </a>
           </p>
+          <div className="mt-4" data-landing="add-to-home">
+            <AddToHomeGuide appName="のこす" variant="lp" />
+          </div>
         </div>
       </section>
 

@@ -29,6 +29,7 @@ import {
   type SourceFilter,
 } from "@/lib/library-filter";
 import { NotifySettingCard } from "@/components/notify-setting";
+import { AddToHomeGuide } from "@/components/add-to-home-guide";
 import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
 import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
@@ -711,6 +712,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         )}
 
         <NotifySettingCard />
+
+        <AddToHomeGuide appName="のこす" variant="app" />
 
         <LineAddCard />
 
