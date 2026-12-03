@@ -103,7 +103,7 @@ export function CompareScreen() {
                           className={`min-w-0 border-b border-l px-2 py-2 text-[13px] leading-5 break-words sm:px-3 ${row.label === "支払総額" ? "text-base font-extrabold" : ""} ${value === "未記載" ? "text-muted-foreground" : ""}`}
                           style={isBest ? { color: "#9C3D12", fontWeight: 800, background: "#FFF6EF" } : undefined}
                         >
-                          {value}
+                          {isBest ? <span className="motion-pop-once">{value}</span> : value}
                         </div>
                       );
                     })}

@@ -1,4 +1,6 @@
+import type { ComponentPropsWithoutRef } from "react";
 import type { CardInfo } from "@/lib/card-info";
+import { AnimatedPrice } from "@/lib/motion";
 
 export function SpecChip({ label, value, tone = "plain" }: { label: string; value: string; tone?: "plain" | "warn" | "calm" }) {
   const toneClass =
@@ -38,4 +40,19 @@ export function priceNumber(display: string): string {
 
 export function showsMan(display: string): boolean {
   return display.includes("万円");
+}
+
+// 価格の数字。値が変わったときだけカウントし、値下げは下向き・値上がりは上向きに動く（初回はそのまま）。
+// 「81.5」「1,280」のように数字だけで読める表示のときだけ動かし、それ以外は文字のまま出す
+export function PriceNumber({ display, ...rest }: { display: string } & Omit<ComponentPropsWithoutRef<"span">, "children">) {
+  const text = priceNumber(display);
+  if (!/^\d{1,3}(,\d{3})*(\.\d+)?$/.test(text)) return <span {...rest}>{text}</span>;
+  const decimals = text.includes(".") ? text.split(".")[1].length : 0;
+  return (
+    <AnimatedPrice
+      {...rest}
+      value={Number(text.replace(/,/g, ""))}
+      format={(n) => n.toLocaleString("ja-JP", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+    />
+  );
 }

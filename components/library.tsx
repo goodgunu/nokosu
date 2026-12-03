@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { SOURCE_BADGE_CLASS, SourceBadge } from "@/components/source-badge";
-import { SpecChips, priceNumber, showsMan } from "@/components/spec-chip";
+import { PriceNumber, SpecChips, priceNumber, showsMan } from "@/components/spec-chip";
 import { ArchiveImage } from "@/components/archive-image";
 import { PhotoPicker } from "@/components/photo-picker";
 import { LineAddCard } from "@/components/line-add-link";
@@ -37,7 +37,7 @@ import { photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uplo
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
 import { rememberListing } from "@/lib/listing-cache";
-import { Collapse, NAV_FORWARD, Presence, SharedElement, Spinner, Stagger, usePop, vtName } from "@/lib/motion";
+import { CheckMark, Collapse, NAV_FORWARD, Presence, SharedElement, Spinner, Stagger, useFlipList, usePop, vtName } from "@/lib/motion";
 
 
 export function Library({ lineReady = false }: { lineReady?: boolean }) {
@@ -78,6 +78,10 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // 最初の表示だけカードを時間差で出す。ページを切り替えた後はクロスフェード
   const [introDone, setIntroDone] = useState(false);
+  // 動きの対象カード: 通知から開いた／いま保存した（淡く1回）、お気に入りを変えた（短いフラッシュ）
+  const [highlightId, setHighlightId] = useState("");
+  const [flashId, setFlashId] = useState("");
+  const flipRef = useRef<HTMLDivElement>(null);
   const [toolsOpen, setToolsOpen] = useState<"" | "filters" | "backup">("");
 
   async function reload() {
@@ -108,6 +112,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     };
   }, []);
 
+  useEffect(() => {
+    // LINE通知のリンク（?highlight=<id>）から開いたカードを1回だけ淡く光らせる
+    const want = new URLSearchParams(window.location.search).get("highlight");
+    if (want) setHighlightId(want);
+  }, []);
+
   const visible = useMemo(() => {
     return sortListings(
       filterListings(listings, "all", sourceFilter, query).filter((listing) => matchesExtra(listing, extra)),
@@ -122,6 +132,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     setPage(1);
   }
   const paged = useMemo(() => paginate(visible, page, pageSize), [visible, page, pageSize]);
+  useFlipList(flipRef, paged.items.map((item) => item.id));
 
   // 今のページを URL の ?page= に残す（1ページ目は付けない）。読み込みが終わってから
   useEffect(() => {
@@ -166,6 +177,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     if (!current) return;
     const nextValue = !current.favorite;
     setListings((rows) => rows.map((row) => (row.id === id ? { ...row, favorite: nextValue || undefined } : row)));
+    setHighlightId("");
+    setFlashId(`${id}:${Date.now()}`);
     try {
       await patchListing(id, { favorite: nextValue });
     } catch {
@@ -239,6 +252,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       setDraft(null);
       setUrl("");
       await reload();
+      setFlashId("");
+      setHighlightId(saved.record.id);
       flashSaved();
       const photoNote =
         photoIndexes === null
@@ -364,7 +379,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                 </>
               ) : saved ? (
                 <>
-                  <Check className="motion-pop size-4 shrink-0" strokeWidth={3} aria-hidden />
+                  <CheckMark size={16} className="shrink-0" />
                   のこす
                 </>
               ) : (
@@ -379,6 +394,9 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           <Presence show={Boolean(notice)} variant="fade" appear as="p" className={`mt-3 text-sm font-medium leading-6 ${noticeError ? "text-destructive" : "text-live"}`}>
             {notice}
           </Presence>
+          {busy && !draft && (
+            <div className="motion-skeleton mt-3 h-16 rounded-xl bg-black/5" aria-hidden />
+          )}
           {draft && (
             <PhotoPicker
               listing={draft}
@@ -555,7 +573,14 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
 
         {!ready ? (
           // 読み込み中も一覧ぶんの高さを取っておく（下のLINE通知などが先に出て、あとで押し下げられるズレ＝CLSを防ぐ）
-          <p className="text-muted-foreground min-h-[100svh] text-sm">保存を読み込んでいます</p>
+          <div className="min-h-[100svh]" aria-busy="true">
+            <p className="text-muted-foreground mb-3 text-sm">保存を読み込んでいます</p>
+            <div className="space-y-3" aria-hidden>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="motion-skeleton h-56 rounded-2xl border bg-black/5" />
+              ))}
+            </div>
+          </div>
         ) : listings.length === 0 ? (
           <EmptyLibrary />
         ) : visible.length === 0 ? (
@@ -604,7 +629,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               return (
               <li
                 key={listing.id}
-                className={`motion-press motion-lift relative min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm ${listing.watchStatus === "passed" ? "opacity-60" : ""}`}
+                data-flip-id={listing.id}
+                className={`motion-press motion-lift relative min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm ${listing.watchStatus === "passed" ? "opacity-60" : ""} ${flashId.startsWith(`${listing.id}:`) ? "motion-flash" : highlightId === listing.id ? "motion-highlight" : ""}`}
               >
                 <div className="relative">
                   <FavoriteButton id={listing.id} favorite={Boolean(listing.favorite)} onToggle={() => void toggleFavorite(listing.id)} />
@@ -626,7 +652,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                     <p className="flex items-baseline gap-1 leading-none">
                       <span className={`text-muted-foreground font-bold ${sourceOf(listing) === "yahoo-auction" && !ended ? "text-[15px]" : "text-[11px]"}`}>{sourceOf(listing) === "yahoo-auction" && !ended ? "現在の" : ""}支払総額</span>
-                      <span className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" data-card="total">{priceNumber(listing.totalPrice || listing.basePrice)}</span>
+                      <PriceNumber display={listing.totalPrice || listing.basePrice} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" data-card="total" />
                       {showsMan(listing.totalPrice || listing.basePrice) && <span className="text-sm font-bold">万円</span>}
                     </p>
                     {base && (
@@ -651,14 +677,18 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               );
             });
             // 最初の表示は上から順に時間差で出す（最初の10件まで）。ページを切り替えた後は中身ごとクロスフェード
-            return introDone ? (
-              <ul key={`page-${paged.page}`} className="motion-crossfade min-w-0 space-y-3" data-library="cards">
-                {cards}
-              </ul>
-            ) : (
-              <Stagger as="ul" skip={1} className="min-w-0 space-y-3">
-                {cards}
-              </Stagger>
+            return (
+              <div ref={flipRef} className="min-w-0">
+                {introDone ? (
+                  <ul key={`page-${paged.page}`} className="motion-crossfade min-w-0 space-y-3" data-library="cards">
+                    {cards}
+                  </ul>
+                ) : (
+                  <Stagger as="ul" skip={3} className="min-w-0 space-y-3">
+                    {cards}
+                  </Stagger>
+                )}
+              </div>
             );
           })()}
           <LibraryPager page={paged.page} totalPages={paged.totalPages} onChange={goToPage} />

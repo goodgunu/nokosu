@@ -138,7 +138,7 @@ export function digestText(events: NotifyEvent[], origin: string, now = new Date
   const ordered = [...drops, ...ended];
   const shown = ordered.slice(0, DIGEST_ITEM_LIMIT);
   const rest = ordered.length - shown.length;
-  const link = (id: string) => `${origin.replace(/\/$/, "")}/listings/${id}`;
+  const link = (id: string) => `${origin.replace(/\/$/, "")}/listings/${id}?highlight=1`;
   const lines: string[] = [`のこすからのお知らせ（${tokyoMonthDay(now)}）`];
   const shownDrops = shown.filter((e) => e.kind === "drop");
   const shownEnded = shown.filter((e) => e.kind === "ended");

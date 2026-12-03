@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { buildBackup, downloadBlob } from "@/lib/backup";
-import { SpecChips, priceNumber, showsMan } from "@/components/spec-chip";
+import { PriceNumber, SpecChips, showsMan } from "@/components/spec-chip";
 import { cardInfo } from "@/lib/card-info";
 import { EquipmentTags, TextSections } from "@/components/detail-blocks";
 import { SourceBadge } from "@/components/source-badge";
@@ -38,7 +38,7 @@ import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { peekListing } from "@/lib/listing-cache";
 import { WATCH_STATUSES, type ArchiveRecord, type MemoEntry, type ParsedListing, type TableSection, type WatchStatus } from "@/lib/types";
 
-export function ListingScreen({ id, startPicking = false }: { id: string; startPicking?: boolean }) {
+export function ListingScreen({ id, startPicking = false, highlight = false }: { id: string; startPicking?: boolean; highlight?: boolean }) {
   const router = useRouter();
   // 一覧から来た時は、一覧のデータですぐ描く（写真が一覧からつながって見える）。最新は下で取り直す
   const [record, setRecord] = useState<ArchiveRecord | null | undefined>(() => peekListing(id));
@@ -48,6 +48,8 @@ export function ListingScreen({ id, startPicking = false }: { id: string; startP
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [shareMode, setShareMode] = useState<"x" | "native" | null>(null);
   const [draft, setDraft] = useState<ParsedListing | null>(null);
+  // 状態を切り替えた手応え（短いフラッシュ）。LINE通知から開いたときの強調は別の要素に付ける
+  const [statusFlash, setStatusFlash] = useState(0);
   const pickStarted = useRef(false);
 
   useEffect(() => {
@@ -333,13 +335,13 @@ export function ListingScreen({ id, startPicking = false }: { id: string; startP
           <span className={change.kind === "down" ? "motion-pop inline-block text-live font-bold" : "text-muted-foreground"} data-detail="price-change">{change.label}</span>
         </div>
 
-        <div className="mt-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+        <div className={`mt-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5 ${highlight ? "motion-highlight" : ""}`} data-detail="summary">
         {heading.maker && <p className="text-muted-foreground text-xs font-medium tracking-wide">{heading.maker}</p>}
         <h1 className="break-words text-[19px] font-bold leading-snug">{name}</h1>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <p className="flex items-baseline gap-1 leading-none">
             <span className={`text-muted-foreground font-bold ${sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "text-[15px]" : "text-[11px]"}`}>{sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "現在の" : ""}{record.totalPrice ? "支払総額" : "車両本体"}</span>
-            <span className="text-[26px] font-extrabold tabular-nums text-[#E4682C]">{priceNumber(record.totalPrice || record.basePrice)}</span>
+            <PriceNumber display={record.totalPrice || record.basePrice} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" />
             {showsMan(record.totalPrice || record.basePrice) && <span className="text-sm font-bold">万円</span>}
           </p>
           {record.basePrice && record.totalPrice && record.basePrice !== record.totalPrice && (
@@ -362,7 +364,7 @@ export function ListingScreen({ id, startPicking = false }: { id: string; startP
         )}
         </div>
 
-        <div className="mt-4 flex rounded-full border bg-card p-1">
+        <div key={`watch-${statusFlash}`} className={`mt-4 flex rounded-full border bg-card p-1 ${statusFlash ? "motion-flash" : ""}`} data-detail="watch-status">
           {WATCH_STATUSES.map((status) => (
             <button
               key={status.id}
@@ -370,6 +372,8 @@ export function ListingScreen({ id, startPicking = false }: { id: string; startP
               className={`flex-1 rounded-full px-1 py-2 text-xs ${record.watchStatus === status.id ? "bg-[#E4682C] font-bold text-white" : "text-muted-foreground"}`}
               onClick={() => {
                 const next = status.id as WatchStatus;
+                if (next === record.watchStatus) return;
+                setStatusFlash((n) => n + 1);
                 setRecord({ ...record, watchStatus: next });
                 void patchListing(record.id, { watchStatus: next });
               }}

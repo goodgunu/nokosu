@@ -5,9 +5,9 @@ export default async function ListingPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ pick?: string }>;
+  searchParams: Promise<{ pick?: string; highlight?: string }>;
 }) {
   const { id } = await params;
-  const { pick } = await searchParams;
-  return <ListingScreen id={id} startPicking={pick === "1"} />;
+  const { pick, highlight } = await searchParams;
+  return <ListingScreen id={id} startPicking={pick === "1"} highlight={Boolean(highlight)} />;
 }
