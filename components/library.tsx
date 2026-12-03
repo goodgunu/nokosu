@@ -749,6 +749,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           のこすは各掲載サイトとは関係のない個人用のメモです。掲載の文章と写真の権利は販売店・出品者と各サイトにあります。保存した車はこのアカウントに残るので、同じメールアドレスで別の端末からも見られます。掲載が続いているかと価格は、毎朝7時ごろに自動で確認します。値下げとアップは一覧に出ます。LINEとつないでいると、お気に入りに入れた車の値下げや掲載終了をLINEでもお知らせします（1日1通まで）。
           <nav className="mt-2 flex flex-wrap gap-x-4" aria-label="案内">
             <Link href="/faq" className="inline-flex min-h-10 items-center font-bold underline underline-offset-4" style={{ color: "#9C3D12" }} data-control="faq-link">よくある質問・料金と保存について</Link>
+            <Link href="/contact" className="inline-flex min-h-10 items-center underline underline-offset-4">お問い合わせ</Link>
             <Link href="/privacy" className="inline-flex min-h-10 items-center underline underline-offset-4">プライバシーポリシー</Link>
             <Link href="/terms" className="inline-flex min-h-10 items-center underline underline-offset-4">利用規約</Link>
           </nav>

@@ -393,6 +393,7 @@ export function LandingPage() {
             <span className="flex-1" />
             <nav className="-mx-2 flex flex-wrap" aria-label="規約">
               <a href="/faq" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">よくある質問</a>
+              <a href="/contact" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">お問い合わせ</a>
               <a href="/privacy" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">プライバシーポリシー</a>
               <a href="/terms" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">利用規約</a>
             </nav>

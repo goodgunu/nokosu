@@ -21,6 +21,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-5 text-xs sm:px-7">
           <Link href="/" className="font-bold">トップへ戻る</Link>
           <Link href="/faq">よくある質問</Link>
+          <Link href="/contact">お問い合わせ</Link>
           <Link href="/privacy">プライバシーポリシー</Link>
           <Link href="/terms">利用規約</Link>
         </div>

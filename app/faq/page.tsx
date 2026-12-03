@@ -89,7 +89,7 @@ export default function FaqPage() {
 
           <Item id="delete" q="退会したい・データを消したいときは？">
             <p>保存した車は、1台ずつ詳細画面のメニューから「削除」できます。削除すると、その車の文章・メモ・保存した写真がアカウントから消え、Xで共有していた共有ページも止まります。書き出していなければ元に戻せません。</p>
-            <p>アプリの中には、アカウントそのものを消す（退会する）ボタンはまだありません。退会やアカウントに残る情報の削除を希望される場合は、<a href={`mailto:${CONTACT_EMAIL}`} className="underline" style={{ color: "#9C3D12" }}>{CONTACT_EMAIL}</a> へご連絡ください。ご本人であることを確認したうえで削除します（<Link href="/privacy" className="underline" style={{ color: "#9C3D12" }}>プライバシーポリシー</Link>の「開示・訂正・削除のご依頼」）。</p>
+            <p>アプリの中には、アカウントそのものを消す（退会する）ボタンはまだありません。退会やアカウントに残る情報の削除を希望される場合は、<Link href="/contact" className="underline" style={{ color: "#9C3D12" }}>お問い合わせ</Link>からご連絡ください（<a href={`mailto:${CONTACT_EMAIL}`} className="underline" style={{ color: "#9C3D12" }}>{CONTACT_EMAIL}</a>）。ご本人であることを確認したうえで削除します（<Link href="/privacy" className="underline" style={{ color: "#9C3D12" }}>プライバシーポリシー</Link>の「開示・訂正・削除のご依頼」）。</p>
             <p>ログアウトしても、保存したデータは消えません。消す前に手元へ残したいときは、一覧の「書き出し・読み込み」から写真ごとファイルに書き出せるほか、車の一覧をCSV（Excelで開けます）でも書き出せます。</p>
           </Item>
 
