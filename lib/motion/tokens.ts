@@ -16,6 +16,10 @@ export const MOTION_DURATION = {
   spin: 700,
   /** variant="sheet-up"：下から出てくるシート（共有シートなど） */
   sheet: 480,
+  /** 価格のカウントと上下の動き */
+  price: 320,
+  /** SVG の線を左から描く時間 */
+  draw: 700,
 } as const;
 
 /** イージング（動き方のカーブ） */
@@ -85,6 +89,8 @@ export const MOTION_VARS = {
   delay: "--motion-delay",
   /** 時間差表示の順番（0, 1, 2, ...） */
   index: "--motion-i",
+  durPrice: "--motion-dur-price",
+  durDraw: "--motion-dur-draw",
 } as const;
 
 /** i 番目の要素の遅れ（ミリ秒）。max 件目以降は同じ値になります。 */

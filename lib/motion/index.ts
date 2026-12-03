@@ -29,3 +29,7 @@ export {
 } from "./view-transition";
 export { MotionBoot } from "./motion-boot";
 export { MotionReady } from "./motion-ready";
+export { useFlipList } from "./flip";
+export { useCountUp, AnimatedPrice, type UseCountUpOptions, type AnimatedPriceProps } from "./price";
+export { useLineDraw, type UseLineDrawOptions } from "./line-draw";
+export { CheckMark, type CheckMarkProps } from "./feedback";

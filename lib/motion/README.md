@@ -198,6 +198,12 @@ return <ol ref={ref} data-active={inView ? "" : undefined}>…</ol>;
 | `motion-crossfade` | 表示された瞬間にフェードイン（`key` を変えると毎回動く） |
 | `motion-pop-once` | 表示された時に 1 回だけ小さい所からポンと出る（急ぎのバッジ向け。点滅・繰り返しなし） |
 | `motion-highlight` | 1 回だけ淡く光って消える（通知から開いたカードの目印。繰り返しなし） |
+| `motion-price-up` | 価格が上がったときに 1 回、少し上へ＋薄い暖色 |
+| `motion-price-down` | 価格が下がったときに 1 回、少し下へ＋薄い緑 |
+| `motion-flash` / `motion-flash-success` | 状態が変わったときに 1 回、短く淡く光る（highlight より短い手応え） |
+| `motion-skeleton` | 読み込み中の仮カード。opacity だけでふわっとする |
+| `motion-draw-line` | SVG の線を左から描く（`pathLength="1"` と `data-drawn="true"`） |
+| `motion-check-draw` | チェックの線が描かれて軽く弾む（`<CheckMark>` に付きます） |
 
 ```tsx
 <Link href={`/listings/${item.id}`} className="motion-press motion-lift block rounded-xl">…</Link>
@@ -429,7 +435,7 @@ startViewTransition(() => setTab("compare"));
 
 ## 8. 「視差効果を減らす」
 
-- CSS：自動です（時間の変数が 0 になり、隠す処理も行いません）。`motion-pop-once` と `motion-highlight` も動きません（最初から普通に見えます）
+- CSS：自動です（時間の変数が 0 になり、隠す処理も行いません）。`motion-pop-once` と `motion-highlight`、価格の上下、フラッシュ、チェック、スケルトン、線の描画も動きません（最初から普通に見えます）
 - スマホ幅（639px 以下）では、`slide-left` / `slide-right` も下から出る動きになります（横スクロールが出ないように）。PC 幅では今までどおり横から入ります
 - JS の起動が遅れても、隠れた要素は **1 秒**で自動的に出ます（保険）
 - JS で分岐したい時：
@@ -440,6 +446,115 @@ if (prefersReducedMotion()) { … }        // React の外
 ```
 
 ---
+
+
+## 9. 並べ替え・絞り込みのカード移動：`useFlipList`
+
+カードの順番や一覧が変わったとき、**位置だけ**を `transform: translate3d` で滑らかに移動します（FLIP）。幅や高さは動かしません。
+
+```tsx
+"use client";
+const ref = useRef<HTMLUListElement>(null);
+useFlipList(ref, items.map((item) => item.id));
+
+<ul ref={ref} className="grid gap-3">
+  {items.map((item) => (
+    <li key={item.id} data-flip-id={item.id}>
+      <ListingCard item={item} />
+    </li>
+  ))}
+</ul>
+```
+
+- 2 つ目の引数は、並び順のキー配列か、それを文字列にしたものです
+- 動くのは `data-flip-id` のある子だけ。差分が 0.5px 未満・画面外・今回初めて出た要素は飛ばしません
+- 「視差効果を減らす」では何もしません（いきなり新しい並びになります）
+
+## 10. 価格の変化：`useCountUp` / `<AnimatedPrice>`
+
+値が変わったときだけ、数字をカウントします（標準 320ms、ease-out）。初回はそのまま出ます。
+
+```tsx
+"use client";
+// 数字だけ欲しいとき
+const n = useCountUp(item.price);
+<span className="tabular-nums">{Math.round(n).toLocaleString("ja-JP")}円</span>
+
+// 値下げ・値上がりの向きつき
+<AnimatedPrice
+  value={item.price}
+  format={(n) => `${Math.round(n).toLocaleString("ja-JP")}円`}
+/>
+```
+
+- 値下げは `.motion-price-down`（少し下へ＋薄い緑）、値上がりは `.motion-price-up`（少し上へ＋薄い暖色）。どちらも 1 回だけです
+- 向きを固定したいときは `direction="down"` または `"up"`（標準は `"auto"`）
+- クラスだけ付けることもできます：`<span className="motion-price-down tabular-nums">81,000円</span>`
+- 「視差効果を減らす」では、数字も向きの動きも省略して最終値だけ出します
+
+## 11. 価格推移グラフの線：`.motion-draw-line` / `useLineDraw`
+
+SVG の線を左から右へ描きます。`stroke-dashoffset` だけを動かします。
+
+**CSS だけ（`pathLength="1"` を付ける）：**
+
+```tsx
+<path
+  className="motion-draw-line"
+  pathLength="1"
+  data-drawn={inView ? "true" : undefined}
+  d="…"
+  fill="none"
+  stroke="currentColor"
+/>
+```
+
+**実長を測るフック：**
+
+```tsx
+"use client";
+const [ref, inView] = useInView<SVGPathElement>();
+useLineDraw(ref, { inView });
+<path ref={ref} d="…" fill="none" stroke="currentColor" />
+```
+
+- JS が動く前や「視差効果を減らす」では、最初から描ききった線が見えます
+- 時間の標準は 700ms（`--motion-dur-draw` / `MOTION_DURATION.draw`）
+
+## 12. 操作の手応え：`<CheckMark>` / `.motion-flash` / `.motion-skeleton`
+
+### 保存成功のチェック：`<CheckMark>`
+
+線がすっと描かれて、軽く弾みます。保存ボタンのくるくるのあとに差し替える用途です。
+
+```tsx
+{saving ? <Spinner label="保存しています" /> : saved ? <CheckMark size={16} label="保存しました" /> : null}
+```
+
+クラス `.motion-check-draw` を自分の SVG に付けても同じ動きになります（中の `path` に `pathLength="1"`）。
+
+### ステータス変更のフラッシュ：`.motion-flash` / `.motion-flash-success`
+
+カードを 1 回だけ、ごく小さく弾ませて淡く光らせます。色の層（`::after`）の opacity と `transform` だけなので、配置はずれません。
+
+```tsx
+<article className={cn("rounded-xl bg-white", justChanged && "motion-flash-success")}>…</article>
+```
+
+- `.motion-flash` はサイトの色（のこすはオレンジ、おくは黄）の薄い光
+- `.motion-flash-success` は薄い緑（保存できた・状態が良くなったとき）
+- **`.motion-highlight` との違い**：`.motion-highlight` は「通知から開いたこのカード」を 1.6 秒かけて示す目印。`.motion-flash` は、いま操作した・状態が変わったことの短い手応え（約 400ms）です。どちらも `::after` を使うので、同じ箱には重ねないでください
+- もう一度動かしたいときは、クラスを外して付け直すか `key` を変えます
+
+### 読み込み中の仮カード：`.motion-skeleton`
+
+opacity だけが 0.45↔0.85 でふわっと呼吸します。大きさは変わりません。
+
+```tsx
+<div className="motion-skeleton h-24 rounded-xl bg-black/10" aria-hidden />
+```
+
+「視差効果を減らす」では、途中の明るさで止まったままです。
 
 ## 注意（スマホで滑らかに動かすために）
 
@@ -464,6 +579,10 @@ if (prefersReducedMotion()) { … }        // React の外
 | `spinner.tsx` | `<Spinner>`（保存中のくるくる） |
 | `collapse.tsx` | `<Collapse>`・`useCollapse` |
 | `pop.ts` | `usePop` |
+| `flip.ts` | `useFlipList`（並べ替えの移動） |
+| `price.tsx` | `useCountUp`・`<AnimatedPrice>` |
+| `line-draw.ts` | `useLineDraw` |
+| `feedback.tsx` | `<CheckMark>` |
 | `view-transition.tsx` | `<SharedElement>`・`navigateWithTransition`・`startViewTransition`・`supportsViewTransitions` |
 | `reduced-motion.ts` | `useReducedMotion`・`prefersReducedMotion` |
 | `motion-boot.tsx` / `motion-ready.tsx` | `<MotionBoot>`（layout に入れ済み） |

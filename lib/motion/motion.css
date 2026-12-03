@@ -34,6 +34,9 @@
   --motion-dur-highlight: 1600ms;
   /* .motion-pop-once の一番大きいところ */
   --motion-pop-once-scale: 1.12;
+  --motion-dur-price: 320ms;
+  --motion-dur-draw: 700ms;
+  --motion-dur-skeleton: 1600ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,6 +47,9 @@
     --motion-stagger-step: 0ms;
     --motion-dur-spin: 0ms;
     --motion-dur-sheet: 0ms;
+    --motion-dur-price: 0ms;
+    --motion-dur-draw: 0ms;
+    --motion-dur-skeleton: 0ms;
     --motion-sheet-distance: 0px;
     --motion-distance: 0px;
     --motion-press-scale: 1;
@@ -358,8 +364,17 @@
     position: relative;
   }
   /* transform はインライン要素に効かないので。inline-flex などが付いていればそちらが勝ちます */
-  .motion-pop-once {
+  .motion-pop-once,
+  .motion-price-up,
+  .motion-price-down,
+  .motion-check-draw {
     display: inline-block;
+  }
+  .motion-price-up,
+  .motion-price-down,
+  .motion-flash,
+  .motion-flash-success {
+    position: relative;
   }
   .motion-step-dots {
     display: flex;
@@ -407,6 +422,144 @@
   }
 }
 
+
+/* ---------- 価格の上下（.motion-price-up / .motion-price-down、または <AnimatedPrice>） ---------- */
+@keyframes motion-price-up {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+}
+@keyframes motion-price-down {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(5px); }
+  100% { transform: translateY(0); }
+}
+@keyframes motion-price-tint {
+  0%,
+  100% { opacity: 0; }
+  35% { opacity: 1; }
+}
+.motion-price-up::after,
+.motion-price-down::after {
+  content: "";
+  position: absolute;
+  inset: -0.08em -0.2em;
+  border-radius: 0.25em;
+  pointer-events: none;
+  opacity: 0;
+}
+.motion-price-up::after {
+  background: color-mix(in srgb, var(--motion-step-color) 28%, transparent);
+}
+.motion-price-down::after {
+  /* --live があればそれを、なければ落ち着いた緑 */
+  background: color-mix(in srgb, var(--live, #008a00) 22%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-price-up,
+  .motion-price-down {
+    animation: motion-price-up var(--motion-dur-price) var(--motion-ease-out) 1;
+  }
+  .motion-price-down {
+    animation-name: motion-price-down;
+  }
+  .motion-price-up::after,
+  .motion-price-down::after {
+    animation: motion-price-tint var(--motion-dur-price) var(--motion-ease-out) 1;
+  }
+}
+
+/* ---------- グラフの線（.motion-draw-line + pathLength="1"、または useLineDraw） ---------- */
+/* JS が動く前・視差を減らす人には、最初から描ききった線が見えます */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-js.motion-ready .motion-draw-line:not([data-drawn="true"]) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  html.motion-js.motion-ready .motion-draw-line[data-drawn="true"] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--motion-dur-draw) var(--motion-ease-out);
+  }
+}
+
+/* ---------- チェック印・フラッシュ・スケルトン ---------- */
+@keyframes motion-check-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes motion-check-pop {
+  0% { transform: scale(0.86); opacity: 0.7; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.motion-check-draw .motion-check-path,
+.motion-check-draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-check-draw {
+    animation: motion-check-pop var(--motion-dur-long) var(--motion-ease-spring) both;
+  }
+  .motion-check-draw .motion-check-path,
+  .motion-check-draw path {
+    stroke-dashoffset: 1;
+    animation: motion-check-draw var(--motion-dur-base) var(--motion-ease-out) both;
+  }
+}
+
+@keyframes motion-flash-scale {
+  0%,
+  100% { transform: scale(1); }
+  40% { transform: scale(1.02); }
+}
+@keyframes motion-flash-tint {
+  0%,
+  100% { opacity: 0; }
+  30% { opacity: 1; }
+}
+.motion-flash::after,
+.motion-flash-success::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+.motion-flash::after {
+  background: color-mix(in srgb, var(--motion-step-color) 18%, transparent);
+}
+.motion-flash-success::after {
+  background: color-mix(in srgb, var(--live, #008a00) 22%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-flash,
+  .motion-flash-success {
+    animation: motion-flash-scale var(--motion-dur-long) var(--motion-ease-out) 1;
+  }
+  .motion-flash::after,
+  .motion-flash-success::after {
+    animation: motion-flash-tint var(--motion-dur-long) var(--motion-ease-out) 1;
+  }
+}
+
+@keyframes motion-skeleton {
+  0%,
+  100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+.motion-skeleton {
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-skeleton {
+    animation: motion-skeleton var(--motion-dur-skeleton) var(--motion-ease-in-out) infinite;
+  }
+}
+
 /* ---------- View Transitions（画面のつながり） ---------- */
 /* 一覧の写真 → 詳細の写真（<SharedElement> が付けるクラス） */
 ::view-transition-group(.motion-morph) {
@@ -424,10 +577,33 @@
   .motion-pop,
   .motion-pop-once,
   .motion-highlight::after,
+  .motion-price-up,
+  .motion-price-up::after,
+  .motion-price-down,
+  .motion-price-down::after,
+  .motion-flash,
+  .motion-flash::after,
+  .motion-flash-success,
+  .motion-flash-success::after,
+  .motion-check-draw,
+  .motion-check-draw path,
+  .motion-skeleton,
   .motion-crossfade,
   .motion-spin,
   [data-presence-state] {
     animation: none;
+  }
+  .motion-draw-line,
+  html.motion-js.motion-ready .motion-draw-line:not([data-drawn="true"]),
+  html.motion-js.motion-ready .motion-draw-line[data-drawn="true"] {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .motion-check-draw path {
+    stroke-dashoffset: 0;
+  }
+  .motion-skeleton {
+    opacity: 0.65;
   }
   .motion-press,
   .motion-lift,
