@@ -9,6 +9,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // 動的OGP画像の日本語フォント（実行時にファイルから読むので、本番にも同梱する）
+  outputFileTracingIncludes: {
+    "/api/share/[sid]/og": ["./lib/fonts/**"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2592000,

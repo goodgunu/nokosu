@@ -241,6 +241,7 @@ export function parseYahooAuctionHtml(html: string, sourceUrl: string, now = Dat
     ...(ended ? { ended: true } : {}),
     ...(listedAt ? { listedAt } : {}),
     ...(ended && !Number.isNaN(endMs) ? { endedAt: new Date(endMs).toISOString() } : {}),
+    ...(!ended && !Number.isNaN(endMs) ? { endsAt: new Date(endMs).toISOString() } : {}),
     ...(ended
       ? bids === 0
         ? { finalLabel: "最終価格（落札なし）", finalPrice: basePrice }

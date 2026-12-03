@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = [listing.name, listing.year].filter(Boolean).join(" ");
   const price = listing.price ? `${listing.priceLabel} ${listing.price}` : "";
   const description = [price, "のこすで保存した中古車です。写真つきで見られます。"].filter(Boolean).join("。");
-  const image = listing.photoCount > 0 ? `${base}/api/share/${share.id}/photos/${listing.coverIndex}` : undefined;
+  const image = `${base}/api/share/${share.id}/og`;
+  const imageAlt = `${title}の共有カード`;
   return {
     metadataBase: new URL(base),
     title,
@@ -42,9 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${base}/s/${share.id}`,
       siteName: "のこす",
       type: "article",
-      ...(image ? { images: [{ url: image }] } : {}),
+      images: [{ url: image, width: 1200, height: 630, alt: imageAlt }],
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title: price ? `${title} ${price}` : title, description, ...(image ? { images: [image] } : {}) },
+    twitter: { card: "summary_large_image", title: price ? `${title} ${price}` : title, description, images: [{ url: image, alt: imageAlt }] },
   };
 }
 

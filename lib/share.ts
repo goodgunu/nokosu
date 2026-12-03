@@ -1,5 +1,6 @@
 import { factValue, isBlankValue, vehicleHeading } from "@/lib/format";
 import { repairState } from "@/lib/library-sort";
+import { priceChange } from "@/lib/price-history";
 import type { ArchiveRecord, Availability } from "@/lib/types";
 
 // 共有ページに出してよい項目だけを集めた形。メモ・販売店・出品者・住所などは入れない。
@@ -16,6 +17,8 @@ export type PublicListing = {
   color?: string;
   repairHistory?: string;
   inspection?: string;
+  // 共有したときに値下げされていれば「○万円値下げ」。古い共有には無い
+  priceDropLabel?: string;
   photoCount: number;
   coverIndex: number;
   sharedAt: string;
@@ -104,6 +107,7 @@ export function publicListingOf(record: ArchiveRecord, coverIndex = 0, now = new
     .flatMap((group) => group.items.filter((item) => item.equipped).map((item) => item.name))
     .slice(0, 120);
   const count = Math.max(0, Math.min(record.savedPhotos?.length ?? 0, record.photoCount || 0));
+  const change = priceChange(record);
   return {
     name: shareCarName(record),
     year: shareYear(record),
@@ -116,6 +120,7 @@ export function publicListingOf(record: ArchiveRecord, coverIndex = 0, now = new
     color: shareColor(record),
     repairHistory: shareRepair(record),
     inspection: shareInspection(record),
+    ...(change.kind === "down" && record.availability !== "ended" ? { priceDropLabel: change.label } : {}),
     photoCount: count,
     coverIndex: coverIndex >= 0 && coverIndex < count ? coverIndex : 0,
     sharedAt: now.toISOString(),

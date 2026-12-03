@@ -423,7 +423,7 @@ export async function writeAppJson(name: string, value: unknown): Promise<void> 
 }
 
 function isAppJsonName(name: string): boolean {
-  return new RegExp(`^drafts/${LISTING_ID_SOURCE}\\.json$`).test(name) || /^codes\/[a-f0-9]{32}\.json$/.test(name) || /^links\/[a-f0-9]{40}\.json$/.test(name) || /^linkrev\/[a-f0-9]{40}\.json$/.test(name) || /^notify\/[a-f0-9]{20}\.json$/.test(name) || /^notify-queue\/[a-f0-9]{20}\.json$/.test(name) || /^check-log\/[a-f0-9]{20}\.json$/.test(name);
+  return new RegExp(`^drafts/${LISTING_ID_SOURCE}\\.json$`).test(name) || /^codes\/[a-f0-9]{32}\.json$/.test(name) || /^links\/[a-f0-9]{40}\.json$/.test(name) || /^linkrev\/[a-f0-9]{40}\.json$/.test(name) || /^notify\/[a-f0-9]{20}\.json$/.test(name) || /^notify-queue\/[a-f0-9]{20}\.json$/.test(name) || /^check-log\/[a-f0-9]{20}\.json$/.test(name) || /^notify-prefs\/[a-f0-9]{20}\.json$/.test(name);
 }
 
 
@@ -549,6 +549,34 @@ export async function favoriteIdsInFolder(folder: string): Promise<Set<string>> 
     if (record?.id && record.favorite === true) ids.add(record.id);
   }
   return ids;
+}
+
+// そのフォルダの、お気に入りに入っている車の記録（終了前リマインドで使う）
+export async function favoriteRecordsInFolder(folder: string): Promise<ArchiveRecord[]> {
+  const found: ArchiveRecord[] = [];
+  if (!/^[a-f0-9]{20}$/.test(folder)) return found;
+  const pathnames = fileStoreEnabled()
+    ? (await readdir(path.join(dataDir(), "records", folder)).catch(() => [])).map((name) => `records/${folder}/${name}`)
+    : await listBlobPathnames(`records/${folder}/`);
+  for (const pathname of pathnames) {
+    if (!isStoredRecordPath(pathname)) continue;
+    const record = fileStoreEnabled()
+      ? await readJsonFile<ArchiveRecord>(path.join(dataDir(), pathname))
+      : await readBlobJson<ArchiveRecord>(pathname);
+    if (record?.id && record.favorite === true) found.push(record);
+  }
+  return found;
+}
+
+// 通知の条件（notify-prefs/）を持っているフォルダ
+export async function listNotifyPrefsFolders(): Promise<string[]> {
+  const names = fileStoreEnabled()
+    ? (await readdir(path.join(dataDir(), "notify-prefs")).catch(() => [])).map((n) => `notify-prefs/${n}`)
+    : await listBlobPathnames("notify-prefs/");
+  return names.flatMap((name) => {
+    const match = name.match(/^notify-prefs\/([a-f0-9]{20})\.json$/);
+    return match ? [match[1]] : [];
+  });
 }
 
 // records/<folder>/<id>.json からフォルダ名を取り出す（古い形式は null）

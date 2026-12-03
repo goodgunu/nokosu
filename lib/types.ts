@@ -57,6 +57,8 @@ export type ParsedListing = {
   listedAt?: string;
   // 掲載サイトが出している終了日時（ISO）。ヤフオクの終了日時
   endedAt?: string;
+  // 掲載中の終了予定日時（ISO）。ヤフオクの終了予定。終了前リマインドに使う
+  endsAt?: string;
   // 終了したときの価格の見出しと価格（ヤフオク: 落札価格／最終価格（落札なし））
   finalLabel?: string;
   finalPrice?: string;
@@ -106,6 +108,8 @@ export type ArchiveRecord = {
   listedAt?: string;
   // 掲載終了の記録（最終価格と終了日）。任意項目
   endInfo?: EndInfo;
+  // 掲載中の終了予定日時（ISO）。取れたサイトだけ。任意項目
+  endsAt?: string;
   memo: string;
   memoEntries?: MemoEntry[];
   title: string;

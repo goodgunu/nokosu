@@ -26,6 +26,7 @@ export function recordFromListing(
     watchStatus: previous?.watchStatus ?? "watching",
     ...(previous?.favorite ? { favorite: true } : {}),
     ...(listedAt ? { listedAt } : {}),
+    ...(!listing.ended && availability !== "ended" && sanitizeListedAt(listing.endsAt) ? { endsAt: listing.endsAt } : {}),
     memo: previous?.memo ?? "",
     memoEntries: previous?.memoEntries,
     title: listing.title,

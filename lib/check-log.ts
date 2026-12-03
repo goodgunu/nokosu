@@ -23,6 +23,8 @@ export type NoticeEntry = {
   status: NoticeStatus;
   drops: number;
   ended: number;
+  ending?: number; // 終了前リマインドの台数
+  reason?: "quiet"; // おやすみ時間帯のため見送った
 };
 
 export type CheckLog = { runs: CheckRun[]; notices: NoticeEntry[] };
@@ -58,7 +60,7 @@ export function sanitizeCheckLog(input: unknown): CheckLog {
     const at = iso(n.at);
     if (!at) return [];
     const status: NoticeStatus = n.status === "sent" || n.status === "failed" ? n.status : "waiting";
-    return [{ day: dayKey(n.day, at), at, status, drops: count(n.drops), ended: count(n.ended) }];
+    return [{ day: dayKey(n.day, at), at, status, drops: count(n.drops), ended: count(n.ended), ...(count(n.ending) ? { ending: count(n.ending) } : {}), ...(n.reason === "quiet" ? { reason: "quiet" as const } : {}) }];
   });
   const newest = <T extends { at: string }>(list: T[]) => [...list].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, CHECK_LOG_LIMIT);
   return { runs: newest(runs), notices: newest(notices) };
@@ -91,7 +93,7 @@ export function addNotice(log: CheckLog, entry: Omit<NoticeEntry, "day"> & { day
   const current = sanitizeCheckLog(log);
   const day = entry.day ?? jstDateKey(entry.at);
   const notices = current.notices.filter((item) => item.day !== day);
-  notices.push({ day, at: entry.at, status: entry.status, drops: count(entry.drops), ended: count(entry.ended) });
+  notices.push({ day, at: entry.at, status: entry.status, drops: count(entry.drops), ended: count(entry.ended), ...(count(entry.ending) ? { ending: count(entry.ending) } : {}), ...(entry.reason === "quiet" ? { reason: "quiet" as const } : {}) });
   return sanitizeCheckLog({ runs: current.runs, notices });
 }
 
@@ -129,8 +131,15 @@ export function describeRun(run: Pick<CheckRun, "checked" | "failed" | "drops" |
 }
 
 // 「LINEで送信（値下げ1台・掲載終了1台）」
-export function describeNotice(entry: Pick<NoticeEntry, "status" | "drops" | "ended">): string {
-  const items = [entry.drops ? `値下げ${entry.drops}台` : "", entry.ended ? `掲載終了${entry.ended}台` : ""].filter(Boolean).join("・");
-  const head = entry.status === "sent" ? "LINEでお知らせしました" : entry.status === "waiting" ? "LINEのお知らせは翌朝に回しました" : "LINEに送れませんでした";
+export function describeNotice(entry: Pick<NoticeEntry, "status" | "drops" | "ended"> & { ending?: number; reason?: "quiet" }): string {
+  const items = [entry.drops ? `値下げ${entry.drops}台` : "", entry.ended ? `掲載終了${entry.ended}台` : "", entry.ending ? `もうすぐ終了${entry.ending}台` : ""].filter(Boolean).join("・");
+  const head =
+    entry.reason === "quiet"
+      ? "おやすみ時間帯のため、LINEのお知らせは見送りました"
+      : entry.status === "sent"
+        ? "LINEでお知らせしました"
+        : entry.status === "waiting"
+          ? "LINEのお知らせは翌朝に回しました"
+          : "LINEに送れませんでした";
   return items ? `${head}（${items}）` : head;
 }

@@ -31,6 +31,7 @@ import {
 } from "@/lib/library-filter";
 import { NotifySettingCard } from "@/components/notify-setting";
 import { CheckLogCard } from "@/components/check-log-card";
+import { NotifyPrefsCard } from "@/components/notify-prefs-card";
 import { AddToHomeGuide } from "@/components/add-to-home-guide";
 import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
@@ -439,6 +440,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         )}
 
         <CheckLogCard />
+
+        <NotifyPrefsCard />
 
         <div className="flex items-baseline justify-between border-b-2 border-orange pb-2">
           <h2 className="text-lg font-bold">ライブラリ</h2>
