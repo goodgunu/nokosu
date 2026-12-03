@@ -2,7 +2,9 @@ import { fetchListing } from "@/lib/fetch-listing";
 import { checkDue, priceHistoryAfter } from "@/lib/price-history";
 import { recordFromListing } from "@/lib/save-kept";
 import { withEndInfo } from "@/lib/listing-end";
-import { listAllStoredRecords, writeStoredRecord, type StoredRecord } from "@/lib/store";
+import { folderOfRecordPath, listAllStoredRecords, writeStoredRecord, type StoredRecord } from "@/lib/store";
+import { tallyRun, type FolderRunTally } from "@/lib/check-log";
+import { recordCheckRuns } from "@/lib/check-log-store";
 import type { ArchiveRecord } from "@/lib/types";
 import { detectEvents, notifiableEvents, queueEventsForPath, type NotifyEvent } from "@/lib/notify";
 
@@ -46,6 +48,8 @@ export async function runDailyCheck(options?: {
   load?: () => Promise<StoredRecord[]>;
   save?: (pathname: string, record: ArchiveRecord) => Promise<void>;
   notify?: (pathname: string, events: NotifyEvent[]) => Promise<void>;
+  // ユーザーごとのチェック記録（一覧の「自動チェックの記録」に出す）。テストで差し替える
+  log?: (tally: Map<string, FolderRunTally>, now: Date) => Promise<void>;
 }): Promise<{ checked: number; remaining: number }> {
   const now = options?.now ?? Date.now();
   const budgetMs = options?.budgetMs ?? 40_000;
@@ -54,6 +58,8 @@ export async function runDailyCheck(options?: {
   const load = options?.load ?? listAllStoredRecords;
   const save = options?.save ?? writeStoredRecord;
   const notify = options?.notify ?? queueEventsForPath;
+  const log = options?.log ?? recordCheckRuns;
+  const tally = new Map<string, FolderRunTally>();
   const started = Date.now();
   const due = (await load())
     .filter((item) => checkDue(item.record, now))
@@ -64,12 +70,20 @@ export async function runDailyCheck(options?: {
     try {
       const next = await refresh(item.record);
       await save(item.pathname, next);
-      const events = notifiableEvents(next, detectEvents(item.record, next, new Date(now)));
+      const found = detectEvents(item.record, next, new Date(now));
+      tallyRun(tally, folderOfRecordPath(item.pathname), {
+        ok: next.lastCheckedAt !== item.record.lastCheckedAt,
+        drop: found.some((event) => event.kind === "drop"),
+        ended: found.some((event) => event.kind === "ended"),
+      });
+      const events = notifiableEvents(next, found);
       if (events.length) await notify(item.pathname, events).catch(() => undefined);
     } catch {
+      tallyRun(tally, folderOfRecordPath(item.pathname), { ok: false });
       await save(item.pathname, { ...item.record, checkAttemptAt: new Date(now).toISOString() }).catch(() => undefined);
     }
     checked += 1;
   }
+  if (tally.size) await log(tally, new Date(now)).catch(() => undefined);
   return { checked, remaining: Math.max(due.length - checked, 0) };
 }

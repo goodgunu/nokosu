@@ -31,9 +31,10 @@ import { cardInfo } from "@/lib/card-info";
 import { EquipmentTags, TextSections } from "@/components/detail-blocks";
 import { SourceBadge } from "@/components/source-badge";
 import { SOURCE_LABEL, sourceOf } from "@/lib/sites";
-import { displayName, formatCheck, formatMonthDay, formatWhen, isBlankValue, ledgerFacts, vehicleHeading } from "@/lib/format";
+import { displayName, formatMonthDay, formatWhen, isBlankValue, ledgerFacts, vehicleHeading } from "@/lib/format";
 import { priceChange } from "@/lib/price-history";
 import { endSummary } from "@/lib/listing-end";
+import { jstDateTime } from "@/lib/check-log";
 import { jstFullDate } from "@/lib/listing-age";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -238,7 +239,9 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
     .map(visibleSection)
     .filter((section): section is TableSection => Boolean(section));
   const info = cardInfo(record);
-  const checked = record.lastCheckedAt ? formatCheck(record.lastCheckedAt) : "";
+  const checked = record.lastCheckedAt ? jstDateTime(record.lastCheckedAt) : "";
+  // 最後の確認の試み（失敗も含む）が、最後に読み取れた時刻より新しい＝直近は読み取れなかった
+  const attemptFailed = Boolean(record.checkAttemptAt && Date.parse(record.checkAttemptAt) > Date.parse(record.lastCheckedAt || ""));
   const change = priceChange(record);
   const endInfo = endSummary(record);
   const notes: MemoEntry[] = record.memoEntries?.length
@@ -334,7 +337,9 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             <span className={record.availability === "ended" ? "font-bold text-black" : record.availability === "live" ? "font-bold text-live" : ""}>
               {record.availability === "ended" ? "掲載終了" : record.availability === "live" ? "掲載中" : "まだ確認していません"}
             </span>
-            {checked ? <span className="text-muted-foreground"> ・ {checked}に確認</span> : null}
+            {checked ? <span className="text-muted-foreground" data-detail="last-checked"> ・ 最終チェック {checked}（日本時間）</span> : null}
+            {attemptFailed ? <span className="text-muted-foreground block text-xs leading-5" data-detail="check-retry">直近のチェックで掲載ページを読み取れませんでした。次の自動チェックでもう一度見ます。</span> : null}
+            {record.availability !== "ended" ? <span className="text-muted-foreground block text-xs leading-5" data-detail="auto-check-note">毎朝7時ごろに自動でチェックしています</span> : null}
           </span>
           <span className={change.kind === "down" ? "motion-pop inline-block text-live font-bold" : "text-muted-foreground"} data-detail="price-change">{change.label}</span>
         </div>

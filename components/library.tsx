@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { buildBackup, downloadBlob, readBackup } from "@/lib/backup";
+import { buildListingsCsv, csvFilename } from "@/lib/csv-export";
 import { readCompare, writeCompare } from "@/lib/compare";
 import { deleteListing, getPhotos, listListings, storedPhotoBlob } from "@/lib/db";
 import { displayName, vehicleHeading } from "@/lib/format";
@@ -29,6 +30,7 @@ import {
   type SourceFilter,
 } from "@/lib/library-filter";
 import { NotifySettingCard } from "@/components/notify-setting";
+import { CheckLogCard } from "@/components/check-log-card";
 import { AddToHomeGuide } from "@/components/add-to-home-guide";
 import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
@@ -337,6 +339,19 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     setNotice(`${listings.length}台を書き出しました。このファイルを別のブラウザで読み込めます。`);
   }
 
+  // 保存している車の一覧を、Excelでそのまま開けるCSV（BOM付きUTF-8）で書き出す。写真は含めない
+  function exportCsv() {
+    if (!listings.length) {
+      setNoticeError(true);
+      setNotice("書き出す保存がまだありません。");
+      return;
+    }
+    const now = Date.now();
+    downloadBlob(new Blob([buildListingsCsv(listings, now)], { type: "text/csv;charset=utf-8" }), csvFilename(now));
+    setNoticeError(false);
+    setNotice(`${listings.length}台の一覧をCSVで書き出しました。Excelやスプレッドシートで開けます。`);
+  }
+
   async function onImport(file: File | undefined) {
     if (!file) return;
     try {
@@ -423,10 +438,17 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           </section>
         )}
 
+        <CheckLogCard />
+
         <div className="flex items-baseline justify-between border-b-2 border-orange pb-2">
           <h2 className="text-lg font-bold">ライブラリ</h2>
           <span className="text-muted-foreground text-xs font-medium">{listings.length}件</span>
         </div>
+        {listings.length >= 2 && compareIds.length === 0 && (
+          <p className="text-muted-foreground -mt-3 text-xs leading-5" data-library="compare-hint">
+            カードの「比べる」に2〜3台チェックすると、支払総額・年式・走行距離・修復歴・掲載日数を表で並べて比べられます。
+          </p>
+        )}
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2" role="group" aria-label="サイトで絞る">
             <SourceFilterButton active={sourceFilter === "all"} onClick={() => setSourceFilter("all")}>
@@ -491,6 +513,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               <Button variant="outline" onClick={() => fileRef.current?.click()}>
                 読み込む
               </Button>
+              <div className="w-full border-t pt-2" data-backup="csv">
+                <p className="text-muted-foreground text-xs leading-5">車の一覧（価格・状態・年式・走行距離・メモ・URLなど）を表にして手元に残します。Excelで文字化けせずに開けます（写真は含みません）。</p>
+                <Button variant="outline" className="mt-2" data-control="export-csv" onClick={exportCsv}>
+                  一覧をCSVで書き出す
+                </Button>
+              </div>
             </div>
           </Collapse>
           <Collapse open={toolsOpen === "filters"} id="library-filters">
@@ -730,7 +758,10 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       {compareIds.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 p-3 backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-            <p className="text-sm">{compareIds.length}台を選択中</p>
+            <p className="text-sm">
+              {compareIds.length}台を選択中
+              <span className="text-muted-foreground block text-xs">{compareIds.length >= 2 ? "スペックを表で比べられます" : "もう1台選ぶと比べられます（3台まで）"}</span>
+            </p>
             <div className="flex gap-2">
               <Button
                 variant="outline"

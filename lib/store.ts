@@ -423,7 +423,7 @@ export async function writeAppJson(name: string, value: unknown): Promise<void> 
 }
 
 function isAppJsonName(name: string): boolean {
-  return new RegExp(`^drafts/${LISTING_ID_SOURCE}\\.json$`).test(name) || /^codes\/[a-f0-9]{32}\.json$/.test(name) || /^links\/[a-f0-9]{40}\.json$/.test(name) || /^linkrev\/[a-f0-9]{40}\.json$/.test(name) || /^notify\/[a-f0-9]{20}\.json$/.test(name) || /^notify-queue\/[a-f0-9]{20}\.json$/.test(name);
+  return new RegExp(`^drafts/${LISTING_ID_SOURCE}\\.json$`).test(name) || /^codes\/[a-f0-9]{32}\.json$/.test(name) || /^links\/[a-f0-9]{40}\.json$/.test(name) || /^linkrev\/[a-f0-9]{40}\.json$/.test(name) || /^notify\/[a-f0-9]{20}\.json$/.test(name) || /^notify-queue\/[a-f0-9]{20}\.json$/.test(name) || /^check-log\/[a-f0-9]{20}\.json$/.test(name);
 }
 
 

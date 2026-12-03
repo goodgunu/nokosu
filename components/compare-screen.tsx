@@ -41,7 +41,7 @@ export function CompareScreen() {
           <div>
             <h1 className="text-2xl font-bold">並べて比べる</h1>
             <p className="text-muted-foreground mt-1 text-xs leading-5 sm:text-sm">
-              選んだ車を同じ項目で並べます。<span className="font-bold" style={{ color: "#9C3D12" }}>オレンジ</span>はいちばん安い・新しい・少ない車です。
+              選んだ車を同じ項目で並べます。<span className="font-bold" style={{ color: "#9C3D12" }}>オレンジ</span>はいちばん安い・新しい・少ない・修復歴なしの車です。
             </p>
           </div>
           <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
@@ -89,7 +89,7 @@ export function CompareScreen() {
                 );
               })}
 
-              {COMPARE_ROWS.map((row) => {
+              {COMPARE_ROWS.filter((row) => !row.show || row.show(records)).map((row) => {
                 const best = bestIds(records, row);
                 return (
                   <Row key={row.label} label={row.label}>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { BadgeCheck, Camera, JapaneseYen, ListChecks, NotebookPen, Store } from "lucide-react";
-import { MockList } from "@/components/landing-mocks";
+import { LineNoticeMock, MockList } from "@/components/landing-mocks";
 import { LoginOptions } from "@/components/login-options";
 import { LineAddLink, LINE_ACCOUNT_ID, LINE_ADD_FRIEND_URL } from "@/components/line-add-link";
 import { Wordmark } from "@/components/wordmark";
@@ -87,7 +87,8 @@ export function LandingPage() {
 
       <section style={{ background: "#F8D3B8", color: "#1C1917" }}>
         <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-7 sm:pt-8">
-          <Reveal skip className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl sm:aspect-[16/8]">
+          {/* スマホではヒーローを横長（2:1、最大200px）にして、見出し・ボタン・URL入力欄が最初の画面に入るようにする */}
+          <Reveal skip className="relative aspect-[2/1] max-h-[200px] w-full overflow-hidden rounded-3xl sm:aspect-[16/8] sm:max-h-none" data-landing="hero-image">
             <Image
               src="/gtr-hero-3.jpg"
               alt="オレンジのGT-Rの写真"
@@ -102,7 +103,7 @@ export function LandingPage() {
             />
           </Reveal>
         </div>
-        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:px-7 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] lg:gap-8">
+        <div className="mx-auto grid max-w-6xl items-center gap-4 px-4 pt-5 pb-8 sm:gap-6 sm:px-7 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] lg:gap-8">
           <Reveal variant="fade-up" immediate index={1}>
             <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "#9C3D12" }}>
               掲載が終わる前に
@@ -112,10 +113,10 @@ export function LandingPage() {
               <br />
               消える前に残す。
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 sm:text-base">
+            <p className="mt-2.5 max-w-xl text-sm leading-6 sm:mt-3 sm:text-base sm:leading-7">
               中古車の掲載は、掲載期間が終わったりページが消えたりすると開けなくなります。URLを残すと、価格も写真も、自分のアカウントに残ります。
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-5 sm:gap-3">
               <a
                 href="/api/auth/line-login?next=%2F"
                 className="motion-press inline-flex h-12 items-center justify-center rounded-full px-6 text-sm font-bold text-white shadow-sm"
@@ -137,7 +138,7 @@ export function LandingPage() {
                 メール・Googleなどでログイン
               </button>
             </div>
-            <p className="mt-3 text-xs leading-6 sm:text-sm" style={{ color: "#9C3D12" }}>
+            <p className="mt-2 text-xs leading-5 sm:mt-3 sm:text-sm sm:leading-6" style={{ color: "#9C3D12" }}>
               カーセンサー・グーネットなどの共有ボタンから、公式LINE「のこす」に送っても残せます。
             </p>
           </Reveal>
@@ -270,6 +271,17 @@ export function LandingPage() {
             </div>
           </div>
         </Stagger>
+        <div className="mx-auto grid max-w-6xl items-center gap-5 px-4 pb-10 sm:px-7 sm:pb-12 lg:grid-cols-2 lg:gap-12" data-landing="line-notice">
+          <div className="lg:order-2">
+            <p className="text-xs font-bold tracking-[0.14em] text-white/90">LINEに届くお知らせ</p>
+            <h2 className="mt-2 text-xl leading-snug font-extrabold sm:text-2xl">値下げの朝も、掲載が終わった朝も、LINEでわかる。</h2>
+            <p className="mt-2 max-w-md text-sm leading-7 text-white/95">
+              お気に入り（♡）に入れた車に変化があった朝は、こんなお知らせが1日1通にまとまって届きます。リンクから、のこすに残した写真とメモをすぐ開けます。
+            </p>
+            <p className="mt-2 text-xs leading-6 text-white/90">※ 表示のイメージです。実際の車・金額ではありません。</p>
+          </div>
+          <LineNoticeMock />
+        </div>
       </section>
 
       {showLogin && (

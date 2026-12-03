@@ -14,6 +14,7 @@ import {
   writeAppJson,
 } from "@/lib/store";
 import type { ArchiveRecord } from "@/lib/types";
+import { recordNotice } from "@/lib/check-log-store";
 
 export type NotifyEvent = {
   id: string;
@@ -229,12 +230,21 @@ export async function sendDigests(input: {
   favorites?: (folder: string) => Promise<Set<string>>;
   // 送る相手のフォルダを絞る（手動で確かめるとき用）
   onlyFolders?: string[];
+  // 通知の結果をユーザーごとの記録に残す（テストで差し替える）
+  log?: (folder: string, entry: { at: string; status: "sent" | "waiting" | "failed"; drops: number; ended: number }) => Promise<void>;
 }): Promise<DigestResult> {
   const now = input.now ?? new Date();
   const today = tokyoDay(now);
   const fetchImpl = input.fetchImpl ?? (fetch as unknown as FetchLike);
   const result: DigestResult = { sent: 0, skipped: 0, failed: 0, waiting: 0 };
   const favoritesOf = input.favorites ?? favoriteIdsInFolder;
+  const logNotice = input.log ?? recordNotice;
+  const noticeOf = (events: NotifyEvent[], status: "sent" | "waiting" | "failed") => ({
+    at: now.toISOString(),
+    status,
+    drops: events.filter((event) => event.kind === "drop").length,
+    ended: events.filter((event) => event.kind === "ended").length,
+  });
   const folders = (await listNotifyQueueFolders()).filter((folder) => !input.onlyFolders || input.onlyFolders.includes(folder));
   if (!folders.length) return result;
   const linked = await linkedRecipients();
@@ -255,6 +265,8 @@ export async function sendDigests(input: {
     if (settings.lastSentDay === today || quota <= 0) {
       // 今日はもう送った／無料枠を使い切った：あした以降に回す
       result.waiting += 1;
+      // 今日もう送った人の記録（送信済み）は上書きしない
+      if (settings.lastSentDay !== today) await logNotice(folder, noticeOf(events, "waiting")).catch(() => undefined);
       continue;
     }
     const response = await fetchImpl("https://api.line.me/v2/bot/message/push", {
@@ -270,14 +282,17 @@ export async function sendDigests(input: {
       quota -= 1;
       result.sent += 1;
       await putNotifySettings(folder, { ...settings, lastSentDay: today });
+      await logNotice(folder, noticeOf(events, "sent")).catch(() => undefined);
       await deleteAppJson(queuePath(folder)).catch(() => undefined);
     } else if (response && DROP_ON_STATUS.has(response.status)) {
       // 送り先が不正・友だちでない等。ためても届かないので捨てる
       // （401=トークン不正、429=上限 などはこちらの問題なので、捨てずにあした送り直す）
       result.failed += 1;
       await deleteAppJson(queuePath(folder)).catch(() => undefined);
+      await logNotice(folder, noticeOf(events, "failed")).catch(() => undefined);
     } else {
       result.failed += 1;
+      await logNotice(folder, noticeOf(events, "failed")).catch(() => undefined);
     }
   }
   return result;

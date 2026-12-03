@@ -1,7 +1,9 @@
 import { cardInfo } from "@/lib/card-info";
 import { factValue, isBlankValue } from "@/lib/format";
-import { distanceKm, totalYen } from "@/lib/library-sort";
-import type { ArchiveRecord } from "@/lib/types";
+import { distanceKm, repairState, totalYen } from "@/lib/library-sort";
+import { listingAgeBadge } from "@/lib/listing-age";
+import { endSummary } from "@/lib/listing-end";
+import { watchLabel, type ArchiveRecord } from "@/lib/types";
 
 const KEY_EQUIPMENT = [
   "ナビ",
@@ -48,7 +50,17 @@ export type CompareRow = {
   // いちばん良い値（安い・新しい・少ない）に印を付けるための数値
   rank?: (record: ArchiveRecord) => number | null;
   better?: "low" | "high";
+  // 並べた車のどれかに当てはまるときだけ出す行（例：終了時の価格は終了した車があるときだけ）
+  show?: (records: ArchiveRecord[]) => boolean;
 };
+
+function availabilityText(r: ArchiveRecord): string {
+  if (r.availability === "ended") {
+    const end = endSummary(r);
+    return end && end.dateLabel !== "終了日不明" ? `掲載終了（${end.dateLabel}）` : "掲載終了";
+  }
+  return r.availability === "live" ? "掲載中" : "未確認";
+}
 
 export const COMPARE_ROWS: CompareRow[] = [
   { label: "支払総額", value: (r) => r.totalPrice || "未記載", rank: (r) => totalYen(r), better: "low" },
@@ -63,12 +75,32 @@ export const COMPARE_ROWS: CompareRow[] = [
     better: "high",
   },
   { label: "走行距離", value: (r) => fact(r, "走行距離") || "未記載", rank: (r) => distanceKm(r), better: "low" },
-  { label: "修復歴", value: (r) => fact(r, "修復歴") || "未記載" },
+  {
+    label: "修復歴",
+    value: (r) => fact(r, "修復歴") || "未記載",
+    rank: (r) => {
+      const state = repairState(r);
+      return state === "none" ? 0 : state === "has" ? 1 : null;
+    },
+    better: "low",
+  },
   { label: "車検", value: (r) => fact(r, "車検有無", "車検") || "未記載" },
-  { label: "掲載", value: (r) => (r.availability === "ended" ? "掲載終了" : r.availability === "live" ? "掲載中" : "未確認") },
+  { label: "掲載", value: availabilityText },
+  {
+    // 終了した車の落札価格・最終価格（終了した車がある時だけ出す）
+    label: "終了時の価格",
+    value: (r) => {
+      const end = endSummary(r);
+      return end ? `${end.priceLabel} ${end.price || "未記載"}` : "—（掲載中）";
+    },
+    show: (records) => records.some((r) => r.availability === "ended"),
+  },
+  // 掲載開始日が取れた車は「掲載から○日」、取れない車は「保存から○日」（混ざると比べにくいので印は付けない）
+  { label: "掲載日数", value: (r) => listingAgeBadge(r)?.label || "未記載" },
   { label: "色", value: (r) => r.color || "未記載" },
   { label: "地域", value: (r) => fact(r, "地域") || cardInfo(r).region || "未記載" },
   { label: "販売店", value: (r) => r.shopName || "未記載" },
+  { label: "検討状況", value: (r) => `${watchLabel(r.watchStatus)}${r.favorite ? " ・ ♡" : ""}` },
 ];
 
 // 比べた中でいちばん良い車のid（同点はすべて）。値が1台分しかなければ印は付けない
