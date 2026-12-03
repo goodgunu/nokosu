@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ArrowDown } from "lucide-react";
 import { SpecChip } from "@/components/spec-chip";
 import { SOURCE_BADGE_CLASS } from "@/components/source-badge";
 import { SOURCE_LABEL } from "@/lib/sites";
@@ -44,19 +43,35 @@ export function MiniCard({ ended }: { ended: boolean }) {
   );
 }
 
-// 掲載中と掲載終了を並べて、終わっても残ることを見せる
+// 1枚のカードが「掲載中」から「掲載終了」に変わっても、写真とメモが残ることを見せる。
+// 画面に入ると1回だけ、状態の表示がクロスフェードする（opacity のみ。繰り返さない）。動きは globals.css の .kc-*
 export function MockList() {
   return (
-    <div role="img" aria-label="掲載中の車と、掲載が終わっても残る車（サンプル）" className="mt-4">
-      <MiniCard ended={false} />
-      <div className="flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-bold" style={{ color: "#9C3D12" }}>
-        <ArrowDown className="size-3.5" aria-hidden />
-        掲載終了
+    <div role="img" aria-label="掲載中だった車が掲載終了になっても、写真とメモが残る（サンプル）" className="kc mt-4">
+      <div className="flex overflow-hidden rounded-2xl border bg-white shadow-sm">
+        <div className="relative w-[40%] shrink-0 self-stretch bg-[#F2F2F2]">
+          <Image src="/86-card-2.jpg" alt="" fill sizes="140px" className="object-cover" style={{ objectPosition: "20% 50%" }} />
+          <span className="kc-ended-tag absolute top-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] leading-none font-bold text-white">掲載終了</span>
+        </div>
+        <div className="min-w-0 flex-1 border-l-2 p-2.5" style={{ borderColor: ORANGE }}>
+          <p className="text-[10px] font-medium" style={{ color: "#666666" }}>トヨタ</p>
+          <p className="text-[13px] leading-snug font-bold">86 GT</p>
+          <div className="mt-1"><Price size={20} /></div>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px]">
+            <Badge />
+            <span className="kc-status inline-grid">
+              <span className="kc-live font-bold text-live" aria-hidden>掲載中</span>
+              <span className="kc-ended font-bold text-black">掲載終了</span>
+            </span>
+            <span className="text-muted-foreground"> ・ 検討中</span>
+          </p>
+          <p className="kc-memo mt-1.5 rounded-lg px-2 py-1 text-[11px] leading-4 font-bold" style={{ background: "#FFF1E6", color: "#9C3D12" }}>
+            メモ「電話した。試乗OK」
+          </p>
+        </div>
       </div>
-      <MiniCard ended />
       <p className="mt-2 rounded-xl px-3 py-2 text-center text-[12px] leading-5 font-bold" style={{ background: "#FFFFFF", color: "#9C3D12", border: "1px solid #F0C8AE" }}>
-        写真もメモも残ります
-        <span className="block text-[10px] font-normal" style={{ color: "#6B6560" }}>メモ「電話した。試乗OK」もそのまま</span>
+        掲載が終わっても、写真もメモも残ります
       </p>
     </div>
   );
@@ -67,7 +82,7 @@ export function AppCard() {
   return (
     <div className="border-border min-w-0 overflow-hidden rounded-2xl border bg-white shadow-sm">
       <div className="bg-muted relative aspect-[16/10] w-full overflow-hidden">
-        <Image src="/86-card-2.jpg" alt="" fill sizes="(max-width: 640px) 100vw, 300px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
+        <Image src="/86-card-2.jpg" alt="" fill sizes="(max-width: 359px) 280px, 320px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
       </div>
       <div className="min-w-0 border-t-2 p-3 pb-3.5" style={{ borderColor: ORANGE }}>
         <p className="text-muted-foreground text-xs font-medium tracking-wide">トヨタ</p>

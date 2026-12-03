@@ -165,3 +165,61 @@
 .auth-pending-hide { display: contents; }
 html.nokosu-auth-pending .auth-pending-only { display: block; }
 html.nokosu-auth-pending .auth-pending-hide { display: none; }
+
+/* ---------- ランディング：値下げ例・「残る」カードの動き（transform と opacity だけ） ---------- */
+/* 親の <Reveal> が画面に入ると（data-revealed）1回だけ動く。最終状態は動きなしでもそのまま読める */
+.kc-live {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.kc-ended {
+  grid-area: 1 / 1;
+}
+@keyframes kc-live-out {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes kc-in {
+  from { opacity: 0; }
+}
+@keyframes kc-tag-in {
+  from { opacity: 0; transform: scale(0.85); }
+}
+@keyframes kc-memo-glow {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes pd-in {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes pd-old-settle {
+  from { transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-js [data-revealed] .kc-live {
+    animation: kc-live-out 1900ms linear 400ms both;
+  }
+  html.motion-js [data-revealed] .kc-ended {
+    animation: kc-in 450ms var(--motion-ease-out) 1500ms backwards;
+  }
+  html.motion-js [data-revealed] .kc-ended-tag {
+    animation: kc-tag-in 450ms var(--motion-ease-out) 1500ms backwards;
+  }
+  html.motion-js [data-revealed] .kc-memo {
+    animation: kc-memo-glow 600ms var(--motion-ease-out) 1900ms 1;
+  }
+  html.motion-js [data-revealed] .pd-old {
+    transform-origin: left center;
+    animation: pd-old-settle 450ms var(--motion-ease-out) 450ms backwards;
+  }
+  html.motion-js [data-revealed] .pd-arrow {
+    animation: pd-in 350ms var(--motion-ease-out) 450ms backwards;
+  }
+  html.motion-js [data-revealed] .pd-new {
+    animation: pd-in 500ms var(--motion-ease-out) 600ms backwards;
+  }
+  html.motion-js [data-revealed] .pd-badge {
+    animation: pd-in 450ms var(--motion-ease-spring) 1000ms backwards;
+  }
+}

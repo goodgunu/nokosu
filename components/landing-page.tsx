@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { BadgeCheck, Camera, JapaneseYen, ListChecks, NotebookPen, Store } from "lucide-react";
 import { MockList } from "@/components/landing-mocks";
-import { LandingLineFlow } from "@/components/landing-line-flow";
 import { LoginOptions } from "@/components/login-options";
 import { LineAddLink, LINE_ACCOUNT_ID, LINE_ADD_FRIEND_URL } from "@/components/line-add-link";
 import { Wordmark } from "@/components/wordmark";
 import { Reveal, Stagger } from "@/lib/motion";
+
+// 画面の下のほう（LINEの使い方の見本）は、別ファイルに分けて後から読み込む。最初の画面の実行を軽くするため。
+// サーバーでは先に描くので、見た目・JSなしの表示は変わらない。
+const LandingLineFlow = dynamic(() => import("@/components/landing-line-flow").then((m) => m.LandingLineFlow));
 
 const kept = [
   ["写真", "掲載の写真を選んで残す", Camera],
@@ -249,15 +253,17 @@ export function LandingPage() {
                 <span className="text-[11px]" style={{ color: "#6B6560" }}>今朝の確認</span>
               </div>
               <p className="mt-0.5 text-[17px] leading-snug font-bold">GT-R プレミアムエディション</p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="text-[11px] font-bold" style={{ color: "#6B6560" }}>支払総額</span>
-                <span className="text-base font-bold tabular-nums line-through decoration-2" style={{ color: "#57534E" }}>1,280万円</span>
-                <span className="text-[20px] font-bold" style={{ color: "#E7692F" }} aria-hidden>→</span>
-                <span className="text-[2rem] leading-none font-extrabold tabular-nums" style={{ color: "#E7692F" }}>1,270<span className="text-sm font-bold" style={{ color: "#1C1917" }}>万円</span></span>
-              </div>
-              <p className="mt-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-bold" style={{ background: "#E7F6EC", color: "#046C30" }}>
-                10万円値下げ
-              </p>
+              <Reveal variant="fade" className="pd">
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="text-[11px] font-bold" style={{ color: "#6B6560" }}>支払総額</span>
+                  <span className="pd-old text-base font-bold tabular-nums line-through decoration-2" style={{ color: "#57534E" }}>1,280万円</span>
+                  <span className="pd-arrow text-[20px] font-bold" style={{ color: "#E7692F" }} aria-hidden>→</span>
+                  <span className="pd-new text-[2rem] leading-none font-extrabold tabular-nums" style={{ color: "#E7692F" }}>1,270<span className="text-sm font-bold" style={{ color: "#1C1917" }}>万円</span></span>
+                </div>
+                <p className="pd-badge mt-3 inline-flex items-center rounded-full px-3 py-1 text-sm font-bold" style={{ background: "#E7F6EC", color: "#046C30" }}>
+                  10万円値下げ
+                </p>
+              </Reveal>
               <p className="mt-2.5 text-[11px] leading-5" style={{ color: "#6B6560" }}>※ 表示のイメージです。実際の金額ではありません。</p>
             </div>
           </div>
@@ -288,7 +294,7 @@ export function LandingPage() {
       <section className="px-4 py-8 sm:px-7" style={{ background: "#FFF6EF" }}>
         <div className="mx-auto max-w-6xl">
           <h2 className="text-lg font-bold">アカウントに残るもの</h2>
-          <Stagger as="ul" className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+          <Stagger as="ul" variant="fade" step={30} className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
             {kept.map(([title, body, Icon]) => (
               <li key={title} className="rounded-2xl border bg-white p-3.5 shadow-sm sm:p-4" style={{ borderColor: "#F0C8AE" }}>
                 <span className="grid size-9 place-items-center rounded-xl text-white" style={{ background: "#E4682C" }}>
@@ -316,7 +322,7 @@ export function LandingPage() {
 
       <section style={{ background: "#E7F6EC" }}>
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-7">
-          <Reveal>
+          <Reveal variant="fade">
             <h2 className="text-lg font-bold">LINEに送ると、その場で残る</h2>
             <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-7">
               下のボタンで公式LINE「のこす」を友だち追加します。IDは {LINE_ACCOUNT_ID} です。追加したあと、各サイトの共有から「のこす」を選ぶと、アカウントに保存されます。
