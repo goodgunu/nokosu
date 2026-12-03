@@ -13,7 +13,11 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#f7f7f7",
     theme_color: "#e4682c",
-    // app/icon.png（512×512）は /icon.png で配信されます
-    icons: [{ src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" }],
+    // app/icon.png（512×512）は /icon.png で配信。180 は app/apple-icon.png（/apple-icon.png）
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }

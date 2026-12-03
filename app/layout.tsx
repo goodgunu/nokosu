@@ -3,6 +3,8 @@ import { jaJP } from "@clerk/localizations";
 import type { Metadata } from "next";
 import { AccountProvider } from "@/components/account-provider";
 import { MotionBoot } from "@/lib/motion/motion-boot";
+import { JsonLd, buildSiteJsonLd } from "@/components/json-ld";
+import { CONTACT_EMAIL, OPERATOR_NAME } from "@/lib/legal";
 import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
 import "./globals.css";
 import "@/lib/motion/motion.css";
@@ -10,6 +12,15 @@ import "@/lib/motion/motion.css";
 const SITE_URL = "https://fleet-maple-mto3zo3.vercel.app";
 const SITE_DESCRIPTION = "カーセンサー・グーネット・カババ・ヤフオクの中古車掲載を、掲載終了の前に自分のアカウントへ残すメモ。値下げや掲載終了はLINEでお知らせします。";
 const OG_IMAGE = { url: "/og.jpg", width: 1200, height: 630, alt: "のこす　気になった車を、消える前に残す。" };
+
+const SITE_JSON_LD = buildSiteJsonLd({
+  name: OPERATOR_NAME,
+  url: SITE_URL,
+  email: CONTACT_EMAIL,
+  logo: `${SITE_URL}/icon.png`,
+  description: SITE_DESCRIPTION,
+  publisher: { name: OPERATOR_NAME, url: SITE_URL },
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,12 +44,16 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE.url],
   },
+  icons: {
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className="h-full antialiased" suppressHydrationWarning>
       <head>
+        <JsonLd data={SITE_JSON_LD} />
       </head>
       <body className="bg-background text-foreground min-h-full">
         <MotionBoot />
