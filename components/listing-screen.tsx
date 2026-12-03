@@ -33,6 +33,9 @@ import { SourceBadge } from "@/components/source-badge";
 import { SOURCE_LABEL, sourceOf } from "@/lib/sites";
 import { displayName, formatCheck, formatMonthDay, formatWhen, isBlankValue, ledgerFacts, vehicleHeading } from "@/lib/format";
 import { priceChange } from "@/lib/price-history";
+import { endSummary } from "@/lib/listing-end";
+import { jstFullDate } from "@/lib/listing-age";
+import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { peekListing } from "@/lib/listing-cache";
@@ -237,6 +240,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
   const info = cardInfo(record);
   const checked = record.lastCheckedAt ? formatCheck(record.lastCheckedAt) : "";
   const change = priceChange(record);
+  const endInfo = endSummary(record);
   const notes: MemoEntry[] = record.memoEntries?.length
     ? record.memoEntries
     : record.memo.trim()
@@ -338,7 +342,17 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         <div className={`mt-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5 ${highlight ? "motion-highlight" : ""}`} data-detail="summary">
         {heading.maker && <p className="text-muted-foreground text-xs font-medium tracking-wide">{heading.maker}</p>}
         <h1 className="break-words text-[19px] font-bold leading-snug">{name}</h1>
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        {endInfo && (
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-detail="ended-summary">
+            <p className="flex items-baseline gap-1 leading-none">
+              <span className="text-[13px] font-bold" style={{ color: "#57534E" }}>{endInfo.priceLabel}</span>
+              <PriceNumber display={endInfo.price} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" />
+              {showsMan(endInfo.price) && <span className="text-sm font-bold">万円</span>}
+            </p>
+            <p className="text-[15px] font-bold text-black" data-detail="ended-date">{endInfo.dateLabel}</p>
+          </div>
+        )}
+        <div className={`mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 ${endInfo ? "text-sm opacity-80" : ""}`}>
           <p className="flex items-baseline gap-1 leading-none">
             <span className={`text-muted-foreground font-bold ${sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "text-[15px]" : "text-[11px]"}`}>{sourceOf(record) === "yahoo-auction" && record.availability !== "ended" ? "現在の" : ""}{record.totalPrice ? "支払総額" : "車両本体"}</span>
             <PriceNumber display={record.totalPrice || record.basePrice} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" />
@@ -358,6 +372,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             {record.availability === "ended" ? "掲載終了" : record.availability === "live" ? "掲載中" : "未確認"}
           </span>
           {info.region && <span className="text-muted-foreground"> ・ {info.region}</span>}
+          <ListingAgeBadge record={record} className="ml-1" />
         </p>
         {change.kind !== "same" && change.previous && (
           <p className={`mt-1 text-sm ${change.kind === "down" ? "text-live" : ""}`}>前回 {change.previous}</p>
@@ -490,6 +505,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
           )}
           <p className="text-muted-foreground mt-4 text-[11px]">
             {formatWhen(record.savedAt)} 保存
+            {record.listedAt && jstFullDate(record.listedAt) ? ` ・ 掲載開始 ${jstFullDate(record.listedAt)}（掲載サイトの表示）` : ""}
             {record.photoTotal ? ` ・ 写真 ${record.photoCount} / ${record.photoTotal}枚` : ` ・ 写真 ${record.photoCount}枚`}
           </p>
           {message && <p className="mt-3 text-sm leading-6">{message}</p>}

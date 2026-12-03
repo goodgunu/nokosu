@@ -360,6 +360,11 @@ export function LandingPage() {
               </dd>
             </div>
           </dl>
+          <p className="mt-3 text-sm">
+            <a href="/faq" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4" style={{ color: "#9C3D12" }} data-landing="faq-link">
+              よくある質問・料金と保存について詳しく見る
+            </a>
+          </p>
         </div>
       </section>
 
@@ -370,6 +375,7 @@ export function LandingPage() {
             <p className="text-xs text-white/90">気になる車を、いつでも見返せる場所。</p>
             <span className="flex-1" />
             <nav className="-mx-2 flex flex-wrap" aria-label="規約">
+              <a href="/faq" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">よくある質問</a>
               <a href="/privacy" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">プライバシーポリシー</a>
               <a href="/terms" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline-offset-4 hover:underline">利用規約</a>
             </nav>

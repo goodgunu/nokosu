@@ -105,6 +105,8 @@ export function parseYahooAuctionHtml(html: string, sourceUrl: string, now = Dat
   const endTime = str(item.endTime);
   const leftTime = num(item.leftTime);
   const endMs = Date.parse(endTime);
+  const startMs = Date.parse(str(item.startTime));
+  const listedAt = Number.isNaN(startMs) ? "" : new Date(startMs).toISOString();
   const ended =
     (str(item.status) !== "" && str(item.status) !== "open") ||
     (leftTime != null && leftTime <= 0) ||
@@ -237,6 +239,13 @@ export function parseYahooAuctionHtml(html: string, sourceUrl: string, now = Dat
     qualityComment: ratingText,
     ...(textSections.length ? { textSections } : {}),
     ...(ended ? { ended: true } : {}),
+    ...(listedAt ? { listedAt } : {}),
+    ...(ended && !Number.isNaN(endMs) ? { endedAt: new Date(endMs).toISOString() } : {}),
+    ...(ended
+      ? bids === 0
+        ? { finalLabel: "最終価格（落札なし）", finalPrice: basePrice }
+        : { finalLabel: "落札価格", finalPrice: basePrice }
+      : {}),
   };
   return { status: "ok", listing };
 }

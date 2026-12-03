@@ -2,6 +2,7 @@ import { getListing, putListing, replacePhotos, type PhotoDraft } from "@/lib/db
 import { finishPhotoJob, startPhotoJob, updatePhotoJob } from "@/lib/photo-jobs";
 import { unpackPhotos } from "@/lib/photo-pack";
 import { priceHistoryAfter } from "@/lib/price-history";
+import { sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
 import type { ArchiveRecord, Availability, ParsedListing, WatchStatus } from "@/lib/types";
 
 export type ArchiveResponse =
@@ -226,8 +227,10 @@ function toRecord(
   photoCount: number,
   availability: Availability,
 ): ArchiveRecord {
-  const now = new Date().toISOString();
-  return {
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
+  const listedAt = sanitizeListedAt(listing.listedAt) ?? sanitizeListedAt(previous?.listedAt);
+  const record: ArchiveRecord = {
     id: listing.id,
     source: listing.source ?? "carsensor",
     sourceUrl: listing.sourceUrl,
@@ -236,6 +239,7 @@ function toRecord(
     lastCheckedAt: now,
     availability: listing.ended ? "ended" : availability,
     watchStatus: previous?.watchStatus ?? "watching",
+    ...(listedAt ? { listedAt } : {}),
     memo: previous?.memo ?? "",
     memoEntries: previous?.memoEntries,
     title: listing.title,
@@ -264,6 +268,12 @@ function toRecord(
     photosTruncated: listing.photosTruncated,
     savedPhotos: previous?.savedPhotos ?? [],
   };
+  return withEndInfo(previous, record, {
+    now: nowDate,
+    siteEndedAt: listing.endedAt,
+    finalLabel: listing.finalLabel,
+    finalPrice: listing.finalPrice,
+  });
 }
 
 export async function saveParsedListing(

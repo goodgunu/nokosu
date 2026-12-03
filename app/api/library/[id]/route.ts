@@ -1,5 +1,6 @@
 import { currentUser, unauthorized } from "@/lib/current-user";
 import { deleteRecord, getRecord, isListingId, putRecord } from "@/lib/store";
+import { withEndInfo } from "@/lib/listing-end";
 import type { ArchiveRecord, MemoEntry, WatchStatus } from "@/lib/types";
 
 type Context = { params: Promise<{ id: string }> };
@@ -49,8 +50,10 @@ export async function PATCH(request: Request, context: Context) {
     next.availability = body.availability;
   }
   if (typeof body.lastCheckedAt === "string") next.lastCheckedAt = body.lastCheckedAt;
-  await putRecord(user.email, next);
-  return Response.json({ record: next });
+  // 掲載終了の印が付いたときは、そのときの価格と日付を残す（すでに記録があればそのまま）
+  const saved = next.availability === record.availability ? next : withEndInfo(record, next);
+  await putRecord(user.email, saved);
+  return Response.json({ record: saved });
 }
 
 export async function DELETE(request: Request, context: Context) {

@@ -1,6 +1,7 @@
 import { fetchListing } from "@/lib/fetch-listing";
 import { checkDue, priceHistoryAfter } from "@/lib/price-history";
 import { recordFromListing } from "@/lib/save-kept";
+import { withEndInfo } from "@/lib/listing-end";
 import { listAllStoredRecords, writeStoredRecord, type StoredRecord } from "@/lib/store";
 import type { ArchiveRecord } from "@/lib/types";
 import { detectEvents, notifiableEvents, queueEventsForPath, type NotifyEvent } from "@/lib/notify";
@@ -15,7 +16,9 @@ export async function refreshStoredCar(record: ArchiveRecord, now = new Date()):
   }
   if (parsed.status === "error") return { ...record, checkAttemptAt: iso };
   if (parsed.status === "ended") {
-    return {
+    // 掲載ページが消えた・掲載終了と出たサイト（カーセンサー・グーネットなど）。
+    // 価格は最後に確認できた価格のまま、終了を見つけた日と一緒に残す
+    const ended: ArchiveRecord = {
       ...record,
       availability: "ended",
       lastCheckedAt: iso,
@@ -27,6 +30,7 @@ export async function refreshStoredCar(record: ArchiveRecord, now = new Date()):
         totalPrice: record.totalPrice || record.basePrice,
       }),
     };
+    return withEndInfo(record, ended, { now });
   }
   const next = recordFromListing(parsed.listing, record, record.savedPhotos, "live");
   next.photoCount = record.savedPhotos.length;

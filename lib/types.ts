@@ -53,6 +53,25 @@ export type ParsedListing = {
   textSections?: TextSection[];
   // 成約済み・掲載終了のページから読み取った場合 true（保存すると「掲載終了」扱い）
   ended?: boolean;
+  // 掲載サイトが出している掲載開始日時（ISO）。取れるサイトだけ（ヤフオク=開始日時、カババ=公開日）
+  listedAt?: string;
+  // 掲載サイトが出している終了日時（ISO）。ヤフオクの終了日時
+  endedAt?: string;
+  // 終了したときの価格の見出しと価格（ヤフオク: 落札価格／最終価格（落札なし））
+  finalLabel?: string;
+  finalPrice?: string;
+};
+
+// 掲載終了を見つけたときに残す記録。任意項目（古い保存データには無い）
+export type EndInfo = {
+  // 終了日時（ISO）。exact=true は掲載サイトの終了日時、false はのこすが終了を確認した日時
+  at: string;
+  exact: boolean;
+  // 終了時の価格（表示用の文字列と円）
+  price: string;
+  priceYen: number | null;
+  // 価格の見出し（落札価格／最終価格 など）
+  label: string;
 };
 
 export type WatchStatus = "watching" | "contacted" | "passed" | "bought";
@@ -83,6 +102,10 @@ export type ArchiveRecord = {
   watchStatus: WatchStatus;
   // お気に入り（ハート）。任意項目
   favorite?: boolean;
+  // 掲載サイトの掲載開始日時（ISO）。取れたサイトだけ。任意項目
+  listedAt?: string;
+  // 掲載終了の記録（最終価格と終了日）。任意項目
+  endInfo?: EndInfo;
   memo: string;
   memoEntries?: MemoEntry[];
   title: string;

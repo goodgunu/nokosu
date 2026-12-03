@@ -33,6 +33,8 @@ import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
 import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
 import { priceChange } from "@/lib/price-history";
+import { endSummary } from "@/lib/listing-end";
+import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
@@ -619,6 +621,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               const info = cardInfo(listing);
               const base = listing.totalPrice && listing.basePrice && listing.basePrice !== listing.totalPrice ? listing.basePrice : "";
               const ended = listing.availability === "ended";
+              const endInfo = endSummary(listing);
               const status = ended
                 ? "掲載終了"
                 : change.kind === "same"
@@ -649,6 +652,16 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                 <Link href={`/listings/${listing.id}`} transitionTypes={[NAV_FORWARD]} onClick={() => rememberListing(listing)} className="block min-w-0 border-t-2 border-t-[#E4682C] p-3 pb-1 sm:p-4 sm:pb-1">
                   {heading.maker && <p className="text-muted-foreground text-xs font-medium tracking-wide">{heading.maker}</p>}
                   <h2 className="line-clamp-2 break-words text-[17px] font-bold leading-snug">{heading.heading || displayName(listing)}</h2>
+                  {endInfo ? (
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-card="ended-summary">
+                      <p className="flex items-baseline gap-1 leading-none">
+                        <span className="text-[13px] font-bold" style={{ color: "#57534E" }} data-card="final-label">{endInfo.priceLabel}</span>
+                        <PriceNumber display={endInfo.price} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" data-card="total" />
+                        {showsMan(endInfo.price) && <span className="text-sm font-bold">万円</span>}
+                      </p>
+                      <p className="text-[15px] font-bold text-black" data-card="ended-date">{endInfo.dateLabel}</p>
+                    </div>
+                  ) : (
                   <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                     <p className="flex items-baseline gap-1 leading-none">
                       <span className={`text-muted-foreground font-bold ${sourceOf(listing) === "yahoo-auction" && !ended ? "text-[15px]" : "text-[11px]"}`}>{sourceOf(listing) === "yahoo-auction" && !ended ? "現在の" : ""}支払総額</span>
@@ -659,12 +672,14 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                       <p className="text-muted-foreground text-[15px]">{sourceOf(listing) === "yahoo-auction" && !ended ? "現在の" : ""}車体価格 <span className="font-medium tabular-nums text-foreground">{base}</span></p>
                     )}
                   </div>
+                  )}
                   <div className="mt-2.5"><SpecChips info={info} /></div>
                   <p className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
                     <span className="mr-1 inline-flex"><SourceBadge record={listing} /></span>
                     <span className={`${ended ? "font-bold text-black" : status === "掲載中" ? "font-bold text-live" : change.kind === "down" ? "text-live font-bold" : "text-muted-foreground"} ${!ended && change.kind === "down" ? "motion-pop inline-block" : ""}`} data-card="status">{status}</span>
                     <span className="text-muted-foreground"> ・ {watchLabel(listing.watchStatus)}</span>
                     {info.region && <span className="text-muted-foreground"> ・ {info.region}</span>}
+                    <ListingAgeBadge record={listing} className="ml-1" />
                   </p>
                 </Link>
                 <div className="flex justify-end px-2 pb-1.5 sm:px-3">
@@ -701,6 +716,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
 
         <footer className="text-muted-foreground border-t pt-5 text-xs leading-6">
           のこすは各掲載サイトとは関係のない個人用のメモです。掲載の文章と写真の権利は販売店・出品者と各サイトにあります。保存した車はこのアカウントに残るので、同じメールアドレスで別の端末からも見られます。掲載が続いているかと価格は、毎朝7時ごろに自動で確認します。値下げとアップは一覧に出ます。LINEとつないでいると、お気に入りに入れた車の値下げや掲載終了をLINEでもお知らせします（1日1通まで）。
+          <nav className="mt-2 flex flex-wrap gap-x-4" aria-label="案内">
+            <Link href="/faq" className="inline-flex min-h-10 items-center font-bold underline underline-offset-4" style={{ color: "#9C3D12" }} data-control="faq-link">よくある質問・料金と保存について</Link>
+            <Link href="/privacy" className="inline-flex min-h-10 items-center underline underline-offset-4">プライバシーポリシー</Link>
+            <Link href="/terms" className="inline-flex min-h-10 items-center underline underline-offset-4">利用規約</Link>
+          </nav>
         </footer>
       </main>
 

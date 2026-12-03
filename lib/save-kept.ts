@@ -3,6 +3,7 @@ import { fetchCarsensorPhoto } from "@/lib/fetch-carsensor-photo";
 import { choosePhotoIndexes, PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
 import { appendPhotos, getRecord, isListingId, putRecord, replacePhotos, type StoredImage } from "@/lib/store";
 import { priceHistoryAfter, sanitizePriceHistory } from "@/lib/price-history";
+import { sanitizeEndInfo, sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
 import type { ArchiveRecord, Availability, MemoEntry, ParsedListing, SavedPhoto, WatchStatus } from "@/lib/types";
 
 export function recordFromListing(
@@ -11,8 +12,10 @@ export function recordFromListing(
   photos: SavedPhoto[],
   availability: Availability,
 ): ArchiveRecord {
-  const now = new Date().toISOString();
-  return {
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
+  const listedAt = sanitizeListedAt(listing.listedAt) ?? sanitizeListedAt(previous?.listedAt);
+  const record: ArchiveRecord = {
     id: listing.id,
     source: listing.source ?? "carsensor",
     sourceUrl: listing.sourceUrl,
@@ -22,6 +25,7 @@ export function recordFromListing(
     availability: listing.ended ? "ended" : availability,
     watchStatus: previous?.watchStatus ?? "watching",
     ...(previous?.favorite ? { favorite: true } : {}),
+    ...(listedAt ? { listedAt } : {}),
     memo: previous?.memo ?? "",
     memoEntries: previous?.memoEntries,
     title: listing.title,
@@ -50,6 +54,12 @@ export function recordFromListing(
     photosTruncated: listing.photosTruncated,
     savedPhotos: photos,
   };
+  return withEndInfo(previous, record, {
+    now: nowDate,
+    siteEndedAt: listing.endedAt,
+    finalLabel: listing.finalLabel,
+    finalPrice: listing.finalPrice,
+  });
 }
 
 export async function saveKeptListing(
@@ -135,6 +145,8 @@ export function sanitizeImportedRecord(input: unknown): ArchiveRecord | null {
     availability: record.availability === "ended" || record.availability === "live" ? record.availability : "unknown",
     watchStatus: isWatchStatus(record.watchStatus) ? record.watchStatus : "watching",
     ...(record.favorite === true ? { favorite: true } : {}),
+    ...(sanitizeListedAt(record.listedAt) ? { listedAt: sanitizeListedAt(record.listedAt) } : {}),
+    ...(record.availability === "ended" && sanitizeEndInfo(record.endInfo) ? { endInfo: sanitizeEndInfo(record.endInfo) } : {}),
     memo: typeof record.memo === "string" ? record.memo.slice(0, 4000) : "",
     memoEntries: sanitizeMemoEntries(record.memoEntries),
     title: text(record.title, 300),

@@ -109,11 +109,21 @@ function manText(text: string, label: string): string {
   return match ? `${match[1]}万円` : "";
 }
 
+// 詳細ページの「公開 <time datetime=...>」を掲載開始日とする。
+// datetime はタイムゾーンなしで、ページには同じ時刻がそのまま出ているので日本時間として読む
+export function kabahaListedAt(html: string): string {
+  const match = html.match(/公開\s*<time[^>]*datetime="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?"/);
+  if (!match) return "";
+  const ms = Date.parse(`${match[1]}${match[2] || "+09:00"}`);
+  return Number.isNaN(ms) ? "" : new Date(ms).toISOString();
+}
+
 export function parseKabahaHtml(html: string, sourceUrl: string): ParseResult {
   const canonical = canonicalKabahaUrl(sourceUrl);
   if (!canonical) {
     return { status: "error", message: "カババの中古車詳細ページのURLを貼ってください。" };
   }
+  const listedAt = kabahaListedAt(html);
   const $ = cheerio.load(html);
   $("script:not([type='application/ld+json']), style, noscript, svg").each((_, el) => {
     $(el).remove();
@@ -219,6 +229,7 @@ export function parseKabahaHtml(html: string, sourceUrl: string): ParseResult {
     qualityComment: [commentHead, comment].filter(Boolean).join("\n"),
     ...(parseTextSections($).length ? { textSections: parseTextSections($) } : {}),
     ...(ended ? { ended: true } : {}),
+    ...(listedAt ? { listedAt } : {}),
   };
   return { status: "ok", listing };
 }
