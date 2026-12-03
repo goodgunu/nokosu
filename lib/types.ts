@@ -85,6 +85,22 @@ export type MemoEntry = {
   text: string;
 };
 
+// 商談・現車確認（任意。古い保存データには無い）
+export type ChecklistItem = {
+  id: string;
+  label: string;
+  checked: boolean;
+};
+
+export type DealerChannel = "phone" | "email" | "visit" | "line" | "other";
+
+export type DealerLogItem = {
+  id: string;
+  at: string;
+  channel: DealerChannel;
+  note: string;
+};
+
 export type PricePoint = {
   at: string;
   priceYen: number | null;
@@ -112,6 +128,9 @@ export type ArchiveRecord = {
   endsAt?: string;
   memo: string;
   memoEntries?: MemoEntry[];
+  // 現車確認チェック・販売店への連絡履歴（任意）
+  inspectionChecklist?: ChecklistItem[];
+  dealerLogs?: DealerLogItem[];
   title: string;
   maker: string;
   model: string;

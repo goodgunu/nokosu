@@ -4,6 +4,7 @@ import { choosePhotoIndexes, PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
 import { appendPhotos, getRecord, isListingId, putRecord, replacePhotos, type StoredImage } from "@/lib/store";
 import { priceHistoryAfter, sanitizePriceHistory } from "@/lib/price-history";
 import { sanitizeEndInfo, sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
+import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
 import type { ArchiveRecord, Availability, MemoEntry, ParsedListing, SavedPhoto, WatchStatus } from "@/lib/types";
 
 export function recordFromListing(
@@ -29,6 +30,8 @@ export function recordFromListing(
     ...(!listing.ended && availability !== "ended" && sanitizeListedAt(listing.endsAt) ? { endsAt: listing.endsAt } : {}),
     memo: previous?.memo ?? "",
     memoEntries: previous?.memoEntries,
+    ...(previous?.inspectionChecklist?.length ? { inspectionChecklist: previous.inspectionChecklist } : {}),
+    ...(previous?.dealerLogs?.length ? { dealerLogs: previous.dealerLogs } : {}),
     title: listing.title,
     maker: listing.maker,
     model: listing.model,
@@ -150,6 +153,8 @@ export function sanitizeImportedRecord(input: unknown): ArchiveRecord | null {
     ...(record.availability === "ended" && sanitizeEndInfo(record.endInfo) ? { endInfo: sanitizeEndInfo(record.endInfo) } : {}),
     memo: typeof record.memo === "string" ? record.memo.slice(0, 4000) : "",
     memoEntries: sanitizeMemoEntries(record.memoEntries),
+    ...(sanitizeChecklist(record.inspectionChecklist)?.length ? { inspectionChecklist: sanitizeChecklist(record.inspectionChecklist) } : {}),
+    ...(sanitizeDealerLogs(record.dealerLogs)?.length ? { dealerLogs: sanitizeDealerLogs(record.dealerLogs) } : {}),
     title: text(record.title, 300),
     maker: text(record.maker, 80),
     model: text(record.model, 80),

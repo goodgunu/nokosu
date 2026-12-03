@@ -37,6 +37,9 @@ import { endSummary } from "@/lib/listing-end";
 import { jstDateTime } from "@/lib/check-log";
 import { jstFullDate } from "@/lib/listing-age";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
+import { PriceHistoryChart } from "@/components/price-history-chart";
+import { NegotiationMemoCard } from "@/components/negotiation-memo-card";
+import { SameModelMarketCard } from "@/components/same-model-market-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { peekListing } from "@/lib/listing-cache";
@@ -419,6 +422,9 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
 
         <EquipmentTags items={equipped} />
         <TextSections sections={record.textSections} />
+
+        <NegotiationMemoCard record={record} onChange={setRecord} />
+        <SameModelMarketCard record={record} />
 
         <section className="mt-8 rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-baseline justify-between">
