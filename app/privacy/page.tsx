@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
-import { canonicalMetadata } from "@/components/json-ld";
+import type { Metadata, ResolvingMetadata } from "next";
+import { seoMetadata } from "@/components/json-ld";
 import { LegalPage, Section } from "@/components/legal-page";
 import { CONTACT_EMAIL, LEGAL_UPDATED, OPERATOR_NAME } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "プライバシーポリシー", ...canonicalMetadata("/privacy") };
+export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  return seoMetadata("/privacy", parent, { title: "プライバシーポリシー" });
+}
 
 export default function PrivacyPage() {
   return (

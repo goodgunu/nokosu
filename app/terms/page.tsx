@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
-import { canonicalMetadata } from "@/components/json-ld";
+import type { Metadata, ResolvingMetadata } from "next";
+import { seoMetadata } from "@/components/json-ld";
 import { LegalPage, Section } from "@/components/legal-page";
 import { CONTACT_EMAIL, LEGAL_UPDATED, OPERATOR_NAME } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "利用規約", ...canonicalMetadata("/terms") };
+export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  return seoMetadata("/terms", parent, { title: "利用規約" });
+}
 
 export default function TermsPage() {
   return (
@@ -34,6 +36,7 @@ export default function TermsPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>読み取った価格、状態、修復歴などは、元の掲載の内容と違うことがあります。車の購入や契約の前には、必ず元の掲載や販売店で確認してください。</li>
           <li>元のサイトの仕様変更などで、読み取れなくなることがあります。</li>
+          <li>毎朝の自動チェックやLINEへのお知らせは、通信状況や掲載元の仕様変更などにより、遅れて届いたり、届かないことがあります。</li>
           <li>データの消失や、本サービスの利用で生じた損害について、運営者に故意または重大な過失がある場合を除き、責任を負いません。大切な情報は、別にも控えておくことをおすすめします。</li>
         </ul>
       </Section>

@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import type { Metadata, ResolvingMetadata } from "next";
 
 type JsonLdValue = Record<string, unknown> | Record<string, unknown>[];
 
@@ -105,6 +106,25 @@ export function buildFaqJsonLd(items: readonly FaqJsonLdItem[], options?: { url?
 /** 各ページの metadata に添える canonical。例: `export const metadata = { title: "...", ...canonicalMetadata("/faq") }` */
 export function canonicalMetadata(path: string): { alternates: { canonical: string } } {
   return { alternates: { canonical: path } };
+}
+
+/**
+ * 親レイアウトの Open Graph を保ったまま、canonical と og:url をそのページのパスに揃えます。
+ * Next.js では openGraph はセグメントごとに置き換わるため、url だけを書くと画像などが落ちます。
+ *
+ * 例: `export async function generateMetadata(_, parent) { return seoMetadata("/faq", parent, { title: "..." }); }`
+ */
+export async function seoMetadata(path: string, parent: ResolvingMetadata, extra: Metadata = {}): Promise<Metadata> {
+  const parentOg = (await parent).openGraph;
+  return {
+    ...extra,
+    alternates: { canonical: path, ...extra.alternates },
+    openGraph: {
+      ...(parentOg as Metadata["openGraph"]),
+      ...extra.openGraph,
+      url: path,
+    },
+  };
 }
 
 /**

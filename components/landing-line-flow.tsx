@@ -20,7 +20,7 @@ export function NokosuIcon({ size = 40, badge = true, ring = false }: { size?: n
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
       <Image
         src="/nokosu-icon.jpg"
-        alt=""
+        alt="のこす"
         width={size * 2}
         height={size * 2}
         className="size-full rounded-full object-cover"
@@ -118,7 +118,7 @@ function ShareSheet() {
               label="のこす"
               icon={
                 <span className="relative inline-block size-10">
-                  <Image src="/nokosu-icon.jpg" alt="" width={80} height={80} className="size-full rounded-full object-cover" style={{ boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${ORANGE}` }} />
+                  <Image src="/nokosu-icon.jpg" alt="のこす" width={80} height={80} className="size-full rounded-full object-cover" style={{ boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${ORANGE}` }} />
                   <LineBadge size={17} />
                 </span>
               }
@@ -291,7 +291,7 @@ export function LineChatPhone({ maxWidth = 290 }: { maxWidth?: number }) {
             <div className="flex min-w-0 flex-1 items-end gap-1">
               <div className="min-w-0 flex-1 overflow-hidden rounded-2xl rounded-tl-sm bg-white">
                 <div className="relative aspect-[16/10] w-full">
-                  <Image src="/86-card-2.jpg" alt="" fill sizes="200px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
+                  <Image src="/86-card-2.jpg" alt="例のトヨタ 86 GT" fill sizes="200px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
                 </div>
                 <div className="border-t-2 px-2.5 py-2" style={{ borderColor: ORANGE }}>
                   <p className="text-[10px] font-bold" style={{ color: "#9C3D12" }}>保存しました</p>

@@ -201,7 +201,7 @@ export function LandingPage() {
             <button type="submit" className="motion-press mt-2.5 w-full rounded-lg py-3 text-[15px] font-bold text-white" style={{ background: "#E4682C" }} >
               掲載を残す
             </button>
-            <p className="text-muted-foreground mt-2.5 text-[11px] leading-5">
+            <p className="text-muted-foreground mt-2.5 text-xs leading-5">
               価格、写真、装備、販売店を読み取ります。写真はあとから選べます。
             </p>
           </Reveal>
@@ -267,7 +267,7 @@ export function LandingPage() {
                   10万円値下げ
                 </p>
               </Reveal>
-              <p className="mt-2.5 text-[11px] leading-5" style={{ color: "#6B6560" }}>※ 表示のイメージです。実際の金額ではありません。</p>
+              <p className="mt-2.5 text-xs leading-5" style={{ color: "#6B6560" }}>※ 表示のイメージです。実際の金額ではありません。</p>
             </div>
           </div>
         </Stagger>

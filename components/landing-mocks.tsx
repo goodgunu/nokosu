@@ -28,7 +28,7 @@ export function MiniCard({ ended }: { ended: boolean }) {
   return (
     <div className="flex overflow-hidden rounded-2xl border bg-white shadow-sm">
       <div className="relative w-[40%] shrink-0 self-stretch bg-[#F2F2F2]">
-        <Image src="/86-card-2.jpg" alt="" fill sizes="140px" className={`object-cover ${ended ? "grayscale" : ""}`} style={{ objectPosition: "20% 50%" }} />
+        <Image src="/86-card-2.jpg" alt="例のトヨタ 86 GT" fill sizes="140px" className={`object-cover ${ended ? "grayscale" : ""}`} style={{ objectPosition: "20% 50%" }} />
       </div>
       <div className="min-w-0 flex-1 border-l-2 p-2.5" style={{ borderColor: ORANGE }}>
         <p className="text-[10px] font-medium" style={{ color: "#666666" }}>トヨタ</p>
@@ -51,7 +51,7 @@ export function MockList() {
     <div role="img" aria-label="掲載中だった車が掲載終了になっても、写真とメモが残る（サンプル）" className="kc mt-4">
       <div className="flex overflow-hidden rounded-2xl border bg-white shadow-sm">
         <div className="relative w-[40%] shrink-0 self-stretch bg-[#F2F2F2]">
-          <Image src="/86-card-2.jpg" alt="" fill sizes="140px" className="object-cover" style={{ objectPosition: "20% 50%" }} />
+          <Image src="/86-card-2.jpg" alt="例のトヨタ 86 GT" fill sizes="140px" className="object-cover" style={{ objectPosition: "20% 50%" }} />
           <span className="kc-ended-tag absolute top-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] leading-none font-bold text-white">掲載終了</span>
         </div>
         <div className="min-w-0 flex-1 border-l-2 p-2.5" style={{ borderColor: ORANGE }}>
@@ -83,7 +83,7 @@ export function AppCard() {
   return (
     <div className="border-border min-w-0 overflow-hidden rounded-2xl border bg-white shadow-sm">
       <div className="bg-muted relative aspect-[16/10] w-full overflow-hidden">
-        <Image src="/86-card-2.jpg" alt="" fill sizes="(max-width: 359px) 280px, 320px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
+        <Image src="/86-card-2.jpg" alt="例のトヨタ 86 GT" fill sizes="(max-width: 359px) 280px, 320px" className="object-cover" style={{ objectPosition: "30% 50%" }} />
       </div>
       <div className="min-w-0 border-t-2 p-3 pb-3.5" style={{ borderColor: ORANGE }}>
         <p className="text-muted-foreground text-xs font-medium tracking-wide">トヨタ</p>
@@ -123,7 +123,7 @@ const LINE_TALK_BG = "#7F9FCB";
 function NoticeBubble({ title, children, time }: { title: string; children: React.ReactNode; time: string }) {
   return (
     <div className="flex items-start gap-1.5">
-      <Image src="/nokosu-icon.jpg" alt="" width={56} height={56} className="size-7 shrink-0 rounded-full object-cover" />
+      <Image src="/nokosu-icon.jpg" alt="のこす" width={56} height={56} className="size-7 shrink-0 rounded-full object-cover" />
       <div className="flex min-w-0 flex-1 items-end gap-1">
         <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-white px-3 py-2.5 text-[12px] leading-[1.6]" style={{ color: "#1C1917" }}>
           <p className="font-bold">のこすからのお知らせ</p>

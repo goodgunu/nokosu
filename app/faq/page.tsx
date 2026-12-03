@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal-page";
 import { PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
 import { CONTACT_EMAIL } from "@/lib/legal";
-import { JsonLd, buildFaqJsonLd, canonicalMetadata } from "@/components/json-ld";
+import { JsonLd, buildFaqJsonLd, seoMetadata } from "@/components/json-ld";
 
-export const metadata: Metadata = {
-  title: "よくある質問・料金と保存について",
-  description: "のこすの料金（無料）、保存できる件数と保存期間、対応するURL、通知の止め方、退会とデータ削除、写真の扱いについてのよくある質問です。",
-  ...canonicalMetadata("/faq"),
-};
+export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  return seoMetadata("/faq", parent, {
+    title: "よくある質問・料金と保存について",
+    description: "のこすの料金（無料）、保存できる件数と保存期間、対応するURL、通知の止め方、退会とデータ削除、写真の扱いについてのよくある質問です。",
+  });
+}
 
 const FAQ_UPDATED = "2026年12月3日";
 
