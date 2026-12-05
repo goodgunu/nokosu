@@ -135,6 +135,18 @@
   }
 }
 
+/* ヒーローで最初に描かれる要素（見出し1行目・説明文）は、透明から出さず最初から表示する。
+   動きは transform だけ（表示速度 LCP を落とさない）。 */
+@keyframes nk-rise {
+  from { transform: translate3d(0, 0.6em, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-hero-in.nk-rise,
+  .nk-hero .motion-hero-piece:first-child {
+    animation-name: nk-rise;
+  }
+}
+
 /* 「一番上へ」ボタンの高さ。画面下の固定バー（比較バー・詳細の操作バー）に重ならない位置 */
 :root {
   --motion-totop-bottom: 84px;

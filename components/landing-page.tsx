@@ -112,10 +112,10 @@ export function LandingPage() {
             <p className="motion-hero-in text-xs font-bold tracking-[0.14em]" style={{ ...heroStyle(0), color: "#7A2E0B" }}>
               掲載が終わる前に
             </p>
-            <HeroHeading className="mt-2 text-[1.7rem] leading-snug font-bold tracking-tight sm:text-4xl">
+            <HeroHeading className="nk-hero mt-2 text-[1.7rem] leading-snug font-bold tracking-tight sm:text-4xl">
               {"気になった車を、\n消える前に残す。"}
             </HeroHeading>
-            <p className="motion-hero-in mt-2.5 max-w-xl text-sm leading-6 sm:mt-3 sm:text-base sm:leading-7" style={heroStyle(3)}>
+            <p className="motion-hero-in nk-rise mt-2.5 max-w-xl text-sm leading-6 sm:mt-3 sm:text-base sm:leading-7" style={heroStyle(3)}>
               中古車の掲載は、掲載期間が終わったりページが消えたりすると開けなくなります。URLを残すと、価格も写真も、自分のアカウントに残ります。
             </p>
             <div className="motion-hero-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-5 sm:gap-3" style={heroStyle(4)}>
