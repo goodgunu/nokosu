@@ -708,3 +708,184 @@ const first = useCountUp(watchingCount, { animateInitial: true });   // 開い�
 | `chart-tooltip.ts` | `useChartTooltip`・`nearestPointIndex` |
 | `view-transition.tsx` | `useViewTransition` を追加 |
 | `shared.ts` | `vtStyle` を追加 |
+
+## 14. 第4弾・共通部品（あられ）
+
+第4弾の部品です。**ページへの組み込みは、各サイトの担当（おく＝きなこさん、のこす＝もなかさん）が行います。** 使わないページでは何も実行されません（CSS が置かれているだけ）。守りごとは今までどおり：動かすのは `transform` と `opacity` だけ、「視差効果を減らす」では全部止まる（状態は即座に切り替わる）、動きは控えめ。すべて `@/lib/motion` から import できます。
+
+### 14.1 スクロールで段階的に出る：`<SectionReveal>` と、背景の色味：`<ScrollTint>`
+
+```tsx
+import { SectionReveal, ScrollTint } from "@/lib/motion";
+
+<SectionReveal className="grid gap-4">          {/* 画面に入るたび、直接の子が上から順に出る */}
+  <h2>最近の保存</h2>                            {/* 1 番目＝見出し */}
+  <p>説明</p>
+  <ul>…</ul>
+</SectionReveal>
+
+<ScrollTint from="#fde68a" to="#bae6fd" max={0.06} />   {/* app/layout.tsx の <body> に 1 つ */}
+```
+
+- `<SectionReveal>` は既存の `<Stagger>` の「入るたびに出る」版（`once={false}`、`step={70}` が標準、タグは `section`）。**一度だけでよい所は `once`、先頭の見えている部分は `skip` / `immediate` を付けて**ください。ずらすのは最初の 10 件まで
+- `<ScrollTint>` は画面いっぱいの色の層（`aria-hidden`、タップは通ります）。**`background-color` は動かさず、層の `opacity` だけ**が、CSS の `animation-timeline: scroll()` で変わります（スクロールを監視する JS はありません）。非対応のブラウザ・「視差効果を減らす」では、動かず `from` の色味がうすく付いたままです
+- 層は標準で内容の**後ろ**（`z-index: -1`）。`<body>` や `<html>` に背景色があって隠れる時は `layer="front"`（`max` が小さいので文字は読めます）
+- 置き場所は絞ってください：`<ScrollTint>` は 1 サイト 1 つ、`<SectionReveal>` はトップや大きな説明ページの主なセクションだけ。一覧のカード（`<Stagger>`）には使いません
+
+### 14.2 ヒーロー：`<KenBurns>` と `<HeroHeading>`
+
+```tsx
+import { KenBurns, HeroHeading, heroStyle } from "@/lib/motion";
+
+<KenBurns className="relative aspect-[4/3]" seconds={22}>        {/* direction: "in"(標準) "out" "pan-left" "pan-right" */}
+  <Image src={hero} alt="" fill priority className="object-cover" />
+</KenBurns>
+
+<HeroHeading className="text-3xl font-bold">{"大切な1台を、\nのこしておく。"}</HeroHeading>   {/* by="line"(標準) "word" "char" */}
+<p className="motion-hero-in" style={heroStyle(2)}>サブコピー</p>   {/* 見出しの後に続けて出す */}
+```
+
+- `<KenBurns>` は中の写真を **1 回だけ**ゆっくり拡大（`scale 1 → 1.1`、22 秒、くり返さない）。枠からはみ出た所は隠れます。LCP の写真に付けても問題ありません（transform だけ）
+- `<HeroHeading>` は行（または単語・1 文字）が下から順にふわっと（`translateY` + `opacity`、560ms、70ms ずつ）。最初の HTML から CSS だけで動くので JS の待ちはありません。時間差は最初の 8 個まで。読み上げ・検索には 1 つの見出しとして伝わります。**`by="char"` は短いキャッチコピー（20 字ほど）まで**
+- 見出しが LCP になるページでは、`by="line"`（2〜3 行）にして長くしないでください（出るまでの遅れ ≒ 560ms + 70ms × 行数）
+
+### 14.3 保存ボタン：`<SaveButton>` / `useSaveButton`
+
+```tsx
+import { SaveButton } from "@/lib/motion";
+
+<SaveButton onClick={() => saveListing(id)} className="rounded-xl bg-orange px-5 py-3 text-white">のこす</SaveButton>
+// labels={{ saving: "保存中", done: "のこしました", error: "失敗しました" }}、onSuccess / onError も使えます
+```
+
+- 押す → くるくる「保存中」→ チェックが描かれて「保存しました」→ 約 1.4 秒で元の文言へ。`onClick` は async OK（reject / throw で失敗表示 → 約 1.8 秒で戻る）
+- 4 つの文言を同じ場所に重ねるので、状態が変わってもボタンの幅は変わりません（CLS なし）。保存中・チェック中の二重押しは無視。`aria-busy` と `aria-live="polite"` で読み上げます（`disabled` にしないのでフォーカスは残ります）
+- 見た目（色・角丸・余白）は `className` で。自分でボタンを作る時は `const s = useSaveButton(); onClick={() => s.run(() => save())}` と `s.state`（`idle | saving | done | error`）が使えます。保存が一瞬で終わっても「保存中」は最低 350ms 見せます（「視差効果を減らす」では 0）
+
+### 14.4 カードの浮き上がり：`.motion-card-lift`
+
+```tsx
+<li className="motion-card-lift rounded-2xl bg-white …">…</li>
+```
+
+- **PC（`@media (hover:hover) and (pointer:fine)`）**：ホバーで 4px 浮き、影がふわっと出る。影は `::before` の `opacity` で出し入れするので `box-shadow` は動きません
+- **スマホ（`hover:none`）**：押している間 `scale(0.972)` ではっきり沈み、影の層も少し濃くなる。離すと戻ります
+- 既存の `.motion-lift`（`box-shadow` を動かす古い版）とは**同時に使わない**でください。`::before` を自分で使っているカードや、`.motion-highlight` / `.motion-flash` を付けるカード（`::after` を使う）はそのまま併用できますが、`::before` を使うカードには付けません。`.motion-photo-hover`（写真のズーム）とは併用 OK
+- 一覧が長い時は、カードの数だけ付いても重くなりません（ホバー・タップの時だけ動きます）
+
+### 14.5 分布バー：`<DistributionBar>`
+
+```tsx
+import { DistributionBar } from "@/lib/motion";
+
+<DistributionBar
+  min={minPrice} max={maxPrice}
+  range={[p25, p75]}          // 色をつける帯（省略すると全体）
+  median={median}             // 細い目印（省略可）
+  value={myPrice}             // 自分の車のマーカー（省略可）
+  label="同じ車種の相場は 80万〜240万円。この車は 130万円"   // 必須（読み上げ用）
+/>
+```
+
+- 画面に入る（30% 見える）と、棒が左から `scaleX` で伸び、約 0.4 秒おくれてマーカーが `translateX` ですべり、ばねで少し行き過ぎて止まります（一度だけ）
+- 棒の高さは CSS で決まっているので CLS はありません。JS なし・「視差効果を減らす」では、最初から完成した形で出ます。色・高さは `--motion-dist-fill` / `--motion-dist-marker` / `--motion-dist-track` / `--motion-dist-height`
+- 左右に 12px の余白が付き、はみ出た分は切られます（マーカーの箱が右へずれても横スクロールが出ないように）。`min` と `max` が同じ・数字が壊れている時は、マーカーを中央に置いて落ちません
+
+### 14.6 フローティングラベルと震え：`<FloatingField>` / `useShake`
+
+```tsx
+import { FloatingField, useShake } from "@/lib/motion";
+
+<FloatingField label="お名前" name="name" autoComplete="name" required
+  error={errors.name} className="rounded-xl border px-3" />
+<FloatingField as="textarea" rows={4} label="お問い合わせ内容" name="body" hint="500 文字まで" />
+
+const sh = useShake();   // 好きな要素に：<form {...sh.props} onSubmit={…{ sh.shake(); }}>
+```
+
+- ラベルは欄の中にあり、フォーカス・入力済みで `translateY` + `scale(0.76)` で上に浮きます（`:placeholder-shown` を使うので、`value` でも `defaultValue` でも動きます。`className` は input 本体に付きます）
+- `error` が付く（または `shake` の数字を増やす）と、欄が小さく震え（`translateX` ±5px、360ms）、`aria-invalid` と `role="alert"` が付きます。続けて押しても毎回震えます
+- エラー文の行は最初から高さを確保してあるので、エラーが出ても画面はずれません
+
+### 14.7 消す動き：`useExit`（`useFlipList` と組み合わせる）
+
+高さは動かしません。**消すカードを透明に・少し小さくして（opacity + transform）→ 終わったら本当に外す → 残りを `useFlipList` が transform で寄せる**、の 3 段階です。
+
+```tsx
+const ref = useRef<HTMLUListElement>(null);
+useFlipList(ref, items.map((i) => i.id));                               // 既存（9 章）
+const exit = useExit<string>({ onDone: (id) => setItems((xs) => xs.filter((x) => x.id !== id)) });
+
+<ul ref={ref}>
+  {items.map((item) => (
+    <li key={item.id} data-flip-id={item.id} {...exit.itemProps(item.id)}>
+      <button onClick={() => exit.remove(item.id)}>削除</button>
+    </li>
+  ))}
+</ul>
+```
+
+- `exit.remove(id)` で 220ms の退場 → `onDone(id)` が呼ばれる（ここで state から外す／API を呼ぶ）。同じカードを 2 回押しても 1 回だけ。画面を離れたらタイマーは止まります
+- 退場中は `data-exit` と `aria-hidden` が付き、タップを受けません。「視差効果を減らす」ではその場で `onDone` を呼びます
+- 費用：退場も寄せ（FLIP）も transform だけで、高さや `grid-template-rows` は動かしません。寄せはカード 1 枚ごとに 1 回 `getBoundingClientRect` を測るので、**一度に出ているカードが数十枚までの一覧**で使ってください
+- 今回 `useFlipList` を直しました：前回の位置を「画面」ではなく「ページ全体」の座標で覚えるようにしたので、並べ替え・削除の前にスクロールしても、カードが遠くから飛んでくることはありません（既存の使い方は変わりません）
+
+### 14.8 トップへ戻る：`<BackToTop>`
+
+```tsx
+<BackToTop />     {/* app/layout.tsx の <body> に 1 つ。threshold={480} label="ページの一番上へ戻る" */}
+```
+
+- 480px 以上スクロールすると下からふわっと現れ（`opacity` + `translateY`）、押すとなめらかに一番上へ。「視差効果を減らす」では一瞬で戻ります
+- スクロールの値を読むだけでレイアウトは測りません。出る・消えるが切り替わる時にしか描き直しません。隠れている間は押せず、フォーカスも来ません（`inert`）
+- 画面右下に固定（44px、押しやすい大きさ）。トーストなど下に出る物とぶつかる時は `--motion-totop-bottom`（標準 16px）で上げ、色は `className` か `--motion-totop-bg` / `--motion-totop-fg` で
+
+### 14.9 比較・相場カードの写真の共有要素遷移（新しい部品はありません）
+
+7 章の `vtStyle()` をそのまま使います。一覧のサムネと、移動先の写真に**同じ名前**を付けるだけです。
+
+```tsx
+import { vtStyle, useViewTransition } from "@/lib/motion";
+
+const vt = useViewTransition();
+// 比較カード
+<img src={car.photo} alt="" style={{ ...vtStyle("cmp-photo", car.id), viewTransitionClass: "motion-morph" }} />
+// 相場カード
+<img src={car.photo} alt="" style={{ ...vtStyle("mkt-photo", car.id), viewTransitionClass: "motion-morph" }} />
+// 移動：<Link href={`/listings/${car.id}`} transitionTypes={["nav-forward"]}> か vt.navigate(`/listings/${car.id}`)
+// 詳細の一番上の写真にも、同じ vtStyle("cmp-photo", car.id)（相場から来る時は "mkt-photo"）
+```
+
+- **同じ画面に同じ名前が 2 つあると動きません。** 名前に id を入れ、同じ車が比較と相場の両方に出るなら、`cmp-photo` と `mkt-photo` のように接頭語を分けてください
+- 詳細ページの名前は、**どこから来たかで合わせる**必要があります。名前が合わないだけなら普通に切り替わるだけで、壊れません
+- `viewTransitionClass: "motion-morph"` を付けると、`<SharedElement>` と同じ長さ・カーブ（400ms、emphasized）になります（付けなくても動きます）。非対応のブラウザ・「視差効果を減らす」では、ただ画面が切り替わります
+- カードが何十枚もある一覧では、**タップされたカードだけ**に名前を付ける（`onClick` で state に入れて、その 1 枚だけ `vtStyle`）と軽くなります
+
+### CSS クラスと CSS 変数（第4弾）
+
+| 追加したもの | 用途 |
+|---|---|
+| `.motion-scroll-tint` | `<ScrollTint>`（`--motion-tint-from` / `-to` / `-max`） |
+| `.motion-kenburns`（`data-kenburns`） | `<KenBurns>`（`--motion-dur-kenburns`） |
+| `.motion-hero-heading` / `.motion-hero-piece` / `.motion-hero-in` | `<HeroHeading>`、見出しの後に続けて出す要素（`--motion-hero-step`、`--motion-dur-hero`） |
+| `.motion-save-btn` / `.motion-save-layer` / `.motion-save-check` | `<SaveButton>`（`data-state`） |
+| `.motion-card-lift` | カードの浮き上がり（`--motion-card-shadow`） |
+| `.motion-dist` / `-track` / `-band` / `-fill` / `-median` / `-slider` / `-marker` | `<DistributionBar>`（`--motion-dur-dist`） |
+| `.motion-field-wrap` / `.motion-field` / `-control` / `-label` / `-msg`、`[data-shake]` | `<FloatingField>`、`useShake`（`--motion-dur-shake`、`--motion-field-accent` / `-error`） |
+| `[data-exit]` | `useExit` の退場（`--motion-dur-exit`） |
+| `.motion-totop` | `<BackToTop>` |
+| `.motion-visually-hidden` | 読み上げ専用の文字（`aria-live` 用） |
+
+### ファイル（第4弾）
+
+| ファイル | 中身 |
+|---|---|
+| `section-reveal.tsx` | `<SectionReveal>` |
+| `scroll-tint.tsx` | `<ScrollTint>`（サーバーでも使える） |
+| `hero.tsx` | `<KenBurns>`・`<HeroHeading>`・`splitHeading`・`heroStyle`（サーバーでも使える） |
+| `save-button.tsx` / `save-state.ts` | `<SaveButton>`・`useSaveButton` / 状態の流れ（`saveReducer`） |
+| `distribution.tsx` | `<DistributionBar>`・`distPosition`・`distBand` |
+| `field.tsx` | `<FloatingField>`・`useShake` |
+| `exit.ts` | `useExit`・`exitDelay` |
+| `back-to-top.tsx` | `<BackToTop>`・`shouldShowTop` |
+| `flip.ts` | `useFlipList` がページ全体の座標で位置を覚えるように修正 |

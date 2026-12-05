@@ -7,8 +7,15 @@ import { MOTION_DURATION, MOTION_EASING } from "./tokens";
 const ATTR = "data-flip-id";
 const EPS = 0.5;
 
-function inViewport(r: DOMRect, vw: number, vh: number): boolean {
-  return r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
+/** ページ全体の座標での位置（スクロールしても変わらない）。前回の記録がスクロールでずれないように */
+type DocRect = { left: number; top: number; right: number; bottom: number };
+
+function toDocRect(r: DOMRect, sx: number, sy: number): DocRect {
+  return { left: r.left + sx, top: r.top + sy, right: r.right + sx, bottom: r.bottom + sy };
+}
+
+function inViewport(r: DocRect, sx: number, sy: number, vw: number, vh: number): boolean {
+  return r.bottom - sy > 0 && r.right - sx > 0 && r.top - sy < vh && r.left - sx < vw;
 }
 
 function clearFlipStyle(el: HTMLElement) {
@@ -25,13 +32,14 @@ function clearFlipStyle(el: HTMLElement) {
  * useFlipList(ref, items.map((i) => i.id));
  * <ul ref={ref}>{items.map((item) => <li key={item.id} data-flip-id={item.id}>…</li>)}</ul>
  *
+ * 位置はページ全体の座標で覚えるので、並べ替えの前にスクロールしても、カードが遠くから飛んでくることはありません。
  * 差分が 0.5px 未満・画面外・新規の要素は飛ばしません。「視差効果を減らす」では何もしません。
  */
 export function useFlipList(
   containerRef: RefObject<HTMLElement | null>,
   keys: readonly (string | number)[] | string,
 ): void {
-  const prevRef = useRef<Map<string, DOMRect>>(new Map());
+  const prevRef = useRef<Map<string, DocRect>>(new Map());
   const keySig = Array.isArray(keys) ? keys.map(String).join("\0") : String(keys);
 
   useLayoutEffect(() => {
@@ -43,10 +51,12 @@ export function useFlipList(
     for (const el of nodes) clearFlipStyle(el);
     void root.offsetWidth;
 
-    const next = new Map<string, DOMRect>();
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    const next = new Map<string, DocRect>();
     for (const el of nodes) {
       const id = el.getAttribute(ATTR);
-      if (id) next.set(id, el.getBoundingClientRect());
+      if (id) next.set(id, toDocRect(el.getBoundingClientRect(), sx, sy));
     }
 
     const prev = prevRef.current;
@@ -68,7 +78,7 @@ export function useFlipList(
       const dx = first.left - last.left;
       const dy = first.top - last.top;
       if (Math.abs(dx) < EPS && Math.abs(dy) < EPS) continue;
-      if (!inViewport(first, vw, vh) && !inViewport(last, vw, vh)) continue;
+      if (!inViewport(first, sx, sy, vw, vh) && !inViewport(last, sx, sy, vw, vh)) continue;
 
       el.style.transition = "none";
       el.style.willChange = "transform";

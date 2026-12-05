@@ -901,3 +901,507 @@
     transition: none;
   }
 }
+
+/* =====================================================================
+ * 第4弾・共通部品（あられ）
+ * SectionReveal / ScrollTint / KenBurns / HeroHeading / SaveButton /
+ * .motion-card-lift / DistributionBar / FloatingField / useExit / BackToTop
+ * 動かすのは transform と opacity だけ。「視差効果を減らす」では全部止まります。
+ * 使っていないページでは、何も実行されません（この CSS が置かれているだけ）。
+ * ===================================================================== */
+:root {
+  --motion-dur-exit: 220ms;
+  --motion-dur-kenburns: 22s;
+  --motion-dur-hero: 560ms;
+  --motion-hero-step: 70ms;
+  --motion-dur-dist: 700ms;
+  --motion-dur-shake: 360ms;
+  --motion-card-shadow: 0 10px 24px rgb(0 0 0 / 0.14);
+  --motion-tint-max: 0.06;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-dur-exit: 0ms;
+    --motion-dur-hero: 0ms;
+    --motion-dur-dist: 0ms;
+    --motion-dur-shake: 0ms;
+  }
+}
+
+.motion-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 14.1b 背景の色味（<ScrollTint>） ---------- */
+/* 色の層の opacity だけが変わります。色そのもの（background-color）は動かしません */
+.motion-scroll-tint {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.motion-scroll-tint[data-layer="front"] {
+  z-index: 1;
+}
+.motion-scroll-tint::before,
+.motion-scroll-tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.motion-scroll-tint::before {
+  background: var(--motion-tint-from, #fbbf24);
+  opacity: var(--motion-tint-max, 0.06);
+}
+.motion-scroll-tint::after {
+  background: var(--motion-tint-to, #38bdf8);
+  opacity: 0;
+}
+@keyframes motion-tint-out {
+  from { opacity: var(--motion-tint-max, 0.06); }
+  to { opacity: 0; }
+}
+@keyframes motion-tint-in {
+  from { opacity: 0; }
+  to { opacity: var(--motion-tint-max, 0.06); }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-scroll-tint::before {
+      animation: motion-tint-out linear both;
+      animation-timeline: scroll(root block);
+    }
+    .motion-scroll-tint::after {
+      animation: motion-tint-in linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* ---------- 14.2 ヒーロー：Ken Burns と見出し ---------- */
+.motion-kenburns {
+  position: relative;
+  overflow: hidden;
+}
+@keyframes motion-kb-in {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(0, 0, 0); }
+}
+@keyframes motion-kb-out {
+  from { transform: scale(1.1) translate3d(0, 0, 0); }
+  to { transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes motion-kb-pan-left {
+  from { transform: scale(1.1) translate3d(2%, 0, 0); }
+  to { transform: scale(1.1) translate3d(-2%, 0, 0); }
+}
+@keyframes motion-kb-pan-right {
+  from { transform: scale(1.1) translate3d(-2%, 0, 0); }
+  to { transform: scale(1.1) translate3d(2%, 0, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-kenburns > * {
+    animation: motion-kb-in var(--motion-dur-kenburns) cubic-bezier(0.25, 0.1, 0.25, 1) both;
+    transform-origin: 50% 50%;
+  }
+  .motion-kenburns[data-kenburns="out"] > * { animation-name: motion-kb-out; }
+  .motion-kenburns[data-kenburns="pan-left"] > * { animation-name: motion-kb-pan-left; }
+  .motion-kenburns[data-kenburns="pan-right"] > * { animation-name: motion-kb-pan-right; }
+}
+
+@keyframes motion-hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6em, 0);
+  }
+}
+.motion-hero-piece {
+  display: block;
+}
+.motion-hero-piece:where([data-by="word"], [data-by="char"]) {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-hero-piece,
+  .motion-hero-in {
+    animation: motion-hero-in var(--motion-dur-hero) var(--motion-ease-emphasized)
+      calc(var(--motion-delay, 0ms) + var(--motion-i, 0) * var(--motion-hero-step)) backwards;
+  }
+}
+
+/* ---------- 14.3 保存ボタン（<SaveButton>） ---------- */
+/* 4 つの文言を同じマスに重ねる。いちばん広いものに大きさが合うので、状態が変わっても動きません */
+@layer components {
+  .motion-save-btn {
+    display: inline-grid;
+    place-items: center;
+    position: relative;
+  }
+}
+.motion-save-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  pointer-events: none;
+  transition:
+    opacity var(--motion-dur-short) linear,
+    transform var(--motion-dur-base) var(--motion-ease-out);
+}
+.motion-save-btn[data-state="idle"] > [data-layer="idle"],
+.motion-save-btn:not([data-state]) > [data-layer="idle"],
+.motion-save-btn[data-state="saving"] > [data-layer="saving"],
+.motion-save-btn[data-state="done"] > [data-layer="done"],
+.motion-save-btn[data-state="error"] > [data-layer="error"] {
+  opacity: 1;
+  transform: none;
+}
+.motion-save-btn[data-state="saving"] {
+  cursor: progress;
+}
+/* チェックの場所は最初から確保（出た時にボタンの幅が変わらないように） */
+.motion-save-check {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.motion-save-btn:active {
+  transform: scale(var(--motion-press-scale));
+}
+.motion-save-btn {
+  transition: transform var(--motion-dur-short) var(--motion-ease-out);
+}
+.motion-save-btn[data-state="error"] {
+  animation: motion-shake-a var(--motion-dur-shake) ease-in-out;
+}
+
+/* ---------- 14.4 カードの浮き上がり（.motion-card-lift） ---------- */
+/* 影は ::before の opacity で出し入れ（box-shadow は動かしません）。::before を使っていないカードに付けてください */
+.motion-card-lift {
+  position: relative;
+  isolation: isolate;
+  transition: transform var(--motion-dur-base) var(--motion-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.motion-card-lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--motion-card-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-dur-base) var(--motion-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .motion-card-lift:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+  .motion-card-lift:hover::before {
+    opacity: 1;
+  }
+  .motion-card-lift:active {
+    transform: translate3d(0, -2px, 0) scale(var(--motion-press-scale));
+  }
+}
+/* スマホ（タッチ）：押した瞬間にはっきり沈み、離すと戻る */
+@media (hover: none) {
+  .motion-card-lift {
+    transition-duration: var(--motion-dur-short);
+  }
+  .motion-card-lift:active {
+    transform: scale(0.972);
+  }
+  .motion-card-lift:active::before {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- 14.5 分布バー（<DistributionBar>） ---------- */
+@layer components {
+  /* マーカーの箱は棒と同じ幅で横にずれるので、はみ出して横スクロールが出ないよう、左右を切って 12px の余白をとります */
+  .motion-dist {
+    overflow-x: clip;
+    padding-inline: 12px;
+  }
+  .motion-dist-track {
+    position: relative;
+    height: var(--motion-dist-height, 10px);
+    border-radius: 9999px;
+    background: var(--motion-dist-track, rgb(0 0 0 / 0.08));
+  }
+  .motion-dist-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--_dist-left, 0%);
+    width: var(--_dist-width, 100%);
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  .motion-dist-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--motion-dist-fill, var(--motion-step-color, #e4682c));
+    transform-origin: 0 50%;
+  }
+  .motion-dist-median {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: var(--_dist-median, 50%);
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--motion-dist-median, rgb(0 0 0 / 0.45));
+  }
+  .motion-dist-slider {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* 幅 = 棒の幅。% の translateX で、棒のどこへでも動かせます */
+    transform: translate3d(var(--_dist-pos, 0%), 0, 0);
+  }
+  .motion-dist-marker {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: calc(var(--motion-dist-height, 10px) + 10px);
+    height: calc(var(--motion-dist-height, 10px) + 10px);
+    margin: calc((var(--motion-dist-height, 10px) + 10px) / -2) 0 0 calc((var(--motion-dist-height, 10px) + 10px) / -2);
+    box-sizing: border-box;
+    border-radius: 9999px;
+    border: 3px solid #fff;
+    background: var(--motion-dist-marker, #1c1917);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+}
+@keyframes motion-dist-grow {
+  from { transform: scaleX(0); }
+}
+@keyframes motion-dist-slide {
+  from { transform: translate3d(0%, 0, 0); opacity: 0; }
+  30% { opacity: 1; }
+}
+@keyframes motion-dist-failsafe-fill { to { transform: none; } }
+@keyframes motion-dist-failsafe-slide { to { transform: translate3d(var(--_dist-pos, 0%), 0, 0); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* 画面に入る前：棒は 0、マーカーは左端で透明 */
+  html.motion-js [data-dist]:not([data-revealed]) .motion-dist-fill {
+    transform: scaleX(0);
+  }
+  html.motion-js [data-dist]:not([data-revealed]) .motion-dist-slider {
+    transform: translate3d(0%, 0, 0);
+    opacity: 0;
+  }
+  /* 起動が遅れた時の保険（1 秒でそのまま見せる） */
+  html.motion-js:not(.motion-ready) [data-dist]:not([data-revealed]) .motion-dist-fill {
+    animation: motion-dist-failsafe-fill 1ms linear 1s forwards;
+  }
+  html.motion-js:not(.motion-ready) [data-dist]:not([data-revealed]) .motion-dist-slider {
+    animation: motion-dist-failsafe-slide 1ms linear 1s forwards;
+  }
+  /* 入ったら：棒が伸び、そのあとマーカーがすべって止まる（ばねで少し行き過ぎて戻る） */
+  html.motion-js [data-dist][data-revealed] .motion-dist-fill {
+    animation: motion-dist-grow var(--motion-dur-dist) var(--motion-ease-out) backwards;
+  }
+  html.motion-js [data-dist][data-revealed] .motion-dist-slider {
+    animation: motion-dist-slide var(--motion-dur-dist) var(--motion-ease-spring) calc(var(--motion-dur-dist) * 0.6) backwards;
+  }
+}
+
+/* ---------- 14.6 フローティングラベル・震え（<FloatingField> / useShake） ---------- */
+@keyframes motion-shake-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 0, 0); }
+  40% { transform: translate3d(4px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(2px, 0, 0); }
+}
+/* 同じ動きの別名：a と b を交互に使うと、続けて何度でも震えます */
+@keyframes motion-shake-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 0, 0); }
+  40% { transform: translate3d(4px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(2px, 0, 0); }
+}
+[data-shake="a"] {
+  animation: motion-shake-a var(--motion-dur-shake) ease-in-out;
+}
+[data-shake="b"] {
+  animation: motion-shake-b var(--motion-dur-shake) ease-in-out;
+}
+
+@layer components {
+  .motion-field-wrap {
+    display: block;
+  }
+  .motion-field {
+    position: relative;
+  }
+  .motion-field-control {
+    display: block;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 1.35rem 0.875rem 0.4rem;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    box-sizing: border-box;
+  }
+  textarea.motion-field-control {
+    min-height: 6rem;
+    resize: vertical;
+  }
+  .motion-field-label {
+    position: absolute;
+    left: 0.875rem;
+    top: 0.95rem;
+    max-width: calc(100% - 1.75rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.5;
+    opacity: 0.62;
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+  .motion-field-msg {
+    min-height: 1.25rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+  .motion-field-msg[data-error] {
+    color: var(--motion-field-error, #b91c1c);
+  }
+}
+.motion-field-label {
+  transition:
+    transform var(--motion-dur-base) var(--motion-ease-out),
+    opacity var(--motion-dur-base) linear;
+}
+.motion-field-control:focus ~ .motion-field-label,
+.motion-field-control:not(:placeholder-shown) ~ .motion-field-label {
+  transform: translate3d(0, -0.75rem, 0) scale(0.76);
+  opacity: 0.85;
+}
+.motion-field-control:focus ~ .motion-field-label {
+  color: var(--motion-field-accent, currentColor);
+  opacity: 1;
+}
+.motion-field[data-invalid] .motion-field-label {
+  color: var(--motion-field-error, #b91c1c);
+}
+
+/* ---------- 14.7 消す動き（useExit が付ける data-exit） ---------- */
+/* 消すカードが透明になり、少し小さくなって上へ。高さは動かしません。残りのカードは useFlipList が transform で寄せます */
+@keyframes motion-exit-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.94);
+  }
+}
+[data-exit] {
+  animation: motion-exit-out var(--motion-dur-exit) var(--motion-ease-in-out) forwards;
+  pointer-events: none;
+}
+
+/* ---------- 14.8 トップへ戻る（<BackToTop>） ---------- */
+@layer components {
+  .motion-totop {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(var(--motion-totop-bottom, 16px) + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--motion-totop-bg, #1c1917);
+    color: var(--motion-totop-fg, #fff);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+    cursor: pointer;
+  }
+}
+.motion-totop {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--motion-dur-base) linear,
+    transform var(--motion-dur-base) var(--motion-ease-out),
+    visibility 0s linear var(--motion-dur-base);
+}
+.motion-totop[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.motion-totop[data-visible]:active {
+  transform: scale(0.92);
+  transition-duration: var(--motion-dur-short);
+}
+
+/* ---------- 第4弾：視差効果を減らす ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .motion-kenburns > *,
+  .motion-hero-piece,
+  .motion-hero-in,
+  .motion-scroll-tint::before,
+  .motion-scroll-tint::after,
+  .motion-save-btn[data-state="error"],
+  .motion-dist-fill,
+  .motion-dist-slider,
+  [data-shake],
+  [data-exit] {
+    animation: none;
+  }
+  .motion-save-layer,
+  .motion-save-btn,
+  .motion-card-lift,
+  .motion-card-lift::before,
+  .motion-field-label,
+  .motion-totop,
+  .motion-totop[data-visible] {
+    transition: none;
+  }
+  .motion-save-layer {
+    transform: none;
+  }
+  .motion-card-lift:hover,
+  .motion-card-lift:active,
+  .motion-save-btn:active,
+  .motion-totop[data-visible]:active {
+    transform: none;
+  }
+  .motion-totop:not([data-visible]) {
+    transform: none;
+  }
+  /* 色の層は動かさず、うすい色味を付けたまま */
+  .motion-scroll-tint::before {
+    opacity: var(--motion-tint-max, 0.06);
+  }
+  .motion-scroll-tint::after {
+    opacity: 0;
+  }
+}

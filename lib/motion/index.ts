@@ -57,3 +57,25 @@ export {
   type UseChartTooltipOptions,
   type ChartTooltipState,
 } from "./chart-tooltip";
+// 第4弾・共通部品（あられ）
+export { SectionReveal } from "./section-reveal";
+export { ScrollTint, type ScrollTintProps } from "./scroll-tint";
+export {
+  KenBurns,
+  HeroHeading,
+  splitHeading,
+  heroIndex,
+  heroStyle,
+  HERO_MAX_PIECES,
+  HERO_STAGGER_MAX,
+  type KenBurnsProps,
+  type KenBurnsDirection,
+  type HeroHeadingProps,
+  type HeroSplit,
+} from "./hero";
+export { SaveButton, useSaveButton, type SaveButtonProps, type UseSaveButtonOptions } from "./save-button";
+export { saveReducer, resolveSaveTiming, saveAnnouncement, SAVE_TIMING, type SaveState, type SaveEvent, type SaveTiming } from "./save-state";
+export { DistributionBar, distPosition, distBand, type DistributionBarProps } from "./distribution";
+export { FloatingField, useShake, shakeAttr, type FloatingFieldProps } from "./field";
+export { useExit, exitDelay, EXIT_DURATION, type UseExitOptions } from "./exit";
+export { BackToTop, shouldShowTop, topScrollBehavior, BACK_TO_TOP_THRESHOLD, type BackToTopProps } from "./back-to-top";
