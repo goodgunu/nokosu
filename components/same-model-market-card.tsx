@@ -1,10 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
+import { carsensorMarketUrl } from "@/lib/carsensor-market-link";
 import { fetchListings } from "@/lib/remote";
 import { sameModelKey, sameModelMarket, type SameModelMarket } from "@/lib/same-model-market";
 import type { ArchiveRecord } from "@/lib/types";
+
+function CarsensorMarketLink({ record }: { record: ArchiveRecord }) {
+  const href = carsensorMarketUrl(record);
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-bold"
+      style={{ borderColor: "#F0C8AE", color: "#7A2E0B", background: "#FFF7F0" }}
+      data-same-model="carsensor-link"
+    >
+      カーセンサーでこの車種の相場を見る
+      <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+    </a>
+  );
+}
 
 export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
   const [market, setMarket] = useState<SameModelMarket | null | undefined>(undefined);
@@ -33,6 +53,7 @@ export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
     return (
       <section className="mt-8 rounded-xl border bg-card px-4 py-3 shadow-sm" style={{ borderColor: "#F0C8AE" }} data-section="same-model">
         <p className="text-muted-foreground text-xs leading-5">同じ車種の相場を調べています…</p>
+        <CarsensorMarketLink record={record} />
       </section>
     );
   }
@@ -43,6 +64,7 @@ export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
         <p className="text-muted-foreground mt-1 text-xs leading-5" data-same-model="hint">
           同じ車種（{key}）をもう1台保存すると、自分の保存履歴の中で相場を比べられます。
         </p>
+        <CarsensorMarketLink record={record} />
       </section>
     );
   }
@@ -107,6 +129,8 @@ export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
           ))}
         </ul>
       )}
+
+      <CarsensorMarketLink record={record} />
     </section>
   );
 }
