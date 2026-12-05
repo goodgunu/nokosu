@@ -9,6 +9,8 @@ export type SameModelPeer = {
   yen: number;
   display: string;
   availability: ArchiveRecord["availability"];
+  photoCount: number; // 0なら写真なし（サムネを出さない）
+  updatedAt: string; // 写真のURLのキャッシュ用
 };
 
 export type SameModelMarket = {
@@ -127,6 +129,8 @@ export function sameModelMarket(
       yen: p.yen,
       display: displayPrice(p.record, p.yen),
       availability: p.record.availability,
+      photoCount: p.record.photoCount || 0,
+      updatedAt: p.record.updatedAt,
     }));
 
   return {
@@ -146,3 +150,25 @@ export function sameModelMarket(
   };
 }
 
+
+// <DistributionBar> に渡す値。最安〜最高の棒に、平均の目印と、この車のマーカーを置く。
+export type SameModelDistribution = {
+  min: number;
+  max: number;
+  median: number; // 平均を目印にする
+  value: number; // この車の価格
+  label: string; // 読み上げ用（必須）
+};
+
+export function sameModelDistribution(market: SameModelMarket): SameModelDistribution {
+  const value = market.avgYen + market.vsAvgYen;
+  const min = Math.min(market.minYen, value);
+  const max = Math.max(market.maxYen, value);
+  return {
+    min,
+    max,
+    median: market.avgYen,
+    value,
+    label: `同じ車種の相場は${market.minDisplay}から${market.maxDisplay}、平均は${market.avgDisplay}。この車は${market.count}台中${market.rank}番目に安く、${market.vsAvgLabel}です。`,
+  };
+}

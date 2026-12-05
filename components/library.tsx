@@ -42,9 +42,12 @@ import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
-import { rememberListing } from "@/lib/listing-cache";
-import { CheckMark, Collapse, NAV_FORWARD, Presence, SharedElement, Spinner, Stagger, showToast, useCountUp, useFlipList, usePop, vtName } from "@/lib/motion";
+import { rememberListing, rememberPhotoOrigin } from "@/lib/listing-cache";
+import { Collapse, NAV_FORWARD, Presence, SaveButton, SharedElement, Stagger, showToast, useCountUp, useFlipList, usePop, vtName } from "@/lib/motion";
 
+
+// 画面に案内を出し済みの失敗（SaveButton には失敗として伝えるだけ）
+class Handled extends Error {}
 
 export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const [listings, setListings] = useState<ArchiveRecord[]>([]);
@@ -80,8 +83,6 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const [localCount, setLocalCount] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   // 保存できたら「のこす」ボタンに少しだけチェックを出す
-  const [saved, setSaved] = useState(false);
-  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // 最初の表示だけカードを時間差で出す。ページを切り替えた後はクロスフェード
   const [introDone, setIntroDone] = useState(false);
   // 動きの対象カード: 通知から開いた／いま保存した（淡く1回）、お気に入りを変えた（短いフラッシュ）
@@ -159,12 +160,6 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function flashSaved() {
-    if (savedTimer.current) clearTimeout(savedTimer.current);
-    setSaved(true);
-    savedTimer.current = setTimeout(() => setSaved(false), 1600);
-  }
-
 
   function changePageSize(next: PageSize) {
     setPageSize(next);
@@ -208,10 +203,15 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     });
   }
 
-  async function save(event: React.FormEvent) {
-    event.preventDefault();
+  // SaveButton から呼ぶ。読み取れなかったときは throw して、ボタンに「読み取れません」を出す
+  async function save() {
     const target = url.trim();
-    if (!target || busy) return;
+    if (busy) throw new Handled("busy");
+    if (!target) {
+      setNoticeError(true);
+      setNotice("中古車の詳細ページのURLを貼ってください。");
+      throw new Handled("empty");
+    }
     setNotice("");
     setNoticeError(false);
     setBusy("掲載を読み取っています");
@@ -229,20 +229,24 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         } else {
           setNoticeError(true);
           setNotice("この掲載はすでに終了していて、価格も写真も取れません。載っているうちに保存してください。");
+          throw new Handled("ended");
         }
         return;
       }
       if (result.status === "error") {
         setNoticeError(true);
         setNotice(result.message);
-        return;
+        throw new Handled(result.message);
       }
       setDraft(result.listing);
-      flashSaved();
       setNotice("写真を選んでから残してください。選ばなかった写真は保存しません。");
     } catch (error) {
-      setNoticeError(true);
-      setNotice(saveErrorMessage(error));
+      // 案内を出し済み（Handled）のときは、そのまま残す
+      if (!(error instanceof Handled)) {
+        setNoticeError(true);
+        setNotice(saveErrorMessage(error));
+      }
+      throw error;
     } finally {
       setBusy("");
     }
@@ -260,7 +264,6 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       await reload();
       setFlashId("");
       setHighlightId(saved.record.id);
-      flashSaved();
       const photoNote =
         photoIndexes === null
           ? "写真は今のままです。"
@@ -387,7 +390,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           <label htmlFor="carsensor-url" className="mb-2 block text-sm font-bold">
             中古車の詳細ページURL（カーセンサー・グーネット・カババ・ヤフオク）
           </label>
-          <form onSubmit={save} className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+          <form onSubmit={(event) => event.preventDefault()} className="flex flex-col gap-2 sm:flex-row sm:gap-3">
             <Input
               id="carsensor-url"
               value={url}
@@ -398,21 +401,16 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               autoCapitalize="off"
               autoCorrect="off"
             />
-            <Button type="submit" className="h-11 gap-1.5 px-6 font-bold text-white" disabled={Boolean(busy)} data-control="save" data-state={busy ? "busy" : saved ? "done" : "idle"}>
-              {busy ? (
-                <>
-                  <Spinner className="size-4 shrink-0" label="保存しています" />
-                  {busy}
-                </>
-              ) : saved ? (
-                <>
-                  <CheckMark size={16} className="shrink-0" />
-                  のこす
-                </>
-              ) : (
-                "のこす"
-              )}
-            </Button>
+            {/* Enter でも押したことになる（type=submit）。押すと読み取り中→チェック。幅は変わらない */}
+            <SaveButton
+              type="submit"
+              onClick={() => save()}
+              labels={{ saving: "読み取り中", done: "読み取りました", error: "読み取れません" }}
+              className="h-11 shrink-0 items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-white outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              data-control="save"
+            >
+              のこす
+            </SaveButton>
           </form>
           <p className="text-muted-foreground mt-3 text-xs leading-relaxed">
             掲載が生きているうちにURLを貼ると、価格・スペック・装備・販売店・写真をメモとして残します。
@@ -673,11 +671,19 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               <li
                 key={listing.id}
                 data-flip-id={listing.id}
-                className={`motion-press motion-lift relative min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm ${listing.watchStatus === "passed" ? "opacity-60" : ""} ${flashId.startsWith(`${listing.id}:`) ? "motion-flash" : highlightId === listing.id ? "motion-highlight" : ""}`}
+                className={`motion-card-lift min-w-0 rounded-2xl border bg-card shadow-sm ${listing.watchStatus === "passed" ? "opacity-60" : ""} ${flashId.startsWith(`${listing.id}:`) ? "motion-flash" : highlightId === listing.id ? "motion-highlight" : ""}`}
               >
-                <div className="relative">
+                <div className="relative overflow-hidden rounded-t-2xl">
                   <FavoriteButton id={listing.id} favorite={Boolean(listing.favorite)} onToggle={() => void toggleFavorite(listing.id)} />
-                  <Link href={`/listings/${listing.id}`} className="motion-photo-hover block" transitionTypes={[NAV_FORWARD]} onClick={() => rememberListing(listing)}>
+                  <Link
+                    href={`/listings/${listing.id}`}
+                    className="motion-photo-hover block"
+                    transitionTypes={[NAV_FORWARD]}
+                    onClick={() => {
+                      rememberListing(listing);
+                      rememberPhotoOrigin(listing.id, "photo");
+                    }}
+                  >
                     <SharedElement name={vtName("photo", listing.id)}>
                     <div className="motion-photo-zoom bg-muted aspect-[16/10] w-full overflow-hidden" data-card-photo={listing.id}>
                       {listing.photoCount > 0 ? (

@@ -135,6 +135,11 @@
   }
 }
 
+/* 「一番上へ」ボタンの高さ。画面下の固定バー（比較バー・詳細の操作バー）に重ならない位置 */
+:root {
+  --motion-totop-bottom: 84px;
+}
+
 .text-stamp {
   color: var(--stamp);
 }

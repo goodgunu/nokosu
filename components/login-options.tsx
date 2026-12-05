@@ -5,6 +5,7 @@ import type { OAuthStrategy } from "@clerk/shared/types";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { messageFromClerkXError } from "@/lib/clerk-x-errors";
+import { FloatingField } from "@/lib/motion";
 
 type OAuthProvider = {
   id: string;
@@ -29,6 +30,7 @@ export function LoginOptions({ redirectUrl = "/", onBeforeStart }: { redirectUrl
   const { signUp } = useSignUp();
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
+  const [failCount, setFailCount] = useState(0); // 入力欄を震わせる合図（同じ文言でも毎回震える）
   const [mode, setMode] = useState<"choose" | "email" | "code">("choose");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -70,6 +72,7 @@ export function LoginOptions({ redirectUrl = "/", onBeforeStart }: { redirectUrl
   function fail(message: string) {
     setBusy("");
     setNotice(message);
+    setFailCount((n) => n + 1);
   }
 
   async function sendCode() {
@@ -201,18 +204,18 @@ export function LoginOptions({ redirectUrl = "/", onBeforeStart }: { redirectUrl
             void sendCode();
           }}
         >
-          <label htmlFor="login-email" className="text-muted-foreground text-xs">
-            メールアドレス（6桁のコードを送ります）
-          </label>
-          <input
+          <FloatingField
             id="login-email"
             type="email"
+            label="メールアドレス"
+            hint="6桁のコードを送ります"
+            error={notice || null}
+            shake={failCount}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
             inputMode="email"
-            placeholder="you@example.com"
-            className="border-border w-full rounded-lg border px-3 py-3 text-sm"
+            className="border-border rounded-lg border text-base"
           />
           <button type="submit" className="h-12 w-full rounded-full text-base font-bold text-white disabled:opacity-60" style={{ background: ORANGE }} disabled={!ready || !email.trim()}>
             {busy === "email" ? "送っています" : "コードを送る"}
@@ -231,17 +234,17 @@ export function LoginOptions({ redirectUrl = "/", onBeforeStart }: { redirectUrl
             void verify();
           }}
         >
-          <label htmlFor="login-code" className="text-muted-foreground text-xs">
-            {email.trim()} に届いたコード
-          </label>
-          <input
+          <FloatingField
             id="login-code"
+            label="6桁のコード"
+            hint={`${email.trim()} に届いたコードを入れてください`}
+            error={notice || null}
+            shake={failCount}
             value={code}
             onChange={(event) => setCode(event.target.value)}
             autoComplete="one-time-code"
             inputMode="numeric"
-            placeholder="123456"
-            className="border-border w-full rounded-lg border px-3 py-3 text-center text-lg tracking-[0.3em]"
+            className="border-border rounded-lg border text-base tracking-[0.2em]"
           />
           <button type="submit" className="h-12 w-full rounded-full text-base font-bold text-white disabled:opacity-60" style={{ background: ORANGE }} disabled={!ready || !code.trim()}>
             {busy === "email" ? "確認しています" : "はじめる"}
@@ -252,7 +255,8 @@ export function LoginOptions({ redirectUrl = "/", onBeforeStart }: { redirectUrl
         </form>
       )}
 
-      {notice && <p className="text-destructive mt-3 text-sm leading-6">{notice}</p>}
+      {/* メール・コードの画面では、入力欄の下に出す */}
+      {notice && mode === "choose" && <p className="text-destructive mt-3 text-sm leading-6">{notice}</p>}
     </div>
   );
 }

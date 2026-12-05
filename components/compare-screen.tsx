@@ -6,6 +6,8 @@ import { ArchiveImage } from "@/components/archive-image";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { readCompare, writeCompare } from "@/lib/compare";
+import { rememberListing, rememberPhotoOrigin } from "@/lib/listing-cache";
+import { NAV_FORWARD, vtStyle } from "@/lib/motion";
 import { COMPARE_ROWS, bestIds, mainEquipment } from "@/lib/compare-rows";
 import { vehicleHeading } from "@/lib/format";
 import { fetchListing, photoSrc } from "@/lib/remote";
@@ -68,8 +70,22 @@ export function CompareScreen() {
                 const heading = vehicleHeading(record);
                 return (
                   <div key={record.id} className="min-w-0 border-b border-l p-2 sm:p-3">
-                    <Link href={`/listings/${record.id}`} className="block min-w-0">
-                      <div className="bg-muted relative aspect-[4/3] overflow-hidden rounded-lg border-b-2" style={{ borderBottomColor: ORANGE }}>
+                    <Link
+                      href={`/listings/${record.id}`}
+                      className="block min-w-0"
+                      transitionTypes={[NAV_FORWARD]}
+                      onClick={() => {
+                        rememberListing(record);
+                        rememberPhotoOrigin(record.id, "cmp-photo");
+                      }}
+                    >
+                      <div
+                        className="bg-muted relative aspect-[4/3] overflow-hidden rounded-lg border-b-2"
+                        style={{
+                          borderBottomColor: ORANGE,
+                          ...(record.photoCount > 0 ? { ...vtStyle("cmp-photo", record.id), viewTransitionClass: "motion-morph" } : {}),
+                        }}
+                      >
                         {record.photoCount > 0 && (
                           <ArchiveImage src={photoSrc(record.id, 0, record.updatedAt)} alt={`${record.title}の写真`} className="size-full object-cover" />
                         )}

@@ -9,6 +9,7 @@ import { ShareXSheet, XIcon } from "@/components/share-x-sheet";
 import { SiteHeader } from "@/components/site-header";
 import { LineAddCard } from "@/components/line-add-link";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { photoOriginPrefix } from "@/lib/listing-cache";
 import { PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -316,7 +317,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             />
           ) : photos.length > 0 ? (
             <div>
-              <PhotoGallery photos={photos} title={name} transitionId={record.id} />
+              <PhotoGallery photos={photos} title={name} transitionId={record.id} transitionPrefix={photoOriginPrefix(record.id)} />
               <Button
                 type="button"
                 className="mt-3 h-12 w-full text-base font-bold"

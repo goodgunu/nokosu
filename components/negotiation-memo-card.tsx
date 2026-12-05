@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import {
   checklistProgress,
@@ -16,6 +16,7 @@ import {
   type DealerLogItem,
 } from "@/lib/negotiation-memo";
 import { formatMonthDay } from "@/lib/format";
+import { useExit, useFlipList } from "@/lib/motion";
 import { patchListing } from "@/lib/remote";
 import type { ArchiveRecord } from "@/lib/types";
 
@@ -42,6 +43,14 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
   }, [record.id, record.inspectionChecklist, record.dealerLogs]);
 
   const progress = checklistProgress(checklist);
+
+  // 消す時は、まず小さく透明になってから外す。残りの項目は useFlipList でそっと詰まる
+  const checkRef = useRef<HTMLUListElement>(null);
+  const logRef = useRef<HTMLUListElement>(null);
+  useFlipList(checkRef, checklist.map((item) => item.id));
+  useFlipList(logRef, logs.map((item) => item.id));
+  const exitItem = useExit<string>({ onDone: (id) => removeItem(id) });
+  const exitLog = useExit<string>({ onDone: (id) => removeLog(id) });
 
   async function persist(nextChecklist: ChecklistItem[], nextLogs: DealerLogItem[]) {
     setBusy(true);
@@ -132,9 +141,9 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
             {checklist.length === 0 && (
               <p className="text-muted-foreground text-xs leading-5">まだ項目がありません。「定番の項目を入れる」から始められます。</p>
             )}
-            <ul className="space-y-1">
+            <ul className="space-y-1" ref={checkRef}>
               {checklist.map((item) => (
-                <li key={item.id} className="flex items-center gap-2">
+                <li key={item.id} data-flip-id={item.id} className="flex items-center gap-2" {...exitItem.itemProps(item.id)}>
                   <button
                     type="button"
                     role="checkbox"
@@ -153,7 +162,7 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
                     </span>
                     <span className={item.checked ? "text-muted-foreground line-through" : ""}>{item.label}</span>
                   </button>
-                  <button type="button" className="inline-flex size-11 items-center justify-center rounded-full" style={{ color: "#7A2E0B" }} aria-label={`${item.label}を削除`} onClick={() => removeItem(item.id)} disabled={busy}>
+                  <button type="button" className="inline-flex size-11 items-center justify-center rounded-full" style={{ color: "#7A2E0B" }} aria-label={`${item.label}を削除`} onClick={() => exitItem.remove(item.id)} disabled={busy}>
                     <Trash2 className="size-4" />
                   </button>
                 </li>
@@ -245,9 +254,9 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
             {logs.length === 0 ? (
               <p className="text-muted-foreground text-xs leading-5">まだ連絡の記録はありません。</p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-2" ref={logRef}>
                 {logs.map((item) => (
-                  <li key={item.id} className="flex gap-2 rounded-lg px-2 py-2" style={{ background: "#FFF7F0" }}>
+                  <li key={item.id} data-flip-id={item.id} className="flex gap-2 rounded-lg px-2 py-2" style={{ background: "#FFF7F0" }} {...exitLog.itemProps(item.id)}>
                     <div className="min-w-0 flex-1 text-sm">
                       <p className="flex flex-wrap items-center gap-2 text-xs font-bold" style={{ color: "#7A2E0B" }}>
                         <span>{formatMonthDay(item.at)}</span>
@@ -255,7 +264,7 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
                       </p>
                       <p className="mt-1 leading-6">{item.note}</p>
                     </div>
-                    <button type="button" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full" style={{ color: "#7A2E0B" }} aria-label="この連絡を削除" onClick={() => removeLog(item.id)} disabled={busy}>
+                    <button type="button" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full" style={{ color: "#7A2E0B" }} aria-label="この連絡を削除" onClick={() => exitLog.remove(item.id)} disabled={busy}>
                       <Trash2 className="size-4" />
                     </button>
                   </li>

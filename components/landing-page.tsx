@@ -8,7 +8,7 @@ import { LineNoticeMock, MockList } from "@/components/landing-mocks";
 import { LoginOptions } from "@/components/login-options";
 import { LineAddLink, LINE_ACCOUNT_ID, LINE_ADD_FRIEND_URL } from "@/components/line-add-link";
 import { Wordmark } from "@/components/wordmark";
-import { Reveal, Stagger } from "@/lib/motion";
+import { HeroHeading, KenBurns, Reveal, SectionReveal, Stagger, heroStyle } from "@/lib/motion";
 
 // 画面の下のほう（LINEの使い方の見本）は、別ファイルに分けて後から読み込む。最初の画面の実行を軽くするため。
 // サーバーでは先に描くので、見た目・JSなしの表示は変わらない。
@@ -89,34 +89,35 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-7 sm:pt-8">
           {/* スマホではヒーローを横長（2:1、最大200px）にして、見出し・ボタン・URL入力欄が最初の画面に入るようにする */}
           <Reveal skip className="relative aspect-[2/1] max-h-[200px] w-full overflow-hidden rounded-3xl sm:aspect-[16/8] sm:max-h-none" data-landing="hero-image">
-            <Image
-              src="/gtr-hero-3.jpg"
-              alt="オレンジのGT-Rの写真"
-              fill
-              loading="eager"
-              fetchPriority="high"
-              // 枠の余白を引いた幅（px-4=32px、sm:px-7=56px、最大は max-w-6xl から余白を引いた 1096px）。
-              // 100vw だと、高解像度のスマホで必要以上に大きい画像を取りにいくことがある。
-              sizes="(min-width: 1152px) 1096px, (min-width: 640px) calc(100vw - 56px), calc(100vw - 32px)"
-              className="object-cover"
-              style={{ objectPosition: "50% 55%" }}
-            />
+            {/* ゆっくり1回だけ寄る（transform のみ・枠からはみ出た分は隠れる） */}
+            <KenBurns className="absolute inset-0" seconds={22}>
+              <Image
+                src="/gtr-hero-3.jpg"
+                alt="オレンジのGT-Rの写真"
+                fill
+                loading="eager"
+                fetchPriority="high"
+                // 枠の余白を引いた幅（px-4=32px、sm:px-7=56px、最大は max-w-6xl から余白を引いた 1096px）。
+                // 100vw だと、高解像度のスマホで必要以上に大きい画像を取りにいくことがある。
+                sizes="(min-width: 1152px) 1096px, (min-width: 640px) calc(100vw - 56px), calc(100vw - 32px)"
+                className="object-cover"
+                style={{ objectPosition: "50% 55%" }}
+              />
+            </KenBurns>
           </Reveal>
         </div>
         <div className="mx-auto grid max-w-6xl items-center gap-4 px-4 pt-5 pb-8 sm:gap-6 sm:px-7 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] lg:gap-8">
-          <Reveal variant="fade-up" immediate index={1}>
-            <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "#7A2E0B" }}>
+          <div>
+            <p className="motion-hero-in text-xs font-bold tracking-[0.14em]" style={{ ...heroStyle(0), color: "#7A2E0B" }}>
               掲載が終わる前に
             </p>
-            <h1 className="mt-2 text-[1.7rem] leading-snug font-bold tracking-tight sm:text-4xl">
-              気になった車を、
-              <br />
-              消える前に残す。
-            </h1>
-            <p className="mt-2.5 max-w-xl text-sm leading-6 sm:mt-3 sm:text-base sm:leading-7">
+            <HeroHeading className="mt-2 text-[1.7rem] leading-snug font-bold tracking-tight sm:text-4xl">
+              {"気になった車を、\n消える前に残す。"}
+            </HeroHeading>
+            <p className="motion-hero-in mt-2.5 max-w-xl text-sm leading-6 sm:mt-3 sm:text-base sm:leading-7" style={heroStyle(3)}>
               中古車の掲載は、掲載期間が終わったりページが消えたりすると開けなくなります。URLを残すと、価格も写真も、自分のアカウントに残ります。
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-5 sm:gap-3">
+            <div className="motion-hero-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-5 sm:gap-3" style={heroStyle(4)}>
               <a
                 href="/api/auth/line-login?next=%2F"
                 className="motion-press inline-flex h-12 items-center justify-center rounded-full px-6 text-sm font-bold text-white shadow-sm"
@@ -138,10 +139,10 @@ export function LandingPage() {
                 メール・Googleなどでログイン
               </button>
             </div>
-            <p className="mt-2 text-xs leading-5 sm:mt-3 sm:text-sm sm:leading-6" style={{ color: "#7A2E0B" }}>
+            <p className="motion-hero-in mt-2 text-xs leading-5 sm:mt-3 sm:text-sm sm:leading-6" style={{ ...heroStyle(5), color: "#7A2E0B" }}>
               カーセンサー・グーネットなどの共有ボタンから、公式LINE「のこす」に送っても残せます。
             </p>
-          </Reveal>
+          </div>
           <Reveal
             as="form"
             variant="fade-up"
@@ -271,7 +272,7 @@ export function LandingPage() {
             </div>
           </div>
         </Stagger>
-        <div className="mx-auto grid max-w-6xl items-center gap-5 px-4 pb-10 sm:px-7 sm:pb-12 lg:grid-cols-2 lg:gap-12" data-landing="line-notice">
+        <SectionReveal as="div" once className="mx-auto grid max-w-6xl items-center gap-5 px-4 pb-10 sm:px-7 sm:pb-12 lg:grid-cols-2 lg:gap-12" data-landing="line-notice">
           <div className="lg:order-2">
             <p className="text-xs font-bold tracking-[0.14em] text-white/90">LINEに届くお知らせ</p>
             <h2 className="mt-2 text-xl leading-snug font-extrabold sm:text-2xl">値下げの朝も、掲載が終わった朝も、LINEでわかる。</h2>
@@ -281,7 +282,7 @@ export function LandingPage() {
             <p className="mt-2 text-xs leading-6 text-white/90">※ 表示のイメージです。実際の車・金額ではありません。</p>
           </div>
           <LineNoticeMock />
-        </div>
+        </SectionReveal>
       </section>
 
       {showLogin && (
@@ -352,7 +353,7 @@ export function LandingPage() {
       </section>
 
       <section className="px-4 py-8 sm:px-7" style={{ background: "#FFF6EF" }} data-landing="pricing-and-storage">
-        <div className="mx-auto max-w-6xl">
+        <SectionReveal as="div" once className="mx-auto max-w-6xl">
           <h2 className="text-lg font-bold">料金と保存について</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border bg-white p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }}>
@@ -382,7 +383,7 @@ export function LandingPage() {
           <div className="mt-4" data-landing="add-to-home">
             <AddToHomeGuide appName="のこす" variant="lp" />
           </div>
-        </div>
+        </SectionReveal>
       </section>
 
       <footer style={{ background: "#E4682C", color: "#FFFFFF" }}>

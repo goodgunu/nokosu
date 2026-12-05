@@ -106,7 +106,18 @@ function Lightbox({
   );
 }
 
-export function PhotoGallery({ photos, title, transitionId }: { photos: GalleryPhoto[]; title: string; transitionId?: string }) {
+export function PhotoGallery({
+  photos,
+  title,
+  transitionId,
+  transitionPrefix = "photo",
+}: {
+  photos: GalleryPhoto[];
+  title: string;
+  transitionId?: string;
+  /** 共有要素の名前の頭。一覧から来たら "photo"、比較なら "cmp-photo"、相場なら "mkt-photo" */
+  transitionPrefix?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [startIndex, setStartIndex] = useState(0);
   const close = useCallback(() => setOpen(false), []);
@@ -138,7 +149,7 @@ export function PhotoGallery({ photos, title, transitionId }: { photos: GalleryP
             </button>
           );
           return i === 0 && transitionId ? (
-            <SharedElement key={`${photo.url}-${i}`} name={vtName("photo", transitionId)}>
+            <SharedElement key={`${photo.url}-${i}`} name={vtName(transitionPrefix, transitionId)}>
               {tile}
             </SharedElement>
           ) : (

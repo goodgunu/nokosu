@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ArchiveImage } from "@/components/archive-image";
 import { carsensorMarketUrl } from "@/lib/carsensor-market-link";
-import { fetchListings } from "@/lib/remote";
-import { sameModelKey, sameModelMarket, type SameModelMarket } from "@/lib/same-model-market";
+import { rememberPhotoOrigin } from "@/lib/listing-cache";
+import { DistributionBar, NAV_FORWARD, vtStyle } from "@/lib/motion";
+import { fetchListings, photoSrc } from "@/lib/remote";
+import { sameModelDistribution, sameModelKey, sameModelMarket, type SameModelMarket } from "@/lib/same-model-market";
 import type { ArchiveRecord } from "@/lib/types";
 
 function CarsensorMarketLink({ record }: { record: ArchiveRecord }) {
@@ -95,20 +98,14 @@ export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
         ))}
       </div>
 
-      <div className="mt-4">
-        <div className="relative h-3 rounded-full" style={{ background: "#F0C8AE" }} aria-hidden>
-          <span
-            className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow"
-            style={{ left: `${market.rangePct}%`, background: "#E4682C" }}
-            data-same-model="marker"
-          />
-        </div>
-        <div className="text-muted-foreground mt-1 flex justify-between text-xs">
+      {/* 最安〜最高の棒。画面に入ると伸びて、この車のマーカーがすべって止まる */}
+      <DistributionBar className="mt-4" {...sameModelDistribution(market)}>
+        <div className="text-muted-foreground mt-1 flex justify-between text-xs" aria-hidden>
           <span>安い</span>
           <span>この車</span>
           <span>高い</span>
         </div>
-      </div>
+      </DistributionBar>
 
       <p className="mt-3 inline-flex rounded-full px-2.5 py-1 text-xs font-bold" style={badgeStyle} data-same-model="vs-avg">
         {market.vsAvgLabel}
@@ -118,8 +115,22 @@ export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
         <ul className="mt-3 space-y-2 border-t pt-3" style={{ borderColor: "#F0C8AE" }}>
           {market.peers.map((peer) => (
             <li key={peer.id}>
-              <Link href={`/listings/${peer.id}`} className="flex items-baseline justify-between gap-3 text-sm" data-same-model-peer={peer.id}>
-                <span className="min-w-0 truncate font-bold" style={{ color: "#7A2E0B" }}>
+              <Link
+                href={`/listings/${peer.id}`}
+                className="flex min-h-11 items-center gap-3 text-sm"
+                data-same-model-peer={peer.id}
+                transitionTypes={[NAV_FORWARD]}
+                onClick={() => rememberPhotoOrigin(peer.id, "mkt-photo")}
+              >
+                {peer.photoCount > 0 ? (
+                  <span
+                    className="bg-muted block aspect-[4/3] w-14 shrink-0 overflow-hidden rounded-md"
+                    style={{ ...vtStyle("mkt-photo", peer.id), viewTransitionClass: "motion-morph" }}
+                  >
+                    <ArchiveImage src={photoSrc(peer.id, 0, peer.updatedAt)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                  </span>
+                ) : null}
+                <span className="min-w-0 flex-1 truncate font-bold" style={{ color: "#7A2E0B" }}>
                   {peer.name}
                   {peer.availability === "ended" ? <span className="text-muted-foreground ml-1 text-xs font-normal">掲載終了</span> : null}
                 </span>
