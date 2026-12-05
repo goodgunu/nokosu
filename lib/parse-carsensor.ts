@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import { isCarsensorPhotoUrl, canonicalCarsensorUrl } from "@/lib/carsensor-url";
+import { extractCarsensorModelCodes } from "@/lib/carsensor-market-link";
 import { yenFromManDisplay } from "@/lib/format";
 import type {
   EquipmentGroup,
@@ -301,6 +302,7 @@ export function parseCarsensorHtml(html: string, sourceUrl: string): ParseResult
   const shopAddress = addressText ? addressText.replace(/^住所[:：]\s*/, "") : "";
 
   const { photos, truncated } = parsePhotos($);
+  const codes = extractCarsensorModelCodes(html);
 
   const listing: ParsedListing = {
     source: "carsensor",
@@ -309,6 +311,7 @@ export function parseCarsensorHtml(html: string, sourceUrl: string): ParseResult
     title,
     maker: meta.maker,
     model: meta.model,
+    ...(codes ?? {}),
     color,
     totalPrice,
     basePrice,

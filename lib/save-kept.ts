@@ -1,3 +1,4 @@
+import { carsensorCodesForRecord, carsensorCodesFrom } from "@/lib/carsensor-market-link";
 import { sourceOf } from "@/lib/sites";
 import { fetchCarsensorPhoto } from "@/lib/fetch-carsensor-photo";
 import { choosePhotoIndexes, PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
@@ -35,6 +36,7 @@ export function recordFromListing(
     title: listing.title,
     maker: listing.maker,
     model: listing.model,
+    ...(carsensorCodesForRecord(listing, previous) ?? {}),
     color: listing.color,
     totalPrice: listing.totalPrice,
     basePrice: listing.basePrice,
@@ -158,6 +160,7 @@ export function sanitizeImportedRecord(input: unknown): ArchiveRecord | null {
     title: text(record.title, 300),
     maker: text(record.maker, 80),
     model: text(record.model, 80),
+    ...(carsensorCodesFrom(record) ?? {}),
     color: text(record.color, 80),
     totalPrice: text(record.totalPrice, 40),
     basePrice: text(record.basePrice, 40),

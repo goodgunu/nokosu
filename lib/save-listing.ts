@@ -4,6 +4,7 @@ import { unpackPhotos } from "@/lib/photo-pack";
 import { priceHistoryAfter } from "@/lib/price-history";
 import { sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
 import type { ArchiveRecord, Availability, ParsedListing, WatchStatus } from "@/lib/types";
+import { carsensorCodesForRecord } from "@/lib/carsensor-market-link";
 
 export type ArchiveResponse =
   | { status: "ok"; listing: ParsedListing }
@@ -245,6 +246,7 @@ function toRecord(
     title: listing.title,
     maker: listing.maker,
     model: listing.model,
+    ...(carsensorCodesForRecord(listing, previous) ?? {}),
     color: listing.color,
     totalPrice: listing.totalPrice,
     basePrice: listing.basePrice,

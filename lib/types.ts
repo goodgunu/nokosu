@@ -36,6 +36,9 @@ export type ParsedListing = {
   title: string;
   maker: string;
   model: string;
+  // カーセンサーのメーカー・車種コード（任意。掲載ページのパンくず等から。古い保存には無い）
+  csMakerCode?: string;
+  csModelCode?: string;
   color: string;
   totalPrice: string;
   basePrice: string;
@@ -134,6 +137,9 @@ export type ArchiveRecord = {
   title: string;
   maker: string;
   model: string;
+  // カーセンサーのメーカー・車種コード（任意。掲載ページのパンくず等から。古い保存には無い）
+  csMakerCode?: string;
+  csModelCode?: string;
   color: string;
   totalPrice: string;
   basePrice: string;
