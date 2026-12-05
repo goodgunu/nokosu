@@ -90,7 +90,8 @@ export function LandingPage() {
           {/* スマホではヒーローを横長（2:1、最大200px）にして、見出し・ボタン・URL入力欄が最初の画面に入るようにする */}
           <Reveal skip className="relative aspect-[2/1] max-h-[200px] w-full overflow-hidden rounded-3xl sm:aspect-[16/8] sm:max-h-none" data-landing="hero-image">
             {/* ゆっくり1回だけ寄る（transform のみ・枠からはみ出た分は隠れる） */}
-            <KenBurns className="absolute inset-0" seconds={22}>
+            {/* .motion-kenburns の position:relative は Tailwind の absolute より強いので、位置は style で指定する */}
+            <KenBurns seconds={22} style={{ position: "absolute", inset: 0 }}>
               <Image
                 src="/gtr-hero-3.jpg"
                 alt="オレンジのGT-Rの写真"
