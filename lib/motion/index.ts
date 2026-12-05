@@ -18,7 +18,7 @@ export { Presence, usePresence, type PresenceProps, type PresenceVariant, type P
 export { StepDots, type StepDotsProps } from "./step-dots";
 export { useMergedRef, assignRef } from "./merge-refs";
 export { Spinner } from "./spinner";
-export { NAV_FORWARD, NAV_BACK, vtName, staggerStyle, motionDelayStyle } from "./shared";
+export { NAV_FORWARD, NAV_BACK, vtName, vtStyle, staggerStyle, motionDelayStyle } from "./shared";
 export { Collapse, useCollapse } from "./collapse";
 export { usePop } from "./pop";
 export {
@@ -26,6 +26,7 @@ export {
   startViewTransition,
   navigateWithTransition,
   SharedElement,
+  useViewTransition,
 } from "./view-transition";
 export { MotionBoot } from "./motion-boot";
 export { MotionReady } from "./motion-ready";
@@ -33,3 +34,26 @@ export { useFlipList } from "./flip";
 export { useCountUp, AnimatedPrice, type UseCountUpOptions, type AnimatedPriceProps } from "./price";
 export { useLineDraw, type UseLineDrawOptions } from "./line-draw";
 export { CheckMark, type CheckMarkProps } from "./feedback";
+export { NavProgress } from "./nav-progress";
+export { ToastHost, showToast } from "./toast";
+export { PageTransition } from "./page-transition";
+// 第3弾・共通部品（あられ）
+export {
+  useSwipeGallery,
+  resolveSwipe,
+  dampEdge,
+  clampIndex,
+  SWIPE_THRESHOLD,
+  type UseSwipeGalleryOptions,
+  type UseSwipeGallery,
+} from "./gallery";
+export { SlideTabs, useTabDirection, tabDirection, nextTabIndex, indicatorTransform, type SlideTab, type SlideTabsProps } from "./tabs";
+export {
+  useChartTooltip,
+  nearestPointIndex,
+  clientToViewBoxX,
+  tooltipAlign,
+  type ChartPoint,
+  type UseChartTooltipOptions,
+  type ChartTooltipState,
+} from "./chart-tooltip";

@@ -20,6 +20,8 @@ export const MOTION_DURATION = {
   price: 320,
   /** SVG の線を左から描く時間 */
   draw: 700,
+  /** 画面全体のページ移動のクロスフェード（::view-transition-old/new(root)） */
+  vt: 180,
 } as const;
 
 /** イージング（動き方のカーブ） */
@@ -91,6 +93,7 @@ export const MOTION_VARS = {
   index: "--motion-i",
   durPrice: "--motion-dur-price",
   durDraw: "--motion-dur-draw",
+  durVt: "--motion-dur-vt",
 } as const;
 
 /** i 番目の要素の遅れ（ミリ秒）。max 件目以降は同じ値になります。 */

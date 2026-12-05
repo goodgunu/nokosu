@@ -572,6 +572,99 @@
   pointer-events: none;
 }
 
+
+/* ---------- 第3弾：ページの進む・戻る（<PageTransition> が付けるクラス） ---------- */
+@keyframes motion-nav-out-left { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes motion-nav-in-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes motion-nav-out-right { to { opacity: 0; transform: translateX(24px); } }
+@keyframes motion-nav-in-left { from { opacity: 0; transform: translateX(-24px); } }
+::view-transition-group(.motion-nav-forward),
+::view-transition-group(.motion-nav-back) {
+  animation-duration: var(--motion-dur-base);
+}
+::view-transition-old(.motion-nav-forward) {
+  animation: motion-nav-out-left var(--motion-dur-short) var(--motion-ease-in-out) both;
+}
+::view-transition-new(.motion-nav-forward) {
+  animation: motion-nav-in-right var(--motion-dur-base) var(--motion-ease-out) both;
+}
+::view-transition-old(.motion-nav-back) {
+  animation: motion-nav-out-right var(--motion-dur-short) var(--motion-ease-in-out) both;
+}
+::view-transition-new(.motion-nav-back) {
+  animation: motion-nav-in-left var(--motion-dur-base) var(--motion-ease-out) both;
+}
+
+/* ---------- 第3弾：上の細い読み込みバー（<NavProgress>） ---------- */
+.motion-nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 70;
+  height: 3px;
+  background: var(--motion-step-color);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.motion-nav-progress[data-state="loading"] {
+  opacity: 1;
+  transform: scaleX(0.8);
+  transition: transform 8s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 120ms linear;
+}
+.motion-nav-progress[data-state="done"] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 200ms var(--motion-ease-out), opacity 250ms linear 150ms;
+}
+
+/* ---------- 第3弾：トースト（<ToastHost> / showToast） ---------- */
+@keyframes motion-toast-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+.motion-toast {
+  animation: motion-toast-in var(--motion-dur-base) var(--motion-ease-out) both;
+  transition: opacity var(--motion-dur-short) linear, transform var(--motion-dur-short) var(--motion-ease-in-out);
+}
+.motion-toast[data-leaving="true"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* ---------- 第3弾：タブの下地がすべって移る（.motion-tab-indicator） ---------- */
+.motion-tab-indicator {
+  transition: transform var(--motion-dur-base) var(--motion-ease-emphasized);
+  will-change: transform;
+}
+
+/* ---------- 第3弾：カード写真（PCは少しズーム、スマホは押した時に少し縮む） ---------- */
+.motion-photo-zoom img {
+  transition: transform var(--motion-dur-long) var(--motion-ease-out);
+}
+@media (hover: hover) {
+  .motion-photo-hover:hover .motion-photo-zoom img {
+    transform: scale(1.05);
+  }
+}
+@media (hover: none) {
+  .motion-photo-hover:active .motion-photo-zoom img {
+    transform: scale(0.97);
+    transition-duration: var(--motion-dur-short);
+  }
+}
+
+/* ---------- 第3弾：写真ギャラリーのスライド（.motion-slide-track） ---------- */
+.motion-slide-track {
+  transition: transform var(--motion-dur-long) var(--motion-ease-emphasized);
+  will-change: transform;
+}
+.motion-slide-track[data-dragging="true"] {
+  transition: none;
+}
+
+/* ---------- 第3弾：グラフの点のツールチップ ---------- */
+.motion-chart-tip {
+  transition: transform var(--motion-dur-short) var(--motion-ease-out), opacity var(--motion-dur-short) linear;
+}
+
 /* ---------- 視差効果を減らす：全部止める ---------- */
 @media (prefers-reduced-motion: reduce) {
   .motion-pop,
@@ -614,10 +707,197 @@
   .motion-lift:hover {
     transform: none;
   }
+  .motion-nav-progress,
+  .motion-nav-progress[data-state],
+  .motion-toast,
+  .motion-tab-indicator,
+  .motion-photo-zoom img,
+  .motion-slide-track,
+  .motion-chart-tip {
+    animation: none;
+    transition: none;
+  }
+  .motion-photo-hover:hover .motion-photo-zoom img,
+  .motion-photo-hover:active .motion-photo-zoom img {
+    transform: none;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+}
+
+/* ---------- 第3弾・共通部品（あられ）：useSwipeGallery / SlideTabs / useChartTooltip / useViewTransition ---------- */
+:root {
+  --motion-dur-vt: 180ms;
+  --motion-tabs-indicator-height: 2px;
+  --motion-chart-tooltip-bg: #1c1917;
+  --motion-chart-tooltip-fg: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-dur-vt: 0ms;
+  }
+}
+
+/* 画面全体（root）のページ移動：短いクロスフェード */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-dur-vt);
+  animation-timing-function: var(--motion-ease-out);
+}
+
+/* 写真のスワイプ（useSwipeGallery）：枠は overflow hidden、横に並べた箱を transform で動かす */
+.motion-gallery-viewport {
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.motion-gallery-track {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+  transition: transform var(--motion-dur-base) var(--motion-ease-out);
+}
+.motion-gallery-track[data-dragging="true"] {
+  transition: none;
+}
+.motion-gallery-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.motion-gallery-slide img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* タブの下の線（<SlideTabs>）。transform: translateX と scaleX だけで動く */
+.motion-tabs {
+  position: relative;
+}
+.motion-tabs-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: var(--motion-tabs-indicator-height);
+  background: var(--motion-tabs-indicator-color, currentColor);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+.motion-tabs-indicator[data-measured="true"] {
+  opacity: 1;
+}
+.motion-tabs-indicator[data-ready="true"] {
+  transition: transform var(--motion-dur-base) var(--motion-ease-out);
+}
+
+/* タブの中身の入れ替え（key を変える。data-dir は useTabDirection の値） */
+@keyframes motion-tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--_motion-tab-x, 0px), 0, 0);
+  }
+}
+.motion-tab-panel[data-dir="forward"] {
+  --_motion-tab-x: 16px;
+}
+.motion-tab-panel[data-dir="back"] {
+  --_motion-tab-x: -16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-tab-panel[data-dir="forward"],
+  .motion-tab-panel[data-dir="back"] {
+    animation: motion-tab-panel-in var(--motion-dur-base) var(--motion-ease-out) backwards;
+  }
+}
+
+/* グラフの吹き出し（useChartTooltip）。位置は transform、出入りは opacity */
+.motion-chart-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-dur-short) var(--motion-ease-out);
+}
+.motion-chart-tooltip[data-active="true"] {
+  opacity: 1;
+}
+.motion-chart-tooltip-body {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--motion-chart-tooltip-bg);
+  color: var(--motion-chart-tooltip-fg);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.motion-chart-tooltip[data-align="left"] .motion-chart-tooltip-body {
+  transform: translateX(-12px);
+}
+.motion-chart-tooltip[data-align="right"] .motion-chart-tooltip-body {
+  transform: translateX(calc(-100% + 12px));
+}
+
+/* タブの下の線（<SlideTabs>）。transform: translateX と scaleX だけで動く */
+.motion-tabs {
+  position: relative;
+}
+.motion-tabs-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: var(--motion-tabs-indicator-height);
+  background: var(--motion-tabs-indicator-color, currentColor);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+.motion-tabs-indicator[data-measured="true"] {
+  opacity: 1;
+}
+.motion-tabs-indicator[data-ready="true"] {
+  transition: transform var(--motion-dur-base) var(--motion-ease-out);
+}
+
+/* タブの中身の入れ替え（key を変える。data-dir は useTabDirection の値） */
+@keyframes motion-tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--_motion-tab-x, 0px), 0, 0);
+  }
+}
+.motion-tab-panel[data-dir="forward"] {
+  --_motion-tab-x: 16px;
+}
+.motion-tab-panel[data-dir="back"] {
+  --_motion-tab-x: -16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-tab-panel[data-dir="forward"],
+  .motion-tab-panel[data-dir="back"] {
+    animation: motion-tab-panel-in var(--motion-dur-base) var(--motion-ease-out) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-gallery-track,
+  .motion-tabs-indicator,
+  .motion-chart-tooltip,
+  .motion-tab-panel {
+    animation: none;
+    transition: none;
   }
 }

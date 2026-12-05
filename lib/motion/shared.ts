@@ -18,6 +18,15 @@ export function vtName(...parts: Array<string | number>): string {
   return /^[a-zA-Z_]/.test(raw) ? raw : `v${raw}`;
 }
 
+/**
+ * 素の CSS で view-transition-name を付けたい時の style（<SharedElement> を使えない要素向け）。
+ * 一覧と詳細で同じ名前を付けます。1 つの画面に同じ名前が 2 つあると動かないので、id を入れてください。
+ * <img style={vtStyle("photo", item.id)} … />
+ */
+export function vtStyle(...parts: Array<string | number>): CSSProperties {
+  return { viewTransitionName: vtName(...parts) };
+}
+
 /** 遅れと順番を CSS 変数（--motion-delay / --motion-i）にして style に足します */
 export function motionDelayStyle(style: CSSProperties | undefined, delay?: number, index?: number): CSSProperties | undefined {
   if (delay == null && index == null) return style;

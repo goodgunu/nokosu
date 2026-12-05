@@ -1,6 +1,7 @@
 "use client";
 
-import { ViewTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useMemo, ViewTransition, type ReactNode } from "react";
 import { prefersReducedMotion } from "./reduced-motion";
 import { NAV_BACK, NAV_FORWARD } from "./shared";
 
@@ -41,6 +42,13 @@ export function navigateWithTransition(
   options: { direction?: "forward" | "back" | "none"; replace?: boolean; scroll?: boolean; types?: string[] } = {},
 ): void {
   const { direction = "forward", replace = false, scroll, types = [] } = options;
+  // 非対応ブラウザ・「視差効果を減らす」では、つながりの印を付けずに普通に移動します
+  if (!supportsViewTransitions() || prefersReducedMotion()) {
+    const plain = scroll === undefined ? undefined : { scroll };
+    if (replace) router.replace(href, plain);
+    else router.push(href, plain);
+    return;
+  }
   const transitionTypes = [...types];
   if (direction === "forward") transitionTypes.push(NAV_FORWARD);
   if (direction === "back") transitionTypes.push(NAV_BACK);
@@ -64,4 +72,23 @@ export function SharedElement({ name, children }: { name: string; children: Reac
       {children}
     </ViewTransition>
   );
+}
+
+/**
+ * useRouter() を中で使う、クライアントコンポーネント用のまとめ。
+ * navigate は navigateWithTransition と同じです（非対応ブラウザ・「視差効果を減らす」では普通に移動）。
+ *
+ * const vt = useViewTransition();
+ * vt.navigate(`/listings/${id}`);                          // 進む（一覧 → 詳細）
+ * vt.navigate("/", { direction: "back" });                  // 戻る
+ * vt.start(() => setTab("compare"));                        // ページ移動ではない書き換え
+ * <img style={vtStyle("photo", id)} … />                    // 素の CSS で名前を付けたい時（shared.ts）
+ */
+export function useViewTransition() {
+  const router = useRouter();
+  const navigate = useCallback(
+    (href: string, options?: Parameters<typeof navigateWithTransition>[2]) => navigateWithTransition(router, href, options),
+    [router],
+  );
+  return useMemo(() => ({ navigate, start: startViewTransition, supported: supportsViewTransitions }), [navigate]);
 }

@@ -587,3 +587,114 @@ opacity だけが 0.45↔0.85 でふわっと呼吸します。大きさは変�
 | `reduced-motion.ts` | `useReducedMotion`・`prefersReducedMotion` |
 | `motion-boot.tsx` / `motion-ready.tsx` | `<MotionBoot>`（layout に入れ済み） |
 | `index.ts` | まとめて読み込む入口 |
+
+## 第3弾（おく）
+
+- `<NavProgress />`：ページ移動中だけ上に出る細いバー（layout に 1 回、Suspense の中）。
+- `<ToastHost />` + `showToast("コピーしました")`：下からスッと出るお知らせ。
+- `<PageTransition>`：`transitionTypes={[NAV_FORWARD]}` で右から、`NAV_BACK` で左から中身が入れ替わる。
+- `.motion-tab-indicator`：タブの下地を `translateX` ですべらせる。
+- `.motion-photo-hover` + `.motion-photo-zoom`：PC はホバーで少しズーム、スマホは押すと少し縮む。
+- `.motion-slide-track`：写真を横一列に並べて transform で送る（`data-dragging` 中は追従）。
+- `.motion-chart-tip`：グラフの点のツールチップ。
+- どれも transform と opacity だけ。「視差効果を減らす」では止まります。
+
+---
+
+## 13. 第3弾・共通部品（あられ）
+
+きなこさんの第3弾（`NavProgress` / `ToastHost` + `showToast` / `PageTransition` / `.motion-photo-hover` など、上の「第3弾（おく）」）に**足す**部品です。同じものは作っていません。
+すべて `transform` と `opacity` だけで動き、「視差効果を減らす」では動かず即切り替わります。どれもまだ画面には組み込んでいません（使う人が組み込みます）。
+
+### 13.1 コードでページ移動：`useViewTransition()`
+
+```tsx
+"use client";
+const vt = useViewTransition();
+vt.navigate(`/listings/${id}`);                 // 進む（一覧 → 詳細）
+vt.navigate("/", { direction: "back" });         // 戻る
+vt.start(() => setTab("compare"));               // ページ移動ではない書き換えをつなげる
+```
+
+- `navigateWithTransition(router, href)` と同じ動きです。非対応ブラウザと「視差効果を減らす」では、つながりの印を付けずに普通に移動します
+- 素の CSS で名前を付けたい要素は `style={vtStyle("photo", item.id)}`（`<SharedElement>` が使えない時用。1 画面に同じ名前を 2 つ置かない）
+- ページ全体（root）の入れ替えは 180ms（`--motion-dur-vt`）の短いクロスフェードです
+
+### 13.2 写真のスワイプ：`useSwipeGallery`
+
+指に合わせて横に付いてきて、離すとスナップします。縦スクロールは邪魔しません。端では引っぱっても少ししか動きません。
+
+```tsx
+const g = useSwipeGallery({ count: photos.length, onChange: (i) => {} });
+<div className="motion-gallery-viewport" {...g.viewportProps}>
+  <div className="motion-gallery-track" ref={g.trackRef}>
+    {photos.map((p) => (
+      <div className="motion-gallery-slide" key={p.url}><img src={p.url} alt={p.alt} /></div>
+    ))}
+  </div>
+</div>
+<button disabled={!g.canPrev} onClick={g.prev}>前へ</button>
+```
+
+- `g.index` / `g.setIndex(i)` / `g.next()` / `g.prev()`。枠にフォーカスがあれば ← → キーも使えます
+- 50px 以上動かすか、速くはじくと次へ（`threshold` で変更可）。ドラッグ直後のクリックは無視されます
+- きなこさんの `.motion-slide-track` を使っている画面はそのままで大丈夫です（こちらは別クラス）
+
+### 13.3 タブ：`<SlideTabs>`
+
+```tsx
+const tabs = [{ id: "all", label: "すべて" }, { id: "live", label: "出品中" }];
+<SlideTabs ariaLabel="表示の切り替え" value={tab} onChange={setTab} tabs={tabs} idPrefix="lib" tabClassName="px-4 py-2" />
+
+// 中身もスライドさせたい時
+const dir = useTabDirection(tabs.map((t) => t.id), tab);
+<div key={tab} role="tabpanel" id={`lib-panel-${tab}`} className="motion-tab-panel" data-dir={dir}>…</div>
+```
+
+- `role=tablist / tab`、`aria-selected`、← → Home End キーに対応。選ばれたタブの下に細い線が `translateX` + `scaleX` ですべります
+- 線の色は `color`（currentColor）か `--motion-tabs-indicator-color`、太さは `--motion-tabs-indicator-height`
+
+### 13.4 グラフの点に触れる：`useChartTooltip`
+
+純粋 SVG の折れ線グラフ用です。SVG は幅 100%・高さ auto（viewBox と同じ縦横比）にしてください。
+
+```tsx
+const t = useChartTooltip(points, { viewBoxWidth: 320, labels });   // points = [{ x, y }]（viewBox の座標）
+<div className="relative">
+  <svg viewBox="0 0 320 120" {...t.svgProps}>
+    …
+    {t.active !== null && <circle cx={points[t.active].x} cy={points[t.active].y} r="4" />}
+  </svg>
+  <div className="motion-chart-tooltip" data-active={t.active !== null} data-align={t.position?.align} style={t.tooltipStyle}>
+    <div className="motion-chart-tooltip-body">{t.active !== null && `${dates[t.active]}　${yen(prices[t.active])}`}</div>
+  </div>
+</div>
+```
+
+- 横位置がいちばん近い点を選びます。タッチは離しても残り、外をタップするか Esc で消えます
+- 点を `tabIndex` で選ばせたい時は `<circle {...t.getPointProps(i)} />`。吹き出しは opacity で出入りします
+
+### 13.5 数字のカウントアップ（統計）
+
+新しい部品はありません。`useCountUp`（10 章）をそのまま使ってください。最初の表示はそのまま、値が変わった時だけ数えます。
+
+```tsx
+const shown = useCountUp(savedCount);              // 値が変わった時だけ
+const first = useCountUp(watchingCount, { animateInitial: true });   // 開いた時にも 0 から数えたい時
+<span className="tabular-nums">{Math.round(shown)}</span>
+```
+
+### 13.6 カード写真・スケルトンの切り替え
+
+- カード写真のホバー拡大・タップの沈みは、きなこさんの `.motion-photo-hover` + `.motion-photo-zoom`
+- スケルトン → 本物は、`.motion-skeleton`（12 章）と `.motion-crossfade`（5 章。本物の側に付ける）
+
+### ファイル（第3弾・共通部品）
+
+| ファイル | 中身 |
+|---|---|
+| `gallery.ts` | `useSwipeGallery`・`resolveSwipe`・`dampEdge`・`clampIndex` |
+| `tabs.tsx` | `<SlideTabs>`・`useTabDirection`・`tabDirection` |
+| `chart-tooltip.ts` | `useChartTooltip`・`nearestPointIndex` |
+| `view-transition.tsx` | `useViewTransition` を追加 |
+| `shared.ts` | `vtStyle` を追加 |
