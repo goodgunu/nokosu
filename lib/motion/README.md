@@ -603,6 +603,16 @@ opacity だけが 0.45↔0.85 でふわっと呼吸します。大きさは変�
 
 ## 13. 第3弾・共通部品（あられ）
 
+> **似た名前の CSS クラスについて**（2組あります。混ぜて使わないでください）
+>
+> | 用途 | きなこ版（おくの画面で使用中） | あられ版（hook とセット） |
+> |---|---|---|
+> | タブの下線 | `.motion-tab-indicator` | `.motion-tabs-indicator`（`<SlideTabs>`） |
+> | 写真のトラック | `.motion-slide-track` | `.motion-gallery-track`（`useSwipeGallery`） |
+> | グラフの吹き出し | `.motion-chart-tip` | `.motion-chart-tooltip`（`useChartTooltip`） |
+>
+> おくはきなこ版のまま使います。のこすはあられ版を、対応する hook と組み合わせて使います。
+
 きなこさんの第3弾（`NavProgress` / `ToastHost` + `showToast` / `PageTransition` / `.motion-photo-hover` など、上の「第3弾（おく）」）に**足す**部品です。同じものは作っていません。
 すべて `transform` と `opacity` だけで動き、「視差効果を減らす」では動かず即切り替わります。どれもまだ画面には組み込んでいません（使う人が組み込みます）。
 
