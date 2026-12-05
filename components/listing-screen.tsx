@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { NAV_BACK, useViewTransition } from "@/lib/motion";
 import { ArrowLeft, ExternalLink, MoreHorizontal, RefreshCw, Share } from "lucide-react";
 import { ShareXSheet, XIcon } from "@/components/share-x-sheet";
 import { SiteHeader } from "@/components/site-header";
@@ -47,6 +48,7 @@ import { WATCH_STATUSES, type ArchiveRecord, type MemoEntry, type ParsedListing,
 
 export function ListingScreen({ id, startPicking = false, highlight = false }: { id: string; startPicking?: boolean; highlight?: boolean }) {
   const router = useRouter();
+  const vt = useViewTransition();
   // 一覧から来た時は、一覧のデータですぐ描く（写真が一覧からつながって見える）。最新は下で取り直す
   const [record, setRecord] = useState<ArchiveRecord | null | undefined>(() => peekListing(id));
   const [note, setNote] = useState("");
@@ -193,7 +195,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
 
   async function remove() {
     await deleteRemoteListing(id);
-    router.push("/");
+    vt.navigate("/", { direction: "back" });
   }
 
   async function exportOne() {
@@ -260,6 +262,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
+            transitionTypes={[NAV_BACK]}
             className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#0f1419] hover:bg-black/5"
             data-control="back"
           >

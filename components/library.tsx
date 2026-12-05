@@ -43,7 +43,7 @@ import { photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uplo
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
 import { rememberListing } from "@/lib/listing-cache";
-import { CheckMark, Collapse, NAV_FORWARD, Presence, SharedElement, Spinner, Stagger, useFlipList, usePop, vtName } from "@/lib/motion";
+import { CheckMark, Collapse, NAV_FORWARD, Presence, SharedElement, Spinner, Stagger, showToast, useCountUp, useFlipList, usePop, vtName } from "@/lib/motion";
 
 
 export function Library({ lineReady = false }: { lineReady?: boolean }) {
@@ -269,7 +269,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             : saved.record.photoCount
               ? `写真は${saved.record.photoCount}枚残しました。`
               : "写真は残していません。";
-      setNotice(saved.updated ? `同じ車両を更新しました。${photoNote}` : `アカウントに保存しました。${photoNote}`);
+      {
+        const text = saved.updated ? `同じ車両を更新しました。${photoNote}` : `アカウントに保存しました。${photoNote}`;
+        setNotice(text);
+        showToast(saved.updated ? "更新しました" : "保存しました");
+      }
     } catch (error) {
       setNoticeError(true);
       setNotice(error instanceof Error ? error.message : saveErrorMessage(error));
@@ -319,7 +323,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       }
       setLocalCount(0);
       await reload();
-      setNotice(moved ? `${moved}台をアカウントに移しました。` : "移す車はありませんでした。");
+      {
+        const text = moved ? `${moved}台をアカウントに移しました。` : "移す車はありませんでした。";
+        setNotice(text);
+        if (moved) showToast(text);
+      }
     } catch (error) {
       setNoticeError(true);
       setNotice(error instanceof Error ? error.message : "移せませんでした。");
@@ -445,7 +453,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
 
         <div className="flex items-baseline justify-between border-b-2 border-orange pb-2">
           <h2 className="text-lg font-bold">ライブラリ</h2>
-          <span className="text-muted-foreground text-xs font-medium">{listings.length}件</span>
+          <span className="text-muted-foreground text-xs font-medium"><CountUpStat value={listings.length} className="tabular-nums" />件</span>
         </div>
         {listings.length >= 2 && compareIds.length === 0 && (
           <p className="text-muted-foreground -mt-3 text-xs leading-5" data-library="compare-hint">
@@ -590,7 +598,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                 className={`inline-flex h-10 items-center gap-1 rounded-lg border px-3 text-sm font-bold ${extra.favoritesOnly ? "border-[#E7692F] bg-[#E7692F] text-white" : "border-border bg-card text-muted-foreground"}`}
               >
                 <HeartIcon filled={extra.favoritesOnly} color={extra.favoritesOnly ? "#FFFFFF" : undefined} className="size-4" />
-                お気に入り（{favoriteCount}）
+                お気に入り（<CountUpStat value={favoriteCount} className="tabular-nums" />）
               </button>
             </div>
           </div>
@@ -624,7 +632,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             条件に合う車がありません。絞り込みを変えてみてください。
           </div>
         ) : (
-          <div ref={listTopRef} className="min-w-0 scroll-mt-3" data-library="paged">
+          <div ref={listTopRef} className="motion-crossfade min-w-0 scroll-mt-3" data-library="paged">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2" data-library="page-info">
             <p className="text-sm" aria-live="polite">
               <span className="font-bold tabular-nums">{paged.total}</span>台中{" "}
@@ -669,9 +677,9 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               >
                 <div className="relative">
                   <FavoriteButton id={listing.id} favorite={Boolean(listing.favorite)} onToggle={() => void toggleFavorite(listing.id)} />
-                  <Link href={`/listings/${listing.id}`} className="block" transitionTypes={[NAV_FORWARD]} onClick={() => rememberListing(listing)}>
+                  <Link href={`/listings/${listing.id}`} className="motion-photo-hover block" transitionTypes={[NAV_FORWARD]} onClick={() => rememberListing(listing)}>
                     <SharedElement name={vtName("photo", listing.id)}>
-                    <div className="bg-muted aspect-[16/10] w-full overflow-hidden" data-card-photo={listing.id}>
+                    <div className="motion-photo-zoom bg-muted aspect-[16/10] w-full overflow-hidden" data-card-photo={listing.id}>
                       {listing.photoCount > 0 ? (
                         <ArchiveImage src={photoSrc(listing.id, 0, listing.updatedAt)} alt={`${listing.title}の写真`} className="size-full object-cover" />
                       ) : (
@@ -846,6 +854,11 @@ function HeartIcon({ filled, className, color }: { filled: boolean; className?: 
 }
 
 // ♡ボタン。お気に入りに入れた時だけポンと弾む（usePop）
+function CountUpStat({ value, className }: { value: number; className?: string }) {
+  const shown = useCountUp(value, { duration: 600, animateInitial: true });
+  return <span className={className}>{Math.round(shown)}</span>;
+}
+
 function FavoriteButton({ id, favorite, onToggle }: { id: string; favorite: boolean; onToggle: () => void }) {
   const [popRef, pop] = usePop<HTMLButtonElement>();
   return (

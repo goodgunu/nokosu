@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { Collapse, useCollapse } from "@/lib/motion";
+import { useEffect, useId, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { Collapse, SlideTabs, useCollapse, useTabDirection } from "@/lib/motion";
 
 export type AddToHomeGuideProps = {
   /** 案内に出すアプリ名（例: "おく" / "のこす"） */
@@ -125,6 +125,7 @@ export function AddToHomeGuide({
   const detectedOs = useSyncExternalStore(subscribeNever, detectOs, getServerOs);
   const [tabOverride, setTabOverride] = useState<OsTab | null>(null);
   const os = tabOverride ?? detectedOs;
+  const tabDir = useTabDirection(["ios", "android"], os);
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installing, setInstalling] = useState(false);
   const dismissed = useDismissed(appName, variant === "app");
@@ -160,16 +161,6 @@ export function AddToHomeGuide({
     setTabOverride(next);
   }
 
-  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: OsTab) {
-    const next = current === "ios" ? "android" : "ios";
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft" || event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      selectTab(next);
-      const targetId = next === "ios" ? iosTabId : androidTabId;
-      document.getElementById(targetId)?.focus();
-    }
-  }
-
   function dismiss() {
     try {
       localStorage.setItem(dismissKey(appName), "1");
@@ -197,34 +188,20 @@ export function AddToHomeGuide({
     }
   }
 
+  const tabItems = [
+    { id: "ios" as const, label: "iPhone" },
+    { id: "android" as const, label: "Android" },
+  ];
   const tabs = (
-    <div
-      className={`grid grid-cols-2 gap-1 rounded-full p-1 ${theme.tabList}`}
-      style={theme.tabListStyle}
-      role="tablist"
-      aria-label="機種の手順"
-    >
-      <TabButton
-        id={iosTabId}
-        panelId={iosPanelId}
-        selected={os === "ios"}
-        theme={theme}
-        onClick={() => selectTab("ios")}
-        onKeyDown={(e) => onTabKeyDown(e, "ios")}
-      >
-        iPhone
-      </TabButton>
-      <TabButton
-        id={androidTabId}
-        panelId={androidPanelId}
-        selected={os === "android"}
-        theme={theme}
-        onClick={() => selectTab("android")}
-        onKeyDown={(e) => onTabKeyDown(e, "android")}
-      >
-        Android
-      </TabButton>
-    </div>
+    <SlideTabs
+      ariaLabel="機種の手順"
+      value={os}
+      onChange={(id) => selectTab(id as OsTab)}
+      tabs={tabItems}
+      idPrefix={uid}
+      className={`${theme.tabList} rounded-full p-1`}
+      tabClassName={`min-h-10 rounded-full px-4 text-xs font-bold ${theme.tabIdle}`}
+    />
   );
 
   const steps = (
@@ -234,6 +211,8 @@ export function AddToHomeGuide({
         id={iosPanelId}
         aria-labelledby={iosTabId}
         hidden={os !== "ios"}
+        className="motion-tab-panel"
+        data-dir={os === "ios" ? tabDir : undefined}
       >
         <ol className="mt-3 space-y-2.5">
           <Step n={1} theme={theme}>
@@ -257,6 +236,8 @@ export function AddToHomeGuide({
         id={androidPanelId}
         aria-labelledby={androidTabId}
         hidden={os !== "android"}
+        className="motion-tab-panel"
+        data-dir={os === "android" ? tabDir : undefined}
       >
         {promptEvent ? (
           <div className="mt-3">
@@ -397,42 +378,6 @@ const NOKOSU: Theme = {
   stepNumStyle: { background: "#E4682C", color: "#ffffff" },
 };
 
-function TabButton({
-  id,
-  panelId,
-  selected,
-  theme,
-  onClick,
-  onKeyDown,
-  children,
-}: {
-  id: string;
-  panelId: string;
-  selected: boolean;
-  theme: Theme;
-  onClick: () => void;
-  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={id}
-      aria-selected={selected}
-      aria-controls={panelId}
-      tabIndex={selected ? 0 : -1}
-      className={`motion-press min-h-9 min-w-0 rounded-full px-3 text-sm font-bold ${
-        selected ? theme.tabSelected : theme.tabIdle
-      }`}
-      style={selected ? theme.tabSelectedStyle : theme.tabIdleStyle}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
-    >
-      {children}
-    </button>
-  );
-}
 
 function Step({ n, theme, children }: { n: number; theme: Theme; children: ReactNode }) {
   return (

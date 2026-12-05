@@ -18,6 +18,7 @@ import {
   weightedLength,
 } from "@/lib/share";
 import type { ArchiveRecord } from "@/lib/types";
+import { showToast } from "@/lib/motion";
 
 export function XIcon({ className = "size-4" }: { className?: string }) {
   return (
@@ -90,6 +91,7 @@ export function ShareXSheet({ record, open, onOpenChange, mode = "x" }: { record
         try {
           await navigator.clipboard.writeText(url);
           setCopied(true);
+          showToast("コピーしました");
         } catch {
           setError(`コピーできませんでした。このURLを使ってください: ${url}`);
         }

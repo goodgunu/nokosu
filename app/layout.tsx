@@ -1,7 +1,9 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { AccountProvider } from "@/components/account-provider";
+import { Suspense } from "react";
 import { MotionBoot } from "@/lib/motion/motion-boot";
+import { NavProgress, PageTransition, ToastHost } from "@/lib/motion";
 import { JsonLd, buildSiteJsonLd } from "@/components/json-ld";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/lib/legal";
 import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
@@ -87,7 +89,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           signInFallbackRedirectUrl="/"
           signUpFallbackRedirectUrl="/"
         >
-          <AccountProvider>{children}</AccountProvider>
+          <AccountProvider>
+            <Suspense fallback={null}>
+              <NavProgress />
+            </Suspense>
+            <PageTransition>{children}</PageTransition>
+            <ToastHost />
+          </AccountProvider>
         </ClerkProvider>
       </body>
     </html>
