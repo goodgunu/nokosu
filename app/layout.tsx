@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { AccountProvider } from "@/components/account-provider";
 import { Suspense } from "react";
 import { MotionBoot } from "@/lib/motion/motion-boot";
-import { BackToTop, NavProgress, PageTransition, ScrollTint, ToastHost } from "@/lib/motion";
+import { NavProgress, PageTransition, ScrollTint, ToastHost } from "@/lib/motion";
+import { NkBackToTop } from "@/components/nk-back-to-top";
 import { JsonLd, buildSiteJsonLd } from "@/components/json-ld";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/lib/legal";
 import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
@@ -100,7 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* 背景の色味がスクロールでほんの少し変わる（opacity だけ・上限5%）。body に背景色があるので前面の薄い層 */}
         <ScrollTint from="#F8D3B8" to="#BFE8CF" max={0.05} layer="front" />
         {/* 下へ進んだら、右下に「一番上へ」。下のバーに重ならないよう --motion-totop-bottom を globals.css で指定 */}
-        <BackToTop threshold={900} />
+        <NkBackToTop />
       </body>
     </html>
   );

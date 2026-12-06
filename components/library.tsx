@@ -42,7 +42,9 @@ import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
+import { BOTTOM_BAR_BG, BOTTOM_BAR_CLASS, libraryMainPadClass } from "@/lib/bottom-chrome";
 import { rememberListing, rememberPhotoOrigin } from "@/lib/listing-cache";
+import { useBottomBarFlag } from "@/components/use-bottom-bar-flag";
 import { Collapse, NAV_FORWARD, Presence, SaveButton, SharedElement, Stagger, showToast, useCountUp, useFlipList, usePop, vtName } from "@/lib/motion";
 
 
@@ -89,6 +91,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const [highlightId, setHighlightId] = useState("");
   const [flashId, setFlashId] = useState("");
   const flipRef = useRef<HTMLDivElement>(null);
+  useBottomBarFlag(compareIds.length > 0);
   const [toolsOpen, setToolsOpen] = useState<"" | "filters" | "backup">("");
 
   async function reload() {
@@ -385,7 +388,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className={`mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 ${libraryMainPadClass(compareIds.length)}`}>
         <section className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
           <label htmlFor="carsensor-url" className="mb-2 block text-sm font-bold">
             中古車の詳細ページURL（カーセンサー・グーネット・カババ・ヤフオク）
@@ -774,7 +777,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       </main>
 
       {compareIds.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 p-3 backdrop-blur">
+        <div className={BOTTOM_BAR_CLASS} style={{ background: BOTTOM_BAR_BG, borderColor: "#F0C8AE" }} data-library="compare-bar">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <p className="text-sm">
               {compareIds.length}台を選択中

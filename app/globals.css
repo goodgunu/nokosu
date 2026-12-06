@@ -147,9 +147,33 @@
   }
 }
 
-/* 「一番上へ」ボタンの高さ。画面下の固定バー（比較バー・詳細の操作バー）に重ならない位置 */
+/* 「一番上へ」ボタン。下の固定バーに重ならない位置。狭い画面は左下へ寄せて右端の操作を覆わない */
 :root {
   --motion-totop-bottom: 84px;
+}
+html[data-nk-bottom-bar] {
+  --motion-totop-bottom: 100px;
+}
+@media (max-width: 639px) {
+  .motion-totop.nk-totop {
+    right: auto;
+    left: max(16px, env(safe-area-inset-left));
+  }
+}
+/* スクロール中は隠す（transform / opacity だけ。タップしたい所を覆わない） */
+.motion-totop.nk-totop[data-visible][data-nk-scrolling] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--motion-dur-base, 200ms) linear,
+    transform var(--motion-dur-base, 200ms) var(--motion-ease-out, ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-totop.nk-totop[data-visible][data-nk-scrolling] {
+    transition: none;
+    transform: none;
+  }
 }
 
 .text-stamp {

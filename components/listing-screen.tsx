@@ -9,6 +9,8 @@ import { ShareXSheet, XIcon } from "@/components/share-x-sheet";
 import { SiteHeader } from "@/components/site-header";
 import { LineAddCard } from "@/components/line-add-link";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { useBottomBarFlag } from "@/components/use-bottom-bar-flag";
+import { BOTTOM_BAR_BG, BOTTOM_BAR_CLASS } from "@/lib/bottom-chrome";
 import { photoOriginPrefix } from "@/lib/listing-cache";
 import { PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
@@ -58,6 +60,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [shareMode, setShareMode] = useState<"x" | "native" | null>(null);
   const [draft, setDraft] = useState<ParsedListing | null>(null);
+  useBottomBarFlag(!draft);
   // 状態を切り替えた手応え（短いフラッシュ）。LINE通知から開いたときの強調は別の要素に付ける
   const [statusFlash, setStatusFlash] = useState(0);
   const pickStarted = useRef(false);
@@ -535,7 +538,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
       </main>
 
       {!draft && (
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 p-3 backdrop-blur">
+      <div className={BOTTOM_BAR_CLASS} style={{ background: BOTTOM_BAR_BG, borderColor: "#F0C8AE" }} data-listing="bottom-bar">
         <div className="mx-auto flex max-w-3xl gap-2">
           <Button variant="outline" className="h-11 flex-1 rounded-full" disabled={Boolean(busy)} onClick={() => void refresh("check")}>
             掲載を確認
