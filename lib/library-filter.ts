@@ -1,4 +1,4 @@
-import { sourceOf, type Source } from "@/lib/sites";
+import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
 import { distanceKm, totalYen } from "@/lib/library-sort";
 import { yearNumber } from "@/lib/format";
 import type { ArchiveRecord, WatchStatus } from "@/lib/types";
@@ -148,4 +148,19 @@ export function isExtraActive(extra: ExtraFilter): boolean {
     extra.distanceMinKm != null ||
     extra.distanceMaxKm != null
   );
+}
+
+/** いまかかっている条件を短い言葉で（0件のときに何を外せばいいか見せる） */
+export function activeFilterLabels(query: string, sourceFilter: SourceFilter, extra: ExtraFilter): string[] {
+  const out: string[] = [];
+  if (query.trim()) out.push(`検索「${query.trim().slice(0, 20)}」`);
+  if (sourceFilter !== "all") out.push(SOURCE_LABEL[sourceFilter]);
+  if (extra.maker) out.push(extra.maker);
+  if (extra.availability === "live") out.push("掲載中だけ");
+  if (extra.availability === "ended") out.push("掲載終了だけ");
+  if (extra.favoritesOnly) out.push("お気に入りだけ");
+  if (extra.priceMinYen != null || extra.priceMaxYen != null) out.push("支払総額");
+  if (extra.yearMin != null || extra.yearMax != null) out.push("年式");
+  if (extra.distanceMinKm != null || extra.distanceMaxKm != null) out.push("走行距離");
+  return out;
 }

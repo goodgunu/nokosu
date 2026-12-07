@@ -71,3 +71,12 @@ test("キーワードはメモも見る", () => {
   assert.equal(matchesQuery(car(), "赤"), true);
   assert.equal(matchesQuery(car(), "BMW"), false);
 });
+
+test("0件のときに見せる、いまの条件の一覧", async () => {
+  const { activeFilterLabels, NO_EXTRA_FILTER } = await import("../lib/library-filter");
+  assert.deepEqual(activeFilterLabels("", "all", NO_EXTRA_FILTER), []);
+  assert.deepEqual(
+    activeFilterLabels(" 赤 ", "goonet", { ...NO_EXTRA_FILTER, favoritesOnly: true, availability: "live", priceMaxYen: 1_000_000 }),
+    ["検索「赤」", "グーネット", "掲載中だけ", "お気に入りだけ", "支払総額"],
+  );
+});

@@ -21,6 +21,7 @@ import { cardInfo } from "@/lib/card-info";
 import { SORT_PRESETS, presetIdOf, sortListings, type SortState } from "@/lib/library-sort";
 import {
   NO_EXTRA_FILTER,
+  activeFilterLabels,
   filterListings,
   isExtraActive,
   makerOptions,
@@ -795,11 +796,17 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         ) : listings.length === 0 ? (
           <EmptyLibrary />
         ) : visible.length === 0 ? (
-          <p className="text-muted-foreground rounded-xl border border-dashed bg-card px-5 py-8 text-center text-sm">条件に合う車はありません。</p>
-        ) : visible.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-card px-5 py-8 text-center text-sm leading-7 text-muted-foreground">
-            条件に合う車がありません。絞り込みを変えてみてください。
-          </div>
+          <EmptyResults
+            total={listings.length}
+            labels={activeFilterLabels(query, sourceFilter, extra)}
+            hasQuery={Boolean(query.trim())}
+            onClearQuery={() => setQuery("")}
+            onClearAll={() => {
+              setQuery("");
+              setSourceFilter("all");
+              setExtra(NO_EXTRA_FILTER);
+            }}
+          />
         ) : (
           <div ref={listTopRef} className="motion-crossfade min-w-0 scroll-mt-3" data-library="paged">
           {savings && (
@@ -1065,6 +1072,53 @@ function EmptyLibrary() {
           <span>スマホなら、中古車サイトの共有ボタンから公式LINE「のこす」に送るだけでも保存できます</span>
         </li>
       </ol>
+      <button
+        type="button"
+        className="mt-4 inline-flex h-11 items-center rounded-full px-5 text-sm font-bold text-white"
+        style={{ background: "#E4682C" }}
+        data-library="empty-focus-url"
+        onClick={() => {
+          const input = document.getElementById("carsensor-url");
+          input?.scrollIntoView({ block: "center" });
+          input?.focus({ preventScroll: true });
+        }}
+      >
+        URLを貼る欄へ移る
+      </button>
+    </div>
+  );
+}
+
+// 絞り込みで0件のとき：何がかかっているかと、外すボタン
+function EmptyResults({
+  total,
+  labels,
+  hasQuery,
+  onClearQuery,
+  onClearAll,
+}: {
+  total: number;
+  labels: string[];
+  hasQuery: boolean;
+  onClearQuery: () => void;
+  onClearAll: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed bg-card px-5 py-7 text-center text-sm leading-7" data-library="empty-results">
+      <p className="font-bold">条件に合う車はありません</p>
+      <p className="text-muted-foreground text-xs leading-6">
+        保存している{total}台のうち、いまの条件{labels.length ? `（${labels.join("・")}）` : ""}に合う車がありません。
+      </p>
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
+        {hasQuery && labels.length > 1 && (
+          <button type="button" className="h-11 rounded-full border border-border bg-card px-4 text-sm font-bold text-[#7A2E0B]" onClick={onClearQuery}>
+            検索の言葉だけ消す
+          </button>
+        )}
+        <button type="button" className="h-11 rounded-full px-4 text-sm font-bold text-white" style={{ background: "#E4682C" }} onClick={onClearAll}>
+          条件をすべて外す
+        </button>
+      </div>
     </div>
   );
 }
