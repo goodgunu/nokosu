@@ -48,6 +48,7 @@ import { SimilarCarsLink } from "@/components/similar-cars-link";
 import { LoanEstimateCard } from "@/components/loan-estimate-card";
 import { PriceDropBadgeView } from "@/components/price-drop-badge";
 import { ListingTagsCard } from "@/components/listing-tags-card";
+import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { peekListing } from "@/lib/listing-cache";
@@ -440,6 +441,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
 
         <ListingTagsCard record={record} onChange={setRecord} />
         <NegotiationMemoCard record={record} onChange={setRecord} />
+        <InquiryDraftCard record={record} />
         <SameModelMarketCard record={record} />
         <SimilarCarsLink record={record} />
 
