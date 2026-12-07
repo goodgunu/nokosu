@@ -249,7 +249,7 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
                 maxLength={500}
               />
               <button type="submit" disabled={busy || !note.trim()} className="min-h-11 shrink-0 rounded-full px-4 text-xs font-bold disabled:opacity-50" style={{ background: "#E4682C", color: "#FFFFFF" }}>
-                残す
+                連絡を記録する
               </button>
             </form>
             {logs.length === 0 ? (

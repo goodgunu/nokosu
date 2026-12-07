@@ -47,7 +47,7 @@ export function CompareScreen() {
             </p>
           </div>
           <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
-            一覧へ
+            一覧へ戻る
           </Button>
         </div>
 
@@ -99,7 +99,7 @@ export function CompareScreen() {
                       <p className="line-clamp-2 text-[13px] leading-snug font-bold break-words">{heading.heading || record.title}</p>
                     </Link>
                     <button type="button" className="text-muted-foreground mt-1 text-xs underline" onClick={() => remove(record.id)}>
-                      外す
+                      比較から外す
                     </button>
                   </div>
                 );

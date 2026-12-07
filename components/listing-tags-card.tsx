@@ -79,7 +79,7 @@ export function ListingTagsCard({
           className="inline-flex h-11 min-w-11 items-center justify-center rounded-full px-4 text-xs font-bold text-white disabled:opacity-50"
           style={{ background: "var(--orange, #E4682C)" }}
         >
-          追加
+          追加する
         </button>
       </form>
       {error && <p className="text-destructive mt-2 text-xs">{error}</p>}

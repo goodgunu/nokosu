@@ -22,7 +22,7 @@ export function LibraryPager({ page, totalPages, onChange }: { page: number; tot
           data-control="page-prev"
         >
           <ChevronLeft className="size-4" aria-hidden />
-          前へ
+          前のページへ
         </button>
         <ol className="order-first flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto">
           {buttons.map((item, index) =>
@@ -55,7 +55,7 @@ export function LibraryPager({ page, totalPages, onChange }: { page: number; tot
           style={{ background: ORANGE }}
           data-control="page-next"
         >
-          次へ
+          次のページへ
           <ChevronRight className="size-4" aria-hidden />
         </button>
       </div>

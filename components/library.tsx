@@ -570,10 +570,10 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3">
               <p className="text-muted-foreground w-full text-xs leading-5">保存した車と写真を1つのファイルにまとめます。別のブラウザで読み込めます。</p>
               <Button variant="outline" onClick={() => void exportAll()}>
-                書き出す
+                バックアップを書き出す
               </Button>
               <Button variant="outline" onClick={() => fileRef.current?.click()}>
-                読み込む
+                バックアップを読み込む
               </Button>
               <div className="w-full border-t pt-2" data-backup="csv">
                 <p className="text-muted-foreground text-xs leading-5">車の一覧（価格・状態・年式・走行距離・メモ・URLなど）を表にして手元に残します。Excelで文字化けせずに開けます（写真は含みません）。</p>
@@ -739,7 +739,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             <p className="text-muted-foreground flex items-center gap-2 text-xs">
               {visible.length}台を表示中
               <button type="button" className="font-bold text-[#7A2E0B] underline" onClick={() => setExtra(NO_EXTRA_FILTER)}>
-                絞り込みを解除
+                絞り込みを解除する
               </button>
             </p>
           )}
@@ -964,7 +964,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   setCompareIds([]);
                 }}
               >
-                解除
+                選ぶのをやめる
               </Button>
               {compareIds.length >= 2 ? (
                 <Button nativeButton={false} render={<Link href="/compare" />}>並べて見る</Button>

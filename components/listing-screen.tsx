@@ -285,7 +285,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             onClick={() => setShareMode("x")}
           >
             <XIcon className="size-3.5" />
-            Xで共有
+            Xで共有する
           </button>
           <button
             type="button"
@@ -293,7 +293,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             onClick={() => setShareMode("native")}
           >
             <Share className="size-3.5" />
-            共有
+            共有する
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger className="text-muted-foreground hover:text-foreground px-2 text-lg tracking-widest" aria-label="その他の操作">
@@ -470,7 +470,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
               className="h-10 bg-background text-base"
             />
             <Button type="submit" variant="outline" className="shrink-0" disabled={!note.trim()}>
-              残す
+              メモを残す
             </Button>
           </form>
         </section>
@@ -553,7 +553,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
       <div className={BOTTOM_BAR_CLASS} style={{ background: BOTTOM_BAR_BG, borderColor: "#F0C8AE" }} data-listing="bottom-bar">
         <div className="mx-auto flex max-w-3xl gap-2">
           <Button variant="outline" className="h-11 flex-1 rounded-full" disabled={Boolean(busy)} onClick={() => void refresh("check")}>
-            掲載を確認
+            掲載を確認する
           </Button>
           <Button className="h-11 flex-[1.4] rounded-full font-bold" nativeButton={false} render={<a href={record.sourceUrl} target="_blank" rel="noreferrer" />}>
             {SOURCE_LABEL[sourceOf(record)]}で開く

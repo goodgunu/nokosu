@@ -103,7 +103,7 @@ export function PhotoPicker({
         </Button>
         {replacing && (
           <Button type="button" variant="outline" className="h-11" disabled={Boolean(busy)} onClick={onTextOnly}>
-            今の写真のまま、文章だけ更新
+            今の写真のまま、文章だけ更新する
           </Button>
         )}
         <Button type="button" variant="outline" className="h-11" disabled={Boolean(busy)} onClick={onCancel}>
