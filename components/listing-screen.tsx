@@ -49,6 +49,7 @@ import { PriceDropBadgeView } from "@/components/price-drop-badge";
 import { ENDED_KEPT_LABEL } from "@/lib/listing-end";
 import { RelTime } from "@/components/rel-time";
 import { ListingTagsCard } from "@/components/listing-tags-card";
+import { StarRatingInput } from "@/components/star-rating";
 import { NotifyThresholdCard } from "@/components/notify-threshold-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -421,6 +422,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             </button>
           ))}
         </div>
+        <StarRatingInput record={record} onChange={setRecord} />
 
                 <PriceDropBadgeView record={record} className="mt-3" />
         <PriceHistoryChart record={record} />

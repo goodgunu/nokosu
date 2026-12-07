@@ -44,6 +44,7 @@ import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
 import { priceChange } from "@/lib/price-history";
 import { ENDED_KEPT_LABEL, endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
+import { StarRatingView } from "@/components/star-rating";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
@@ -898,6 +899,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                     <span className={`${ended ? "font-bold text-black" : status === "掲載中" ? "font-bold text-live" : change.kind === "down" ? "text-live font-bold" : "text-muted-foreground"} ${!ended && change.kind === "down" ? "motion-pop inline-block" : ""}`} data-card="status">{status}</span>
                     <span className="text-muted-foreground"> ・ {watchLabel(listing.watchStatus)}</span>
                     {info.region && <span className="text-muted-foreground"> ・ {info.region}</span>}
+                    <StarRatingView rating={listing.rating} className="ml-1" />
                     <ListingAgeBadge record={listing} className="ml-1" />
                   </p>
                 </Link>

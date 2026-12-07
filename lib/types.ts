@@ -133,6 +133,8 @@ export type ArchiveRecord = {
   endsAt?: string;
   memo: string;
   memoEntries?: MemoEntry[];
+  // 自分の評価（星1〜5。任意）
+  rating?: number;
   // 自由なタグ（任意。古い保存には無い）
   tags?: string[];
   // この車だけの「○円以上下がったときだけLINE通知」（円。任意。無いときは通知の条件の共通設定に従う＝これまでと同じ）

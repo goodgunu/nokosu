@@ -5,6 +5,7 @@ import { choosePhotoIndexes, PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
 import { appendPhotos, getRecord, isListingId, putRecord, replacePhotos, type StoredImage } from "@/lib/store";
 import { priceHistoryAfter, sanitizePriceHistory } from "@/lib/price-history";
 import { sanitizeTags } from "@/lib/tags";
+import { sanitizeRating } from "@/lib/rating";
 import { sanitizeCarMinDropYen } from "@/lib/notify-prefs";
 import { sanitizeEndInfo, sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
@@ -34,6 +35,7 @@ export function recordFromListing(
     memo: previous?.memo ?? "",
     memoEntries: previous?.memoEntries,
     ...(previous?.tags?.length ? { tags: previous.tags } : {}),
+    ...(sanitizeRating(previous?.rating) ? { rating: sanitizeRating(previous?.rating) } : {}),
     ...(sanitizeCarMinDropYen(previous?.notifyMinDropYen) != null ? { notifyMinDropYen: sanitizeCarMinDropYen(previous?.notifyMinDropYen) } : {}),
     ...(previous?.inspectionChecklist?.length ? { inspectionChecklist: previous.inspectionChecklist } : {}),
     ...(previous?.dealerLogs?.length ? { dealerLogs: previous.dealerLogs } : {}),
@@ -160,6 +162,7 @@ export function sanitizeImportedRecord(input: unknown): ArchiveRecord | null {
     memo: typeof record.memo === "string" ? record.memo.slice(0, 4000) : "",
     memoEntries: sanitizeMemoEntries(record.memoEntries),
     ...(sanitizeTags(record.tags).length ? { tags: sanitizeTags(record.tags) } : {}),
+    ...(sanitizeRating(record.rating) ? { rating: sanitizeRating(record.rating) } : {}),
     ...(sanitizeCarMinDropYen(record.notifyMinDropYen) != null ? { notifyMinDropYen: sanitizeCarMinDropYen(record.notifyMinDropYen) } : {}),
     ...(sanitizeChecklist(record.inspectionChecklist)?.length ? { inspectionChecklist: sanitizeChecklist(record.inspectionChecklist) } : {}),
     ...(sanitizeDealerLogs(record.dealerLogs)?.length ? { dealerLogs: sanitizeDealerLogs(record.dealerLogs) } : {}),

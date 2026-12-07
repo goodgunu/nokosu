@@ -1,7 +1,8 @@
 import { factValue, isBlankValue, yenFromManDisplay, yearNumber } from "@/lib/format";
 import type { ArchiveRecord } from "@/lib/types";
+import { sanitizeRating } from "@/lib/rating";
 
-export type SortKey = "total" | "base" | "year" | "distance" | "repair" | "saved" | "drop";
+export type SortKey = "total" | "base" | "year" | "distance" | "repair" | "saved" | "drop" | "rating";
 export type SortDir = "asc" | "desc";
 export type SortState = { key: SortKey; dir: SortDir } | null;
 
@@ -16,6 +17,7 @@ export const SORT_OPTIONS: { key: SortKey; label: string; asc: string; desc: str
   { key: "repair", label: "修復歴", asc: "なし", desc: "あり" },
   { key: "saved", label: "保存日", asc: "古い順", desc: "新しい順" },
   { key: "drop", label: "値下げ", asc: "小さい順", desc: "大きい順" },
+  { key: "rating", label: "自分の評価", asc: "低い順", desc: "高い順" },
 ];
 
 // 一覧の「並べ替え」で選べる順番
@@ -26,6 +28,7 @@ export const SORT_PRESETS: { id: string; label: string; sort: { key: SortKey; di
   { id: "drop-desc", label: "値下げの大きい順", sort: { key: "drop", dir: "desc" } },
   { id: "year-desc", label: "年式の新しい順", sort: { key: "year", dir: "desc" } },
   { id: "distance-asc", label: "走行距離の少ない順", sort: { key: "distance", dir: "asc" } },
+  { id: "rating-desc", label: "自分の評価が高い順", sort: { key: "rating", dir: "desc" } },
 ];
 
 export function presetIdOf(sort: SortState): string {
@@ -91,6 +94,8 @@ function value(r: ArchiveRecord, key: SortKey): number | null {
       return repairRank(r);
     case "drop":
       return priceDropYen(r);
+    case "rating":
+      return sanitizeRating(r.rating) ?? null;
     case "saved": {
       const t = Date.parse(r.savedAt);
       return Number.isNaN(t) ? null : t;

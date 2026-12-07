@@ -3,6 +3,7 @@ import { deleteRecord, getRecord, isListingId, putRecord } from "@/lib/store";
 import { withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
 import { sanitizeTags } from "@/lib/tags";
+import { sanitizeRating } from "@/lib/rating";
 import { sanitizeCarMinDropYen } from "@/lib/notify-prefs";
 import type { ArchiveRecord, MemoEntry, WatchStatus } from "@/lib/types";
 
@@ -62,6 +63,11 @@ export async function PATCH(request: Request, context: Context) {
     const logs = sanitizeDealerLogs(body.dealerLogs);
     if (logs && logs.length) next.dealerLogs = logs;
     else delete next.dealerLogs;
+  }
+  if ("rating" in body) {
+    const rating = sanitizeRating(body.rating);
+    if (rating) next.rating = rating;
+    else delete next.rating;
   }
   if ("tags" in body) {
     const tags = sanitizeTags(body.tags);
