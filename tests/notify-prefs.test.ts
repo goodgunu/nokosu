@@ -123,6 +123,7 @@ test("endingSoonEvents: お気に入りの掲載中だけ。送った印があ�
     car("B", { endsAt: soon }), // お気に入りでない
     car("C", { favorite: true, endsAt: soon, availability: "ended" }),
     car("D", { favorite: true }), // 終了日時なし（カーセンサー等）
+    car("E", { favorite: true, endsAt: soon, watchStatus: "bought" }), // 「買った」は対象外
   ];
   assert.deepEqual(endingSoonEvents(records, { endingSoonHours: 24 }, undefined, now).map((e) => e.id), ["A"]);
   assert.deepEqual(endingSoonEvents(records, { endingSoonHours: 0 }, undefined, now), []);

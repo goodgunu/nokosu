@@ -97,10 +97,16 @@ export function detectEvents(before: ArchiveRecord, after: ArchiveRecord, now = 
   return events;
 }
 
+// 「買った」（watchStatus は bought。状態が無い・ほかの状態はこれまでどおり対象）
+export function isBoughtCar(record: { watchStatus?: string } | null | undefined): boolean {
+  return record?.watchStatus === "bought";
+}
+
 // LINEで知らせるのは、お気に入り（ハート）に入れた車だけ。
 // たくさん保存しても通知が増えすぎないようにする（一覧の表示や価格の記録は全部の車で続ける）
+// 「買った」にした車は、お気に入りでも通知しない
 export function notifiableEvents(record: Pick<ArchiveRecord, "favorite"> & Partial<ArchiveRecord>, events: NotifyEvent[]): NotifyEvent[] {
-  return record.favorite === true ? enrichEvents(record, events) : [];
+  return record.favorite === true && !isBoughtCar(record) ? enrichEvents(record, events) : [];
 }
 
 // 文面とチェックに使う情報を、車の記録から足す（変化の見つけ方そのものは変えない）
@@ -226,7 +232,7 @@ export function digestText(events: NotifyEvent[], origin: string, now = new Date
     }
     if (rest > 0) lines.push("", `ほか${rest}台。のこすの一覧で見られます。`);
     if (recap) lines.push("", ...recapLines(recap));
-    lines.push("", "お気に入り（♡）の車だけお知らせしています。条件は一覧の「LINE通知の条件」と、車の詳細の「値下げ通知」で変えられます。");
+    lines.push("", "お気に入り（♡）の車だけお知らせしています。条件は一覧の「LINE通知の条件」と、車の詳細の「値下げ通知」で変えられます。", "「買った」にした車は、毎朝の確認と通知の対象外です。");
     return lines.join("\n");
   };
   // LINEの1通は5000字まで。入りきらないときは、後ろの車を「ほか○台」に回す（まとめと案内は残す）
@@ -260,7 +266,7 @@ export function weeklyRecap(records: ArchiveRecord[], prefs: { minDropYen: numbe
   const since = now.getTime() - WEEK_MS;
   const recap: WeeklyRecap = { dropCars: 0, dropYen: 0, ended: 0 };
   for (const record of records) {
-    if (record.favorite !== true) continue;
+    if (record.favorite !== true || isBoughtCar(record)) continue;
     const history = record.priceHistory ?? [];
     const threshold = effectiveMinDropYen(record.notifyMinDropYen, prefs);
     let carDrop = 0;
@@ -303,7 +309,7 @@ export function endingSoonEvents(records: ArchiveRecord[], prefs: Pick<NotifyPre
   if (!prefs.endingSoonHours) return [];
   const at = now.toISOString();
   return records.flatMap((record): NotifyEvent[] => {
-    if (record.favorite !== true || record.availability === "ended") return [];
+    if (record.favorite !== true || record.availability === "ended" || isBoughtCar(record)) return [];
     if (!isEndingSoon(record.endsAt, prefs, now)) return [];
     if (sent?.[record.id] === record.endsAt) return [];
     return [{ id: record.id, kind: "ending", name: carName(record), endsAt: record.endsAt, at }];
@@ -411,11 +417,13 @@ export async function sendDigests(input: {
     const favoriteIds = queued.length ? await favoritesOf(folder).catch(() => new Set<string>()) : new Set<string>();
     const prefs = await prefsOf(folder).catch(() => sanitizeNotifyPrefs(null));
     const settings = (await getNotifySettings(folder)) ?? {};
-    // お気に入りの車の記録は、終了前リマインドと週1のまとめで使う。読むのは必要になったときに1回だけ
+    // お気に入りの車の記録は、終了前リマインドと週1のまとめ、「買った」車の除外に使う。読むのは必要になったときに1回だけ
     let favoriteCars: ArchiveRecord[] | null | undefined; // null=読めなかった
     const loadFavoriteCars = async () => (favoriteCars === undefined ? (favoriteCars = await favoriteRecordsOf(folder).catch(() => null)) : favoriteCars);
     const endingEvents = prefs.endingSoonHours ? endingSoonEvents((await loadFavoriteCars()) ?? [], prefs, settings.endingSent, now) : [];
-    const events = [...applyDropThreshold(queued.filter((event) => favoriteIds.has(event.id)), prefs), ...endingEvents];
+    // ためている間に「買った」にした車は送らない（記録が読めなかったときは、これまでどおり残す）
+    const boughtIds = queued.length ? new Set(((await loadFavoriteCars()) ?? []).filter(isBoughtCar).map((record) => record.id)) : new Set<string>();
+    const events = [...applyDropThreshold(queued.filter((event) => favoriteIds.has(event.id) && !boughtIds.has(event.id)), prefs), ...endingEvents];
     const to = linked.get(folder) ?? (isLineUserId(settings.lineUserId) ? settings.lineUserId : undefined);
     if (!events.length || !to || settings.enabled === false) {
       // LINE未連携・通知オフ・空の待ち行列は、ためずに捨てる

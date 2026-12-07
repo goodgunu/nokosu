@@ -10,6 +10,7 @@ import {
   digestText,
   isMondayInTokyo,
   notifiableEvents,
+  queueEventsForPath,
   recapLines,
   sendDigests,
   weeklyRecap,
@@ -76,6 +77,7 @@ test("文面：値下げは金額・次の一手・詳細リンク、終了は�
   // 似た車のリンクが無い終了は、リンクを作らず、記録を見返す案内
   assert.match(text, /マツダ ロードスター\n {2}掲載が終わりました。記録はのこすに残っています。\n {2}次は：詳細で記録を見返そう/);
   assert.doesNotMatch(text, /週のまとめ/); // まとめは渡したときだけ
+  assert.match(text, /「買った」にした車は、毎朝の確認と通知の対象外です。/);
 });
 
 test("文面：ヤフオクの値下げは入札の一言、終了前は上限額の一言", () => {
@@ -194,6 +196,10 @@ test("notifiableEvents：終了の通知に似た車リンクと終了価格、�
   assert.equal(d.minDropYen, 10000);
   const [plain] = notifiableEvents(car("A4", { favorite: true }), [{ id: "A4", kind: "drop", name: "n", dropYen: 1, at: "x" }]);
   assert.equal(plain.minDropYen, undefined);
+  // 「買った」はお気に入りでも通知しない。状態が無い車はこれまでどおり
+  assert.deepEqual(notifiableEvents(car("A5", { favorite: true, watchStatus: "bought" }), [{ id: "A5", kind: "drop", name: "n", dropYen: 1, at: "x" }]), []);
+  const [noStatus] = notifiableEvents(car("A6", { favorite: true, watchStatus: undefined }), [{ id: "A6", kind: "drop", name: "n", dropYen: 1, at: "x" }]);
+  assert.equal(noStatus.id, "A6");
 });
 
 test("車の設定はチェックで保存し直しても、バックアップを読み込んでも残る（古いデータには無くてよい）", () => {
@@ -234,6 +240,51 @@ test("週のまとめ：過去7日の値下げ（台数・合計）と掲載終�
   assert.equal(isMondayInTokyo(TUE), false);
   assert.equal(isMondayInTokyo(new Date("2026-10-19T14:59:00.000Z")), true); // 日本時間 月曜23:59
   assert.equal(isMondayInTokyo(new Date("2026-10-19T15:00:00.000Z")), false); // 日本時間 火曜0:00
+  // 「買った」にしたお気に入りは、先週のまとめにも入れない
+  const boughtDrop = car("I", { favorite: true, watchStatus: "bought", priceHistory: [pt(daysBefore(MON, 3), 2_000_000), pt(daysBefore(MON, 1), 1_000_000)] });
+  assert.deepEqual(weeklyRecap([...records, boughtDrop], { minDropYen: 0 }, MON), { dropCars: 1, dropYen: 250_000, ended: 1 });
+});
+
+test("「買った」にした車の待ち行列は、送るときに外す。ほかの車はこれまでどおり届く", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "nokosu-bought-"));
+  process.env.NOKOSU_DATA_DIR = dir;
+  try {
+    const email = "bought@example.com";
+    const folder = userFolderOf(email);
+    await linkLineUser("Ubought000000000000000000000001", email);
+    const pathFor = (id: string) => `records/${folder}/${id}.json`;
+    await queueEventsForPath(pathFor("AU1"), [{ id: "AU1", kind: "drop", name: "買った車", before: "200万円", after: "180万円", dropYen: 200_000, at: "x" }]);
+    await queueEventsForPath(pathFor("AU2"), [{ id: "AU2", kind: "drop", name: "検討中の車", before: "150万円", after: "140万円", dropYen: 100_000, at: "x" }]);
+    const pushes: string[] = [];
+    const fetchImpl = async (url: string, init: { method: string; body?: string }) => {
+      if (url.endsWith("/quota")) return { ok: true, status: 200, json: async () => ({ type: "limited", value: 200 }) };
+      if (url.endsWith("/consumption")) return { ok: true, status: 200, json: async () => ({ totalUsage: 0 }) };
+      if (url.endsWith("/push")) pushes.push(JSON.parse(init.body || "{}").messages[0].text);
+      return { ok: true, status: 200, json: async () => ({}) };
+    };
+    const favorites = async () => new Set(["AU1", "AU2"]);
+    const favoriteRecords = async () => [
+      car("AU1", { favorite: true, watchStatus: "bought" }),
+      car("AU2", { favorite: true, watchStatus: "watching" }),
+    ];
+    const result = await sendDigests({ origin: "https://n.example", token: "t", now: TUE, fetchImpl, favorites, favoriteRecords });
+    assert.equal(result.sent, 1);
+    assert.equal(pushes.length, 1);
+    assert.match(pushes[0], /検討中の車/);
+    assert.doesNotMatch(pushes[0], /買った車/);
+    assert.equal((await listNotifyQueueFolders()).length, 0);
+
+    // 待ち行列が「買った」だけなら送らず、待ち行列は捨てる
+    await queueEventsForPath(pathFor("AU1"), [{ id: "AU1", kind: "ended", name: "買った車", at: "x" }]);
+    const onlyBought = await sendDigests({ origin: "https://n.example", token: "t", now: new Date("2026-10-20T22:00:00.000Z"), fetchImpl, favorites, favoriteRecords });
+    assert.equal(onlyBought.sent, 0);
+    assert.equal(onlyBought.skipped, 1);
+    assert.equal(pushes.length, 1);
+    assert.equal((await listNotifyQueueFolders()).length, 0);
+  } finally {
+    delete process.env.NOKOSU_DATA_DIR;
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("月曜の朝：1通のまま、最後に先週のまとめが付く。火曜は付かない。変化がない月曜はまとめだけの通知を送らない", async () => {

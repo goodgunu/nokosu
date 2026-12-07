@@ -105,7 +105,33 @@ test("the daily check updates due cars and leaves the recent ones", async () => 
   assert.deepEqual(written, ["records/abc/AU1.json:150万円"]);
 });
 
-function sample(id: string, lastCheckedAt: string): ArchiveRecord {
+test("「買った」にした車は毎朝の確認から外す。状態が無い車とほかの状態はこれまでどおり", async () => {
+  const now = Date.parse("2026-10-14T22:00:00.000Z");
+  const due = "2026-10-01T00:00:00.000Z";
+  const saved: { pathname: string; record: ArchiveRecord }[] = [
+    { pathname: "records/abc/BOUGHT.json", record: sample("AU1000000001", due, { watchStatus: "bought" }) },
+    { pathname: "records/abc/WATCH.json", record: sample("AU1000000002", due, { watchStatus: "watching" }) },
+    { pathname: "records/abc/PASSED.json", record: sample("AU1000000003", due, { watchStatus: "passed" }) },
+    { pathname: "records/abc/NOSTATUS.json", record: sample("AU1000000004", due, { watchStatus: undefined }) },
+  ];
+  const refreshed: string[] = [];
+  const result = await runDailyCheck({
+    now,
+    budgetMs: 5_000,
+    limit: 10,
+    load: async () => saved,
+    save: async () => undefined,
+    refresh: async (record) => {
+      refreshed.push(record.id);
+      return { ...record, lastCheckedAt: new Date(now).toISOString() };
+    },
+  });
+  assert.deepEqual(refreshed, ["AU1000000002", "AU1000000003", "AU1000000004"]);
+  assert.equal(result.checked, 3);
+  assert.equal(result.remaining, 0);
+});
+
+function sample(id: string, lastCheckedAt: string, extra: Partial<ArchiveRecord> = {}): ArchiveRecord {
   return {
     id,
     sourceUrl: `https://www.carsensor.net/usedcar/detail/${id}/index.html`,
@@ -134,5 +160,6 @@ function sample(id: string, lastCheckedAt: string): ArchiveRecord {
     photoTotal: 0,
     photosTruncated: false,
     savedPhotos: [],
+    ...extra,
   };
 }

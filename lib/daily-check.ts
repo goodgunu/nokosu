@@ -6,7 +6,7 @@ import { folderOfRecordPath, listAllStoredRecords, writeStoredRecord, type Store
 import { tallyRun, type FolderRunTally } from "@/lib/check-log";
 import { recordCheckRuns } from "@/lib/check-log-store";
 import type { ArchiveRecord } from "@/lib/types";
-import { detectEvents, notifiableEvents, queueEventsForPath, type NotifyEvent } from "@/lib/notify";
+import { detectEvents, isBoughtCar, notifiableEvents, queueEventsForPath, type NotifyEvent } from "@/lib/notify";
 
 /** 読み取りに失敗した日の記録。状態（掲載中・終了）は変えず、続けて失敗した回数を1つ増やす */
 export function withCheckFailure(record: ArchiveRecord, iso: string): ArchiveRecord {
@@ -70,7 +70,7 @@ export async function runDailyCheck(options?: {
   const tally = new Map<string, FolderRunTally>();
   const started = Date.now();
   const due = (await load())
-    .filter((item) => checkDue(item.record, now))
+    .filter((item) => !isBoughtCar(item.record) && checkDue(item.record, now))
     .sort((a, b) => (a.record.lastCheckedAt < b.record.lastCheckedAt ? -1 : 1));
   let checked = 0;
   for (const item of due) {
