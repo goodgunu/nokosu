@@ -54,6 +54,7 @@ import { EstimateLogCard } from "@/components/estimate-log-card";
 import { diffLabel, estimateViews, sanitizeEstimates } from "@/lib/estimate-log";
 import { formatManYen } from "@/lib/number-format";
 import { totalYen } from "@/lib/library-sort";
+import { valueMetricLabels } from "@/lib/value-metrics";
 import { NotifyThresholdCard } from "@/components/notify-threshold-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -414,6 +415,18 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
               {latest.diffFromListedYen != null && <span className="text-muted-foreground ml-1 text-xs">（{diffLabel(latest.diffFromListedYen)}）</span>}
             </p>
           ) : null;
+        })()}
+        {(() => {
+          const m = valueMetricLabels(record);
+          if (!m.per10kKm && !m.perYear) return null;
+          return (
+            <p className="text-muted-foreground mt-1 text-xs" data-detail="value-metrics">
+              {m.per10kKm && <>走行1万kmあたり <span className="font-bold tabular-nums text-foreground">{m.per10kKm}</span></>}
+              {m.per10kKm && m.perYear && " ・ "}
+              {m.perYear && <>年式1年あたり <span className="font-bold tabular-nums text-foreground">{m.perYear}</span></>}
+              （比べるための目安）
+            </p>
+          );
         })()}
         </div>
 

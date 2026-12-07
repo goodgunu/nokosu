@@ -5,6 +5,8 @@ import { distanceKm, repairState, totalYen } from "@/lib/library-sort";
 import { listingAgeBadge } from "@/lib/listing-age";
 import { endSummary } from "@/lib/listing-end";
 import { watchLabel, type ArchiveRecord } from "@/lib/types";
+import { pricePer10kKmYen, pricePerYearYen } from "@/lib/value-metrics";
+import { formatManYen } from "@/lib/number-format";
 
 const KEY_EQUIPMENT = [
   "ナビ",
@@ -76,6 +78,20 @@ export const COMPARE_ROWS: CompareRow[] = [
     better: "high",
   },
   { label: "走行距離", value: (r) => normalizeDistanceText(fact(r, "走行距離")) || "未記載", rank: (r) => distanceKm(r), better: "low" },
+  {
+    label: "1万kmあたり（目安）",
+    value: (r) => formatManYen(pricePer10kKmYen(r)) || "—",
+    rank: (r) => pricePer10kKmYen(r),
+    better: "low",
+    show: (records) => records.some((r) => pricePer10kKmYen(r) != null),
+  },
+  {
+    label: "年式1年あたり（目安）",
+    value: (r) => formatManYen(pricePerYearYen(r)) || "—",
+    rank: (r) => pricePerYearYen(r),
+    better: "low",
+    show: (records) => records.some((r) => pricePerYearYen(r) != null),
+  },
   {
     label: "修復歴",
     value: (r) => fact(r, "修復歴") || "未記載",
