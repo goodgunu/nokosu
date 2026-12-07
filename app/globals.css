@@ -160,8 +160,10 @@ html[data-nk-bottom-bar] {
     left: max(16px, env(safe-area-inset-left));
   }
 }
-/* スクロール中は隠す（transform / opacity だけ。タップしたい所を覆わない） */
-.motion-totop.nk-totop[data-visible][data-nk-scrolling] {
+/* スクロール中・フッターが画面に入っている間は隠す（transform / opacity だけ。タップしたい所を覆わない） */
+.motion-totop.nk-totop[data-visible][data-nk-scrolling],
+html[data-nk-footer-inview] .motion-totop.nk-totop[data-visible],
+.motion-totop.nk-totop[data-visible][data-nk-footer] {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 12px, 0);
@@ -170,7 +172,9 @@ html[data-nk-bottom-bar] {
     transform var(--motion-dur-base, 200ms) var(--motion-ease-out, ease);
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-totop.nk-totop[data-visible][data-nk-scrolling] {
+  .motion-totop.nk-totop[data-visible][data-nk-scrolling],
+  html[data-nk-footer-inview] .motion-totop.nk-totop[data-visible],
+  .motion-totop.nk-totop[data-visible][data-nk-footer] {
     transition: none;
     transform: none;
   }
