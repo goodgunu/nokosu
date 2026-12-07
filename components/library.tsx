@@ -34,6 +34,7 @@ import {
   type SourceFilter,
 } from "@/lib/library-filter";
 import { NotifySettingCard } from "@/components/notify-setting";
+import { FirstRunTourLauncher } from "@/lib/tour/tour-launcher";
 import { CheckLogCard } from "@/components/check-log-card";
 import { NotifyPrefsCard } from "@/components/notify-prefs-card";
 import { AddToHomeGuide } from "@/components/add-to-home-guide";
@@ -1024,6 +1025,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           </nav>
         </footer>
       </main>
+
+      {ready && <FirstRunTourLauncher site="nokosu" />}
 
       {selectMode && (
         <div className={BOTTOM_BAR_CLASS} style={{ background: BOTTOM_BAR_BG, borderColor: "#F0C8AE" }} data-library="bulk-bar">

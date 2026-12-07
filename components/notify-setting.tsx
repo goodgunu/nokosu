@@ -48,7 +48,7 @@ export function NotifySettingCard() {
 
   if (!state) return null;
   return (
-    <section className="rounded-2xl border bg-card p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }} data-section="notify">
+    <section id="notify-setting" className="scroll-mt-4 rounded-2xl border bg-card p-4 shadow-sm" style={{ borderColor: "#F0C8AE" }} data-section="notify">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-bold">LINE通知</h2>
