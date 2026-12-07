@@ -94,12 +94,22 @@ test("通算値下げ額と長期掲載＋値下げのハイライト", () => {
   assert.ok(short.totalDropYen != null && short.totalDropYen > 0);
 });
 
-test("1点のみ・座標計算", () => {
-  const single = priceChartSummary(rec({ priceHistory: undefined, totalPrice: "220万円", priceYen: 2_200_000 }));
-  assert.equal(single.points.length, 1);
-  assert.equal(single.totalDropYen, null);
-  const geo = chartGeometry(single.points);
-  assert.equal(geo.dots.length, 1);
+test("履歴がなくても保存価格を出し、最終確認日があれば平らな線になる", () => {
+  const flat = priceChartSummary(
+    rec({
+      priceHistory: undefined,
+      totalPrice: "220万円",
+      priceYen: 2_200_000,
+      savedAt: "2026-11-01T00:00:00.000Z",
+      lastCheckedAt: "2026-11-20T00:00:00.000Z",
+    }),
+  );
+  assert.equal(flat.points.length, 2);
+  assert.equal(flat.points[0].yen, flat.points[1].yen);
+  assert.equal(flat.totalDropYen, null);
+  const geo = chartGeometry(flat.points);
+  assert.equal(geo.dots.length, 2);
+  assert.ok(geo.line.startsWith("M"));
   const multi = chartGeometry([
     { at: "a", label: "11/1", yen: 100, display: "x" },
     { at: "b", label: "11/2", yen: 80, display: "y" },
@@ -107,4 +117,19 @@ test("1点のみ・座標計算", () => {
   assert.match(multi.line, /^M/);
   assert.equal(multi.dots.length, 2);
   assert.ok(multi.dots[1].y > multi.dots[0].y); // 値下げは下へ
+});
+
+test("価格が変わらなくても、保存日と最終確認の2点でグラフを出せる", () => {
+  const points = chartPointsOf(
+    rec({
+      priceHistory: [{ at: "2026-11-01T00:00:00.000Z", priceYen: 2_200_000, totalPrice: "220万円" }],
+      totalPrice: "220万円",
+      priceYen: 2_200_000,
+      savedAt: "2026-11-01T00:00:00.000Z",
+      lastCheckedAt: "2026-11-20T00:00:00.000Z",
+    }),
+  );
+  assert.equal(points.length, 2);
+  assert.equal(points[0].yen, 2_200_000);
+  assert.equal(points[1].yen, 2_200_000);
 });

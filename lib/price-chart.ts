@@ -79,10 +79,22 @@ export function chartPointsOf(
     if (yen == null || Number.isNaN(Date.parse(point.at))) continue;
     const prev = points[points.length - 1];
     if (prev && prev.yen === yen) {
+      // 途中の同じ価格は日付だけ進める（点は増やさない）
       points[points.length - 1] = { ...prev, at: point.at, label: dayLabel(point.at), display: displayOf(point, yen) };
       continue;
     }
     points.push({ at: point.at, label: dayLabel(point.at), yen, display: displayOf(point, yen) });
+  }
+  // 価格が一度も変わっていなくても、保存日〜最終確認日で平らな線を出す
+  if (points.length === 1) {
+    const only = points[0];
+    const startAt = record.savedAt || "";
+    const endAt = record.lastCheckedAt || record.updatedAt || "";
+    if (startAt && startAt !== only.at && !Number.isNaN(Date.parse(startAt))) {
+      points.unshift({ at: startAt, label: dayLabel(startAt), yen: only.yen, display: only.display });
+    } else if (endAt && endAt !== only.at && !Number.isNaN(Date.parse(endAt))) {
+      points.push({ at: endAt, label: dayLabel(endAt), yen: only.yen, display: only.display });
+    }
   }
   return points.slice(-30);
 }

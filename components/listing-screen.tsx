@@ -413,6 +413,8 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
           ))}
         </div>
 
+                <PriceHistoryChart record={record} />
+
         {keyFacts.length > 0 && (
           <section className="mt-8">
             <h2 className="border-b-2 border-orange pb-1 text-sm font-bold">要点</h2>
