@@ -8,15 +8,21 @@ import { recordCheckRuns } from "@/lib/check-log-store";
 import type { ArchiveRecord } from "@/lib/types";
 import { detectEvents, notifiableEvents, queueEventsForPath, type NotifyEvent } from "@/lib/notify";
 
+/** 読み取りに失敗した日の記録。状態（掲載中・終了）は変えず、続けて失敗した回数を1つ増やす */
+export function withCheckFailure(record: ArchiveRecord, iso: string): ArchiveRecord {
+  return { ...record, checkAttemptAt: iso, checkFailCount: Math.min((record.checkFailCount ?? 0) + 1, 99) };
+}
+
 export async function refreshStoredCar(record: ArchiveRecord, now = new Date()): Promise<ArchiveRecord> {
   const iso = now.toISOString();
   let parsed;
   try {
     parsed = (await fetchListing(record.sourceUrl)).parsed;
   } catch {
-    return { ...record, checkAttemptAt: iso };
+    return withCheckFailure(record, iso);
   }
-  if (parsed.status === "error") return { ...record, checkAttemptAt: iso };
+  // 一時的に読めなかっただけでは終了にしない。続けて読めなかった回数だけ数える（取り直しはしない）
+  if (parsed.status === "error") return withCheckFailure(record, iso);
   if (parsed.status === "ended") {
     // 掲載ページが消えた・掲載終了と出たサイト（カーセンサー・グーネットなど）。
     // 価格は最後に確認できた価格のまま、終了を見つけた日と一緒に残す
@@ -26,6 +32,7 @@ export async function refreshStoredCar(record: ArchiveRecord, now = new Date()):
       lastCheckedAt: iso,
       updatedAt: iso,
       checkAttemptAt: undefined,
+      checkFailCount: undefined,
       priceHistory: priceHistoryAfter(record, {
         at: record.savedAt,
         priceYen: record.priceYen,
@@ -35,6 +42,7 @@ export async function refreshStoredCar(record: ArchiveRecord, now = new Date()):
     return withEndInfo(record, ended, { now });
   }
   const next = recordFromListing(parsed.listing, record, record.savedPhotos, "live");
+  delete next.checkFailCount;
   next.photoCount = record.savedPhotos.length;
   next.savedPhotos = record.savedPhotos;
   return next;

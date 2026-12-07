@@ -357,7 +357,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             <a href={record.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs leading-6 font-bold underline underline-offset-4" style={{ color: "#7A2E0B" }} data-detail="source-link">
               出典：{SOURCE_LABEL[sourceOf(record)]}の元の掲載ページを開く
             </a>
-            {attemptFailed ? <span className="text-muted-foreground block text-xs leading-5" data-detail="check-retry">直近のチェックで掲載ページを読み取れませんでした。次の自動チェックでもう一度見ます。</span> : null}
+            {attemptFailed ? <span className="text-muted-foreground block text-xs leading-5" data-detail="check-retry">{(record.checkFailCount ?? 0) >= 2 ? `${record.checkFailCount}回続けて掲載ページを読み取れませんでした。` : "直近のチェックで掲載ページを読み取れませんでした。"}一時的なことが多いので「掲載終了」にはせず、次の自動チェックでもう一度見ます。</span> : null}
             {record.availability !== "ended" ? <span className="text-muted-foreground block text-xs leading-5" data-detail="auto-check-note">毎朝7時ごろに自動でチェックしています</span> : null}
           </span>
           <span className={change.kind === "down" ? "motion-pop inline-block text-live font-bold" : "text-muted-foreground"} data-detail="price-change">{change.label}</span>

@@ -118,6 +118,8 @@ export type ArchiveRecord = {
   updatedAt: string;
   lastCheckedAt: string;
   checkAttemptAt?: string;
+  // 毎朝の確認で続けて読み取れなかった回数（任意。読めたら消す）
+  checkFailCount?: number;
   availability: Availability;
   priceHistory?: PricePoint[];
   watchStatus: WatchStatus;
