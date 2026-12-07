@@ -2,7 +2,8 @@ import Image from "next/image";
 
 export function Wordmark({ height = 28 }: { height?: number }) {
   const width = Math.round(height * (925 / 361));
-  return <Image src="/wordmark.png" alt="のこす" width={width} height={height} priority />;
+  // preload はヒーロー画像だけにする（ロゴは eager で普通に読む＝見た目は同じ、LCPの取り合いをしない）
+  return <Image src="/wordmark.png" alt="のこす" width={width} height={height} loading="eager" />;
 }
 
 export function Mark({ size = 40 }: { size?: number }) {
