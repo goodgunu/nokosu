@@ -2,8 +2,9 @@ import Image from "next/image";
 
 export function Wordmark({ height = 28 }: { height?: number }) {
   const width = Math.round(height * (925 / 361));
-  // preload はヒーロー画像だけにする（ロゴは eager で普通に読む＝見た目は同じ、LCPの取り合いをしない）
-  return <Image src="/wordmark.png" alt="のこす" width={width} height={height} loading="eager" />;
+  // preload はヒーロー画像だけにする。React 19 は lazy でも low でもない img を自動で preload するので、
+  // ロゴは eager のまま fetchPriority="low" にする（見た目・大きさは同じ、LCPの取り合いをしない）
+  return <Image src="/wordmark.png" alt="のこす" width={width} height={height} loading="eager" fetchPriority="low" />;
 }
 
 export function Mark({ size = 40 }: { size?: number }) {
