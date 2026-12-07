@@ -15,3 +15,12 @@ test("案内文は理由＋次にすること", () => {
   assert.match(archiveErrorNotice("unsupported"), /^対応していないサイトです。カーセンサー/);
   assert.equal(archiveErrorNotice("temporary", "掲載ページを取得できませんでした。"), "いまは読み取れません（掲載ページを取得できませんでした）。サイトの混雑や通信のせいかもしれません。少し時間をおいて、もう一度貼ってください。");
 });
+
+test("共有テキストから最初のURLだけを取り出す", async () => {
+  const { pickUrl, archiveErrorReason } = await import("../lib/archive-error");
+  assert.equal(pickUrl("トヨタ プリウス https://www.goo-net.com/usedcar/spread/goo/13/700100.html 見てね"), "https://www.goo-net.com/usedcar/spread/goo/13/700100.html");
+  assert.equal(pickUrl("「車」（https://www.carsensor.net/a）"), "https://www.carsensor.net/a");
+  assert.equal(pickUrl("  ｈｔｔｐｓ://www.carsensor.net/x "), "https://www.carsensor.net/x");
+  assert.equal(pickUrl("トヨタ"), "トヨタ");
+  assert.equal(archiveErrorReason("車名 https://example.com/1"), "unsupported");
+});

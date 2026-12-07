@@ -17,8 +17,15 @@ export const ARCHIVE_ERROR_HINT: Record<ArchiveErrorReason, string> = {
 
 const SUPPORTED_HOSTS = ["carsensor.net", "goo-net.com", "car-byebuy.com", "auctions.yahoo.co.jp"];
 
+/** 共有テキスト（「車名 https://…」）が貼られたときは、最初のURLだけを取り出す */
+export function pickUrl(input: string): string {
+  const text = input.normalize("NFKC").trim();
+  const m = text.match(/https?:\/\/[^\s"'<>「」『』（）()]+/i);
+  return m ? m[0] : text;
+}
+
 function hostOf(input: string): string | null {
-  const text = input.trim();
+  const text = pickUrl(input);
   if (!/^https?:\/\//i.test(text)) return null;
   try {
     return new URL(text).hostname.toLowerCase();

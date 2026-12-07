@@ -70,6 +70,8 @@ export function ListingTagsCard({
           onChange={(e) => setDraft(e.target.value)}
           maxLength={20}
           placeholder="例：通勤、赤、家族"
+          enterKeyHint="done"
+          aria-label="新しいタグ"
           className="border-border h-11 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
           disabled={busy}
         />

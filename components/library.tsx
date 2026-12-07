@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { SOURCE_BADGE_CLASS, SourceBadge } from "@/components/source-badge";
-import { PriceNumber, SpecChips, priceNumber, showsMan } from "@/components/spec-chip";
+import { PriceNumber, SpecChips, showsMan } from "@/components/spec-chip";
 import { ArchiveImage } from "@/components/archive-image";
 import { PhotoPicker } from "@/components/photo-picker";
 import { DeleteAllCard } from "@/components/delete-all-card";
@@ -50,7 +50,7 @@ import { StarRatingView } from "@/components/star-rating";
 import { StatusBadge } from "@/components/status-badge";
 import { inspectionLeftLabel, inspectionMonthsLeft } from "@/lib/inspection-left";
 import { PostSaveTags } from "@/components/post-save-tags";
-import { archiveErrorNotice, archiveErrorReason } from "@/lib/archive-error";
+import { archiveErrorNotice, archiveErrorReason, pickUrl } from "@/lib/archive-error";
 import { readLibraryView, writeLibraryView, type LibraryView } from "@/lib/library-view";
 import { BulkSaveCard } from "@/components/bulk-save-card";
 import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
@@ -276,7 +276,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
 
   // SaveButton から呼ぶ。読み取れなかったときは throw して、ボタンに「読み取れません」を出す
   async function save() {
-    const target = url.trim();
+    const target = pickUrl(url);
     if (busy) throw new Handled("busy");
     if (!target) {
       setNoticeError(true);
@@ -476,8 +476,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               placeholder="カーセンサー・グーネット・カババ・ヤフオクのURL"
               className="h-11 min-w-0 flex-1 bg-white text-base"
               inputMode="url"
+              enterKeyHint="go"
+              spellCheck={false}
+              autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
+              aria-describedby="carsensor-url-help"
             />
             {/* Enter でも押したことになる（type=submit）。押すと読み取り中→チェック。幅は変わらない */}
             <SaveButton
@@ -490,6 +494,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               のこす
             </SaveButton>
           </form>
+          <p id="carsensor-url-help" className="text-muted-foreground mt-1.5 text-xs leading-5">アプリの共有で出る「車名＋URL」の文をそのまま貼っても読み取れます。</p>
           <p className="text-muted-foreground mt-3 text-xs leading-relaxed">
             掲載が生きているうちにURLを貼ると、価格・スペック・装備・販売店・写真をメモとして残します。
             {lineReady ? " 公式アプリの共有からLINEの「のこす」へ送ることもできます。" : ""}
