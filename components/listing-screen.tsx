@@ -51,6 +51,7 @@ import { RelTime } from "@/components/rel-time";
 import { ListingTagsCard } from "@/components/listing-tags-card";
 import { StarRatingInput } from "@/components/star-rating";
 import { MyCarCard } from "@/components/my-car-card";
+import { ListingNav } from "@/components/listing-nav";
 import { EstimateLogCard } from "@/components/estimate-log-card";
 import { diffLabel, estimateViews, sanitizeEstimates } from "@/lib/estimate-log";
 import { formatManYen } from "@/lib/number-format";
@@ -603,6 +604,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             この車のパーツは、おくで残せるよ
           </a>
         </p>
+        <ListingNav id={record.id} />
         <LineAddCard />
       </main>
 

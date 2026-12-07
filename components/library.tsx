@@ -53,6 +53,7 @@ import { PostSaveTags } from "@/components/post-save-tags";
 import { archiveErrorNotice, archiveErrorReason, pickUrl } from "@/lib/archive-error";
 import { readLibraryView, writeLibraryView, type LibraryView } from "@/lib/library-view";
 import { BulkSaveCard } from "@/components/bulk-save-card";
+import { encodeNavOrder, NAV_ORDER_KEY } from "@/lib/nav-order";
 import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -159,6 +160,15 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       sort,
     );
   }, [listings, query, sourceFilter, sort, extra]);
+  // 詳細の「前の車／次の車」用に、いま見ている並びをこのタブに覚える
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      sessionStorage.setItem(NAV_ORDER_KEY, encodeNavOrder(visible.map((item) => item.id)));
+    } catch {
+      // 保存できないときは前後の移動を出さないだけ
+    }
+  }, [ready, visible]);
   // 並べ替え・絞り込み・表示件数が変わったら1ページ目に戻す
   const pageResetKey = JSON.stringify([query, sourceFilter, sort, extra, pageSize]);
   const [lastResetKey, setLastResetKey] = useState(pageResetKey);
