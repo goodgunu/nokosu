@@ -3,7 +3,7 @@ import { ConnectBadges, HEADER_PILL } from "@/components/connect-badges";
 import { useAccount } from "@/components/account-provider";
 import { Wordmark } from "@/components/wordmark";
 import { AuthNotice } from "@/components/auth-notice";
-import { ThemeToggle } from "@/lib/theme/theme-toggle";
+import { DisplaySettings } from "@/lib/theme/display-settings";
 
 export function SiteHeader() {
   const account = useAccount();
@@ -16,7 +16,7 @@ export function SiteHeader() {
         </Link>
         <div className="flex min-w-0 flex-nowrap items-center gap-1.5 sm:gap-2">
           <p className="hidden text-xs font-medium text-white/90 sm:block">中古車の個人メモ</p>
-          <ThemeToggle storageKey="nokosu-theme" />
+          <DisplaySettings storageKey="nokosu-theme" />
           {account && <ConnectBadges />}
           {account && (
             <button

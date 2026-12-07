@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
-import { ThemeToggle } from "@/lib/theme/theme-toggle";
+import { DisplaySettings } from "@/lib/theme/display-settings";
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
@@ -10,7 +10,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
           <Link href="/" aria-label="のこす トップへ">
             <Wordmark height={26} />
           </Link>
-          <ThemeToggle storageKey="nokosu-theme" className="-mr-2" />
+          <DisplaySettings storageKey="nokosu-theme" className="-mr-2" />
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-7">

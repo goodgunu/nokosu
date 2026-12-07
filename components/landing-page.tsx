@@ -9,7 +9,7 @@ import { LoginOptions } from "@/components/login-options";
 import { LineAddLink, LINE_ACCOUNT_ID, LINE_ADD_FRIEND_URL } from "@/components/line-add-link";
 import { Wordmark } from "@/components/wordmark";
 import { HeroHeading, KenBurns, Reveal, SectionReveal, Stagger, heroStyle } from "@/lib/motion";
-import { ThemeToggle } from "@/lib/theme/theme-toggle";
+import { DisplaySettings } from "@/lib/theme/display-settings";
 
 // 画面の下のほう（LINEの使い方の見本）は、別ファイルに分けて後から読み込む。最初の画面の実行を軽くするため。
 // サーバーでは先に描くので、見た目・JSなしの表示は変わらない。
@@ -55,7 +55,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-2 sm:gap-3 sm:px-7">
           <span className="shrink-0 [&_img]:h-[22px] [&_img]:w-auto sm:[&_img]:h-[26px]"><Wordmark height={26} /></span>
           <nav className="flex shrink-0 items-center gap-1 sm:gap-2.5" aria-label="ログイン">
-            <ThemeToggle storageKey="nokosu-theme" className="-mx-1" />
+            <DisplaySettings storageKey="nokosu-theme" className="-mx-1" />
             <a
               href="/api/auth/line-login?next=%2F"
               className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs font-bold text-white sm:px-4 sm:text-sm"

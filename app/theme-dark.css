@@ -526,3 +526,93 @@ html.dark .theme-toggle:hover {
   outline-offset: 2px;
 }
 
+
+/* ---------- 文字の大きさ（html[data-text-size]。描画前に theme-script が付けます） ---------- */
+html[data-text-size="l"] {
+  font-size: 112.5%;
+}
+html[data-text-size="xl"] {
+  font-size: 125%;
+}
+/* ヘッダーは大きくしない（スマホ幅で横にはみ出さないよう、倍率の分だけ縮めて元の大きさに戻す） */
+html[data-text-size="l"] header {
+  zoom: 0.8889;
+}
+html[data-text-size="xl"] header {
+  zoom: 0.8;
+}
+/* 大きい文字でも長い URL などで横にはみ出さない */
+html[data-text-size="l"] main,
+html[data-text-size="xl"] main {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 「表示」パネル ---------- */
+.display-settings-panel {
+  position: fixed;
+  z-index: 70;
+  width: min(272px, calc(100vw - 24px));
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.06);
+  font-size: 14px;
+  text-align: left;
+  animation: display-settings-in 140ms linear both;
+}
+html.dark .display-settings-panel {
+  background: #26262a;
+  color: #ececec;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+@keyframes display-settings-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .display-settings-panel {
+    animation: none;
+  }
+}
+.display-settings-panel fieldset + fieldset {
+  margin-top: 10px;
+}
+.display-settings-panel legend {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.display-settings-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.06);
+}
+html.dark .display-settings-seg {
+  background: rgb(255 255 255 / 0.08);
+}
+.display-settings-seg button {
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+}
+.display-settings-seg button[aria-pressed="true"] {
+  background: #111111;
+  color: #ffffff;
+}
+html.dark .display-settings-seg button[aria-pressed="true"] {
+  background: #ececec;
+  color: #111111;
+}
+.display-settings-seg button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+

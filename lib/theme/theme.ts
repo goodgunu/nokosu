@@ -33,3 +33,21 @@ export function themeLabel(pref: ThemePref): string {
   if (pref === "dark") return "表示：ダーク（押すと切り替え）";
   return "表示：端末に合わせる（押すと切り替え）";
 }
+
+// ---------- 文字の大きさ（標準・大きめ・特大） ----------
+export type TextSize = "m" | "l" | "xl";
+export const TEXT_SIZES: readonly TextSize[] = ["m", "l", "xl"];
+
+/** localStorage の値を、使える文字の大きさに直す（よく分からない値は標準） */
+export function parseTextSize(value: unknown): TextSize {
+  return value === "l" || value === "xl" ? value : "m";
+}
+
+/** 画面全体の文字の倍率（html の font-size に使う） */
+export function textScale(size: TextSize): number {
+  return size === "xl" ? 1.25 : size === "l" ? 1.125 : 1;
+}
+
+export function textSizeLabel(size: TextSize): string {
+  return size === "xl" ? "特大" : size === "l" ? "大きめ" : "標準";
+}

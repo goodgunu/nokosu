@@ -55,3 +55,27 @@ test("theme: inline script applies stored dark before paint", () => {
   assert.ok(classes.has("dark"));
   assert.equal(attrs["data-theme-pref"], "dark");
 });
+
+test("text size: parses, scales and labels", async () => {
+  const { parseTextSize, textScale, textSizeLabel } = await import("../lib/theme/theme");
+  assert.equal(parseTextSize("xl"), "xl");
+  assert.equal(parseTextSize("l"), "l");
+  assert.equal(parseTextSize("huge"), "m");
+  assert.equal(parseTextSize(null), "m");
+  assert.equal(textScale("m"), 1);
+  assert.equal(textScale("l"), 1.125);
+  assert.equal(textScale("xl"), 1.25);
+  assert.equal(textSizeLabel("xl"), "特大");
+});
+
+test("text size: inline script applies the stored size before paint", () => {
+  const attrs: Record<string, string> = {};
+  const fakeDoc = {
+    documentElement: { classList: { toggle: () => {} }, setAttribute: (k: string, v: string) => (attrs[k] = v) },
+  };
+  const fakeWin = { matchMedia: () => ({ matches: false, addEventListener: () => {} }), addEventListener: () => {} };
+  const store = { getItem: (k: string) => (k === "oku-theme-text" ? "xl" : null) };
+  new Function("document", "window", "localStorage", themeScript("oku-theme"))(fakeDoc, fakeWin, store);
+  assert.equal(attrs["data-text-size"], "xl");
+  assert.equal(attrs["data-theme-pref"], "system");
+});
