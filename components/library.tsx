@@ -36,6 +36,7 @@ import { CheckLogCard } from "@/components/check-log-card";
 import { NotifyPrefsCard } from "@/components/notify-prefs-card";
 import { AddToHomeGuide } from "@/components/add-to-home-guide";
 import { PriceDropBadgeView } from "@/components/price-drop-badge";
+import { savingsSummary } from "@/lib/price-drop-badge";
 import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
 import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
@@ -182,6 +183,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   }
 
   const makers = useMemo(() => makerOptions(listings), [listings]);
+  const savings = useMemo(() => savingsSummary(listings), [listings]);
   const favoriteCount = useMemo(() => listings.filter((listing) => listing.favorite).length, [listings]);
 
   async function toggleFavorite(id: string) {
@@ -765,6 +767,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           </div>
         ) : (
           <div ref={listTopRef} className="motion-crossfade min-w-0 scroll-mt-3" data-library="paged">
+          {savings && (
+            <p className="mb-3 rounded-xl border px-4 py-2.5 text-sm font-bold leading-6" style={{ borderColor: "#F0C8AE", color: "#7A2E0B" }} data-library="savings">
+              {savings.label}
+            </p>
+          )}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2" data-library="page-info">
             <p className="text-sm" aria-live="polite">
               <span className="font-bold tabular-nums">{paged.total}</span>台中{" "}

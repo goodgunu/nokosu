@@ -45,3 +45,16 @@ test("金利0・頭金で完済", () => {
   const paid = loanEstimate({ principalYen: 100, downPaymentYen: 100, months: 12, annualRatePercent: 1 });
   assert.equal(paid!.monthlyYen, 0);
 });
+
+test("節約できた金額：下がった車だけを合計する", async () => {
+  const { savingsSummary } = await import("../lib/price-drop-badge");
+  const pt = (totalPrice: string) => ({ at: "2026-12-01T00:00:00Z", priceYen: null, totalPrice });
+  const down = { priceHistory: [pt("200万円"), pt("185万円")], totalPrice: "185万円", basePrice: "", priceYen: null };
+  const up = { priceHistory: [pt("100万円"), pt("110万円")], totalPrice: "110万円", basePrice: "", priceYen: null };
+  const none = { priceHistory: [], totalPrice: "90万円", basePrice: "", priceYen: null };
+  const s = savingsSummary([down, up, none, { ...down }]);
+  assert.equal(s?.totalYen, 300000);
+  assert.equal(s?.count, 2);
+  assert.match(s!.label, /合計30万円下がりました（2台）/);
+  assert.equal(savingsSummary([up, none]), null);
+});

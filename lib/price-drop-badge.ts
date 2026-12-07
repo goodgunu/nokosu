@@ -35,3 +35,20 @@ export function priceDropBadge(
     rateLabel: ratePct > 0 ? `${ratePct}%値下げ` : manYenLabel(dropYen) + "値下げ",
   };
 }
+
+/** 一覧の「保存してから待ったおかげで、合計○万円下がりました」。下がった車が無ければ null */
+export function savingsSummary(
+  records: Pick<ArchiveRecord, "priceHistory" | "totalPrice" | "basePrice" | "priceYen">[],
+): { totalYen: number; count: number; label: string } | null {
+  let total = 0;
+  let count = 0;
+  for (const record of records) {
+    const drop = priceDropYen(record);
+    if (drop != null && drop > 0) {
+      total += drop;
+      count += 1;
+    }
+  }
+  if (!count) return null;
+  return { totalYen: total, count, label: `保存してから待ったおかげで、合計${manYenLabel(total)}下がりました（${count}台）` };
+}
