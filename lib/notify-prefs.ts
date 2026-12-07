@@ -3,6 +3,22 @@
 export const MIN_DROP_OPTIONS = [0, 10000, 50000, 100000] as const;
 export const ENDING_SOON_OPTIONS = [0, 24, 72] as const;
 
+// 車ごとの「○円以上下がったときだけ通知」の選べる金額（詳細画面）。0=すべての値下げ。選ばない（未設定）=共通の設定に従う
+export const CAR_MIN_DROP_OPTIONS = [0, 10000, 30000, 50000, 100000] as const;
+const CAR_MIN_DROP_MAX = 10_000_000;
+
+// 保存データ・リクエストの値を確かめる。使えない値は undefined（=共通の設定に従う）
+export function sanitizeCarMinDropYen(input: unknown): number | undefined {
+  if (typeof input !== "number" || !Number.isFinite(input)) return undefined;
+  const yen = Math.round(input);
+  return yen >= 0 && yen <= CAR_MIN_DROP_MAX ? yen : undefined;
+}
+
+// この車の値下げ通知のしきい値。車ごとの設定があればそれ、なければ共通の設定
+export function effectiveMinDropYen(carMinDropYen: unknown, prefs: { minDropYen: number }): number {
+  return sanitizeCarMinDropYen(carMinDropYen) ?? prefs.minDropYen;
+}
+
 export type NotifyPrefs = {
   minDropYen: 0 | 10000 | 50000 | 100000; // この金額以上の値下げだけ通知（0=すべて）
   endingSoonHours: 0 | 24 | 72; // 終了のこの時間前にお知らせ（0=オフ）
@@ -57,7 +73,7 @@ export function isInQuietHours(prefs: Pick<NotifyPrefs, "quietHoursEnabled" | "q
 }
 
 // dropYen は正の値下げ額
-export function meetsPriceDropThreshold(dropYen: number, prefs: Pick<NotifyPrefs, "minDropYen">): boolean {
+export function meetsPriceDropThreshold(dropYen: number, prefs: { minDropYen: number }): boolean {
   return Number.isFinite(dropYen) && dropYen > 0 && dropYen >= prefs.minDropYen;
 }
 

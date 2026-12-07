@@ -17,7 +17,9 @@ import {
 } from "@/lib/store";
 import type { ArchiveRecord } from "@/lib/types";
 import { recordNotice } from "@/lib/check-log-store";
-import { sanitizeNotifyPrefs, isEndingSoon, isInQuietHours, meetsPriceDropThreshold, type NotifyPrefs } from "@/lib/notify-prefs";
+import { effectiveMinDropYen, sanitizeCarMinDropYen, sanitizeNotifyPrefs, isEndingSoon, isInQuietHours, meetsPriceDropThreshold, type NotifyPrefs } from "@/lib/notify-prefs";
+import { carsensorSimilarSearchUrl } from "@/lib/carsensor-market-link";
+import { sourceOf, type Source } from "@/lib/sites";
 import { readNotifyPrefs } from "@/lib/notify-prefs-store";
 
 export type NotifyEvent = {
@@ -29,6 +31,12 @@ export type NotifyEvent = {
   dropYen?: number;
   endsAt?: string; // kind=ending のとき、終了予定日時（ISO）
   at: string;
+  // ここから下は文面と条件のための任意項目（古い待ち行列の分には無い。無いときは従来どおり）
+  source?: Source; // どのサイトの車か（おすすめの一言を変える）
+  minDropYen?: number; // この車だけの「○円以上下がったときだけ」。無いときは通知の条件の共通設定
+  similarUrl?: string; // kind=ended のとき、似た車を探すリンク（検索ページ。取得はしない）
+  finalPrice?: string; // kind=ended のとき、終了時の価格（落札価格など）
+  finalLabel?: string;
 };
 
 export type NotifyQueue = { events: NotifyEvent[] };
@@ -42,6 +50,7 @@ export type NotifySettings = {
 };
 
 export const DIGEST_ITEM_LIMIT = 10;
+const LINE_TEXT_LIMIT = 4900; // LINEの文字数の上限は5000字
 
 const settingsPath = (folder: string) => `notify/${folder}.json`;
 const queuePath = (folder: string) => `notify-queue/${folder}.json`;
@@ -90,8 +99,28 @@ export function detectEvents(before: ArchiveRecord, after: ArchiveRecord, now = 
 
 // LINEで知らせるのは、お気に入り（ハート）に入れた車だけ。
 // たくさん保存しても通知が増えすぎないようにする（一覧の表示や価格の記録は全部の車で続ける）
-export function notifiableEvents(record: Pick<ArchiveRecord, "favorite">, events: NotifyEvent[]): NotifyEvent[] {
-  return record.favorite === true ? events : [];
+export function notifiableEvents(record: Pick<ArchiveRecord, "favorite"> & Partial<ArchiveRecord>, events: NotifyEvent[]): NotifyEvent[] {
+  return record.favorite === true ? enrichEvents(record, events) : [];
+}
+
+// 文面とチェックに使う情報を、車の記録から足す（変化の見つけ方そのものは変えない）
+export function enrichEvents(record: Partial<ArchiveRecord>, events: NotifyEvent[]): NotifyEvent[] {
+  const minDropYen = sanitizeCarMinDropYen(record.notifyMinDropYen);
+  const source = record.sourceUrl || record.id || record.source ? sourceOf(record) : undefined;
+  return events.map((event) => {
+    const extra: Partial<NotifyEvent> = {};
+    if (source) extra.source = source;
+    if (event.kind === "drop" && minDropYen != null) extra.minDropYen = minDropYen;
+    if (event.kind === "ended") {
+      const similar = record.sourceUrl ? carsensorSimilarSearchUrl({ maker: record.maker ?? "", model: record.model ?? "", title: record.title ?? "", sourceUrl: record.sourceUrl, csMakerCode: record.csMakerCode, csModelCode: record.csModelCode }) : null;
+      if (similar) extra.similarUrl = similar;
+      if (record.endInfo?.price) {
+        extra.finalPrice = record.endInfo.price;
+        extra.finalLabel = record.endInfo.label;
+      }
+    }
+    return { ...event, ...extra };
+  });
 }
 
 // 同じ車の同じ種類は1件にまとめる（値下げは最初の価格→最新の価格）
@@ -147,52 +176,126 @@ export function manText(yen: number): string {
   return `${man.toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万円`;
 }
 
-export function digestText(events: NotifyEvent[], origin: string, now = new Date()): string {
+// 値下げのときの「次の一手」。ヤフオクはお店ではなく出品者なので、入札の話にする
+function dropSuggestion(event: NotifyEvent): string {
+  if (event.source === "yahoo-auction") return "入札する前に、上限額を決めておこう";
+  if ((event.dropYen ?? 0) >= 100_000) return "大きめの値下げ。在庫があるうちに、お店に支払総額を聞いてみよう";
+  return "お店に支払総額を聞いてみよう";
+}
+
+export function digestText(events: NotifyEvent[], origin: string, now = new Date(), recap?: WeeklyRecap | null): string {
   const drops = events.filter((e) => e.kind === "drop").sort((a, b) => (b.dropYen ?? 0) - (a.dropYen ?? 0));
   const ended = events.filter((e) => e.kind === "ended");
   const ending = events.filter((e) => e.kind === "ending").sort((a, b) => Date.parse(a.endsAt || "") - Date.parse(b.endsAt || ""));
   const ordered = [...ending, ...drops, ...ended];
-  const shown = ordered.slice(0, DIGEST_ITEM_LIMIT);
-  const rest = ordered.length - shown.length;
   const link = (id: string) => `${origin.replace(/\/$/, "")}/listings/${id}?highlight=1`;
-  const lines: string[] = [`のこすからのお知らせ（${tokyoMonthDay(now)}）`];
-  const shownDrops = shown.filter((e) => e.kind === "drop");
-  const shownEnded = shown.filter((e) => e.kind === "ended");
-  const shownEnding = shown.filter((e) => e.kind === "ending");
-  if (shownEnding.length) {
-    lines.push("", `【もうすぐ終了】${ending.length}台`);
-    for (const e of shownEnding) {
-      lines.push(`・${e.name}`);
-      lines.push(`  終了予定 ${tokyoMonthDayTime(e.endsAt)}（日本時間）`);
-      lines.push(`  ${link(e.id)}`);
+  const render = (count: number): string => {
+    const shown = ordered.slice(0, count);
+    const rest = ordered.length - shown.length;
+    const lines: string[] = [`のこすからのお知らせ（${tokyoMonthDay(now)}）`];
+    const shownDrops = shown.filter((e) => e.kind === "drop");
+    const shownEnded = shown.filter((e) => e.kind === "ended");
+    const shownEnding = shown.filter((e) => e.kind === "ending");
+    // 1台は「車名／わけ／次の一手／リンク」の4行。台ごとに空行は入れず、種類ごとの見出しで区切る
+    if (shownEnding.length) {
+      lines.push("", `【もうすぐ終了】${ending.length}台`);
+      for (const e of shownEnding) {
+        lines.push(`・${e.name}`);
+        lines.push(`  終了予定 ${tokyoMonthDayTime(e.endsAt)}（日本時間）`);
+        lines.push("  次は：入札するか、上限額を決めておこう");
+        lines.push(`  詳細 ${link(e.id)}`);
+      }
     }
-  }
-  if (shownDrops.length) {
-    lines.push("", `【値下げ】${drops.length}台`);
-    for (const e of shownDrops) {
-      lines.push(`・${e.name}`);
-      lines.push(`  ${e.before || "?"} → ${e.after || "?"}（${manText(e.dropYen ?? 0)}値下げ）`);
-      lines.push(`  ${link(e.id)}`);
+    if (shownDrops.length) {
+      lines.push("", `【値下げ】${drops.length}台`);
+      for (const e of shownDrops) {
+        lines.push(`・${e.name}`);
+        lines.push(`  ${e.before || "?"} → ${e.after || "?"}（${manText(e.dropYen ?? 0)}値下げ）`);
+        lines.push(`  次は：${dropSuggestion(e)}`);
+        lines.push(`  詳細 ${link(e.id)}`);
+      }
     }
-  }
-  if (shownEnded.length) {
-    lines.push("", `【掲載終了】${ended.length}台`);
-    for (const e of shownEnded) {
-      lines.push(`・${e.name}`);
-      lines.push("  掲載が終わりました。記録はのこすに残っています。");
-      lines.push(`  ${link(e.id)}`);
+    if (shownEnded.length) {
+      lines.push("", `【掲載終了】${ended.length}台`);
+      for (const e of shownEnded) {
+        lines.push(`・${e.name}`);
+        lines.push(`  掲載が終わりました${e.finalPrice ? `（${e.finalLabel || "最終価格"} ${e.finalPrice}）` : ""}。記録はのこすに残っています。`);
+        lines.push(e.similarUrl ? `  次は：似た車を探そう ${e.similarUrl}` : "  次は：詳細で記録を見返そう");
+        lines.push(`  記録 ${link(e.id)}`);
+      }
     }
+    if (rest > 0) lines.push("", `ほか${rest}台。のこすの一覧で見られます。`);
+    if (recap) lines.push("", ...recapLines(recap));
+    lines.push("", "お気に入り（♡）の車だけお知らせしています。条件は一覧の「LINE通知の条件」と、車の詳細の「値下げ通知」で変えられます。");
+    return lines.join("\n");
+  };
+  // LINEの1通は5000字まで。入りきらないときは、後ろの車を「ほか○台」に回す（まとめと案内は残す）
+  let count = Math.min(ordered.length, DIGEST_ITEM_LIMIT);
+  let text = render(count);
+  while (text.length > LINE_TEXT_LIMIT && count > 1) {
+    count -= 1;
+    text = render(count);
   }
-  if (rest > 0) lines.push("", `ほか${rest}台。のこすの一覧で見られます。`);
-  lines.push("", "お気に入り（ハート）に入れた車だけお知らせしています。通知の条件は、のこすの一覧の「LINE通知の条件」で変えられます。オフにするのは「LINE通知」からできます。");
-  return lines.join("\n").slice(0, 4900);
+  return text.slice(0, LINE_TEXT_LIMIT);
+}
+
+// ---- 週1のまとめ（月曜の朝7時の1通に付ける） ----
+
+export type WeeklyRecap = { dropCars: number; dropYen: number; ended: number };
+
+const WEEK_MS = 7 * 86_400_000;
+
+export function isMondayInTokyo(now: Date): boolean {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", weekday: "short" }).format(now) === "Mon";
+}
+
+function pointYen(point: { priceYen: number | null; totalPrice: string }): number | null {
+  const total = yenFromManDisplay(point.totalPrice || "");
+  return total ?? point.priceYen;
+}
+
+// お気に入りの車の、過去7日（now から7日前まで）の値下げ回数と合計・掲載終了の数。
+// 値下げは通知の条件（車ごと→共通）に合うものだけ数える。通知されたものと数字が合うように
+export function weeklyRecap(records: ArchiveRecord[], prefs: { minDropYen: number }, now: Date): WeeklyRecap {
+  const since = now.getTime() - WEEK_MS;
+  const recap: WeeklyRecap = { dropCars: 0, dropYen: 0, ended: 0 };
+  for (const record of records) {
+    if (record.favorite !== true) continue;
+    const history = record.priceHistory ?? [];
+    const threshold = effectiveMinDropYen(record.notifyMinDropYen, prefs);
+    let carDrop = 0;
+    for (let i = 1; i < history.length; i += 1) {
+      const at = Date.parse(history[i].at);
+      if (!(at > since && at <= now.getTime())) continue;
+      const before = pointYen(history[i - 1]);
+      const after = pointYen(history[i]);
+      if (before == null || after == null || after >= before) continue;
+      if (meetsPriceDropThreshold(before - after, { minDropYen: threshold })) carDrop += before - after;
+    }
+    if (carDrop > 0) {
+      recap.dropCars += 1;
+      recap.dropYen += carDrop;
+    }
+    const endedAt = Date.parse(record.endInfo?.at || "");
+    if (record.availability === "ended" && endedAt > since && endedAt <= now.getTime()) recap.ended += 1;
+  }
+  return recap;
+}
+
+export function recapLines(recap: WeeklyRecap): string[] {
+  const lines = ["【先週のまとめ】"];
+  if (!recap.dropCars && !recap.ended) return [...lines, "お気に入りの車に、大きな変化はありませんでした。"];
+  if (recap.dropCars) lines.push(`値下げ ${recap.dropCars}台・合計${manText(recap.dropYen)}`);
+  if (recap.ended) lines.push(`掲載終了 ${recap.ended}台`);
+  return lines;
 }
 
 // ---- 通知の条件（値下げのしきい値・終了前リマインド） ----
 
 // 値下げは条件の金額未満を外す（価格の記録そのものは残る）。掲載終了などはそのまま
-export function applyDropThreshold(events: NotifyEvent[], prefs: Pick<NotifyPrefs, "minDropYen">): NotifyEvent[] {
-  return events.filter((event) => event.kind !== "drop" || meetsPriceDropThreshold(event.dropYen ?? 0, prefs));
+// 車ごとの設定（event.minDropYen）があればそれを、なければ共通の設定を使う
+export function applyDropThreshold(events: NotifyEvent[], prefs: { minDropYen: number }): NotifyEvent[] {
+  return events.filter((event) => event.kind !== "drop" || meetsPriceDropThreshold(event.dropYen ?? 0, { minDropYen: effectiveMinDropYen(event.minDropYen, prefs) }));
 }
 
 // お気に入りの掲載中の車のうち、終了が近く、まだ同じ終了日時でお知らせしていないもの
@@ -308,9 +411,10 @@ export async function sendDigests(input: {
     const favoriteIds = queued.length ? await favoritesOf(folder).catch(() => new Set<string>()) : new Set<string>();
     const prefs = await prefsOf(folder).catch(() => sanitizeNotifyPrefs(null));
     const settings = (await getNotifySettings(folder)) ?? {};
-    const endingEvents = prefs.endingSoonHours
-      ? endingSoonEvents(await favoriteRecordsOf(folder).catch(() => [] as ArchiveRecord[]), prefs, settings.endingSent, now)
-      : [];
+    // お気に入りの車の記録は、終了前リマインドと週1のまとめで使う。読むのは必要になったときに1回だけ
+    let favoriteCars: ArchiveRecord[] | null | undefined; // null=読めなかった
+    const loadFavoriteCars = async () => (favoriteCars === undefined ? (favoriteCars = await favoriteRecordsOf(folder).catch(() => null)) : favoriteCars);
+    const endingEvents = prefs.endingSoonHours ? endingSoonEvents((await loadFavoriteCars()) ?? [], prefs, settings.endingSent, now) : [];
     const events = [...applyDropThreshold(queued.filter((event) => favoriteIds.has(event.id)), prefs), ...endingEvents];
     const to = linked.get(folder) ?? (isLineUserId(settings.lineUserId) ? settings.lineUserId : undefined);
     if (!events.length || !to || settings.enabled === false) {
@@ -332,6 +436,9 @@ export async function sendDigests(input: {
       if (settings.lastSentDay !== today) await logNotice(folder, noticeOf(events, "waiting")).catch(() => undefined);
       continue;
     }
+    // 月曜の朝は、同じ1通の最後に先週のまとめを付ける（まとめだけの通知は送らない。ここまで来たのは、送ると決まった日だけ）
+    const monday = isMondayInTokyo(now) ? await loadFavoriteCars() : null;
+    const recap = monday ? weeklyRecap(monday, prefs, now) : null; // 記録が読めなかったときは、まとめなし
     const response = await fetchImpl("https://api.line.me/v2/bot/message/push", {
       method: "POST",
       headers: {
@@ -339,7 +446,7 @@ export async function sendDigests(input: {
         "Content-Type": "application/json",
         "X-Line-Retry-Key": crypto.randomUUID(),
       },
-      body: JSON.stringify({ to, messages: [{ type: "text", text: digestText(events, input.origin, now) }] }),
+      body: JSON.stringify({ to, messages: [{ type: "text", text: digestText(events, input.origin, now, recap) }] }),
     }).catch(() => null);
     if (response?.ok) {
       quota -= 1;

@@ -49,6 +49,7 @@ import { PriceDropBadgeView } from "@/components/price-drop-badge";
 import { ENDED_KEPT_LABEL } from "@/lib/listing-end";
 import { RelTime } from "@/components/rel-time";
 import { ListingTagsCard } from "@/components/listing-tags-card";
+import { NotifyThresholdCard } from "@/components/notify-threshold-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -443,6 +444,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         <TextSections sections={record.textSections} />
 
         <ListingTagsCard record={record} onChange={setRecord} />
+        <NotifyThresholdCard record={record} onChange={setRecord} />
         <NegotiationMemoCard record={record} onChange={setRecord} />
         <InquiryDraftCard record={record} />
         <SameModelMarketCard record={record} />

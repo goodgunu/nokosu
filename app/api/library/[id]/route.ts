@@ -3,6 +3,7 @@ import { deleteRecord, getRecord, isListingId, putRecord } from "@/lib/store";
 import { withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
 import { sanitizeTags } from "@/lib/tags";
+import { sanitizeCarMinDropYen } from "@/lib/notify-prefs";
 import type { ArchiveRecord, MemoEntry, WatchStatus } from "@/lib/types";
 
 type Context = { params: Promise<{ id: string }> };
@@ -66,6 +67,12 @@ export async function PATCH(request: Request, context: Context) {
     const tags = sanitizeTags(body.tags);
     if (tags.length) next.tags = tags;
     else delete next.tags;
+  }
+  if ("notifyMinDropYen" in body) {
+    // 数値で車ごとのしきい値を設定。null など使えない値は設定を外す（共通の設定に戻る）
+    const yen = sanitizeCarMinDropYen(body.notifyMinDropYen);
+    if (yen != null) next.notifyMinDropYen = yen;
+    else delete next.notifyMinDropYen;
   }
   // 掲載終了の印が付いたときは、そのときの価格と日付を残す（すでに記録があればそのまま）
   const saved = next.availability === record.availability ? next : withEndInfo(record, next);

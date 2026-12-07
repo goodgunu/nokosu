@@ -133,6 +133,8 @@ export type ArchiveRecord = {
   memoEntries?: MemoEntry[];
   // 自由なタグ（任意。古い保存には無い）
   tags?: string[];
+  // この車だけの「○円以上下がったときだけLINE通知」（円。任意。無いときは通知の条件の共通設定に従う＝これまでと同じ）
+  notifyMinDropYen?: number;
   // 現車確認チェック・販売店への連絡履歴（任意）
   inspectionChecklist?: ChecklistItem[];
   dealerLogs?: DealerLogItem[];

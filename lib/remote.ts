@@ -75,7 +75,10 @@ export function checkListing(id: string) {
 
 export function patchListing(
   id: string,
-  patch: Partial<Pick<ArchiveRecord, "memo" | "memoEntries" | "watchStatus" | "availability" | "lastCheckedAt" | "favorite" | "inspectionChecklist" | "dealerLogs" | "tags">>,
+  patch: Partial<Pick<ArchiveRecord, "memo" | "memoEntries" | "watchStatus" | "availability" | "lastCheckedAt" | "favorite" | "inspectionChecklist" | "dealerLogs" | "tags">> & {
+    // この車だけの値下げ通知のしきい値（円）。null で外す（共通の設定に戻る）
+    notifyMinDropYen?: number | null;
+  },
 ) {
   return requestJson<{ record: ArchiveRecord }>(`/api/library/${id}`, {
     method: "PATCH",
