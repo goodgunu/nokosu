@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Library } from "@/components/library";
+import { LibraryLazy } from "@/components/library-lazy";
 import { canonicalMetadata } from "@/components/json-ld";
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <Library lineReady={Boolean(process.env.LINE_CHANNEL_SECRET && process.env.LINE_CHANNEL_ACCESS_TOKEN)} />;
+  return <LibraryLazy lineReady={Boolean(process.env.LINE_CHANNEL_SECRET && process.env.LINE_CHANNEL_ACCESS_TOKEN)} />;
 }
