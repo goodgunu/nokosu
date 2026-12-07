@@ -76,12 +76,13 @@ async function fetchArchiveText(url: string): Promise<string> {
   }
 }
 
-export async function requestArchive(url: string): Promise<ArchiveResponse> {
+// attempts: 1件ずつのまとめて保存では 1（取り直さない）
+export async function requestArchive(url: string, attempts = 2): Promise<ArchiveResponse> {
   let last: ArchiveResponse = {
     status: "error",
     message: "保存できませんでした。通信状況を見て、もう一度試してください。",
   };
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < Math.max(1, Math.min(2, attempts)); attempt += 1) {
     try {
       last = parseArchivePayload(await fetchArchiveText(url));
     } catch {

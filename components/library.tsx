@@ -49,6 +49,7 @@ import { StarRatingView } from "@/components/star-rating";
 import { PostSaveTags } from "@/components/post-save-tags";
 import { archiveErrorNotice, archiveErrorReason } from "@/lib/archive-error";
 import { readLibraryView, writeLibraryView, type LibraryView } from "@/lib/library-view";
+import { BulkSaveCard } from "@/components/bulk-save-card";
 import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -105,6 +106,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const [highlightId, setHighlightId] = useState("");
   // 保存した直後にタグを付ける欄を出す車
   const [tagAskId, setTagAskId] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [flashId, setFlashId] = useState("");
   const flipRef = useRef<HTMLDivElement>(null);
   // まとめて選ぶ（見送り・削除）。選んでいる間は比較バーの代わりに操作バーを出す
@@ -515,6 +517,18 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               onClose={() => setTagAskId("")}
             />
           )}
+          {!draft && (
+            <button
+              type="button"
+              aria-expanded={bulkOpen}
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-[#7A2E0B] underline underline-offset-4"
+              onClick={() => setBulkOpen((v) => !v)}
+              data-control="bulk-save-toggle"
+            >
+              {bulkOpen ? "まとめて保存を閉じる" : "URLをまとめて保存する（10件まで）"}
+            </button>
+          )}
+          {!draft && bulkOpen && <BulkSaveCard savedIds={listings.map((item) => item.id)} onDone={reload} />}
         </section>
 
         {localCount > 0 && (
