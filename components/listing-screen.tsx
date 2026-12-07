@@ -56,6 +56,7 @@ import { diffLabel, estimateViews, sanitizeEstimates } from "@/lib/estimate-log"
 import { formatManYen } from "@/lib/number-format";
 import { totalYen } from "@/lib/library-sort";
 import { valueMetricLabels } from "@/lib/value-metrics";
+import { inspectionLeftLabel, inspectionMonthsLeft, inspectionText } from "@/lib/inspection-left";
 import { NotifyThresholdCard } from "@/components/notify-threshold-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -415,6 +416,12 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
               見積もり <span className="font-bold tabular-nums">{formatManYen(latest.entry.totalYen)}</span>
               {latest.diffFromListedYen != null && <span className="text-muted-foreground ml-1 text-xs">（{diffLabel(latest.diffFromListedYen)}）</span>}
             </p>
+          ) : null;
+        })()}
+        {(() => {
+          const left = inspectionLeftLabel(inspectionMonthsLeft(record));
+          return left ? (
+            <p className="mt-1 text-sm font-bold" data-detail="inspection-left">{left}<span className="text-muted-foreground ml-1 text-xs font-normal">（{inspectionText(record)}）</span></p>
           ) : null;
         })()}
         {(() => {

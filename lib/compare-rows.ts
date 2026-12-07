@@ -8,6 +8,7 @@ import { watchLabel, type ArchiveRecord } from "@/lib/types";
 import { pricePer10kKmYen, pricePerYearYen } from "@/lib/value-metrics";
 import { formatManYen } from "@/lib/number-format";
 import { gradeName } from "@/lib/grade-name";
+import { inspectionLeftLabel, inspectionMonthsLeft } from "@/lib/inspection-left";
 
 const KEY_EQUIPMENT = [
   "ナビ",
@@ -103,7 +104,16 @@ export const COMPARE_ROWS: CompareRow[] = [
     },
     better: "low",
   },
-  { label: "車検", value: (r) => fact(r, "車検有無", "車検") || "未記載" },
+  {
+    label: "車検",
+    value: (r) => {
+      const text = fact(r, "車検有無", "車検", "車検有効期限") || "未記載";
+      const left = inspectionLeftLabel(inspectionMonthsLeft(r));
+      return left ? `${text}（${left}）` : text;
+    },
+    rank: (r) => inspectionMonthsLeft(r),
+    better: "high",
+  },
   { label: "掲載", value: availabilityText },
   {
     // 終了した車の落札価格・最終価格（終了した車がある時だけ出す）

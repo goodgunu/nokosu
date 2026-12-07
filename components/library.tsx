@@ -48,6 +48,7 @@ import { ENDED_KEPT_LABEL, endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { StarRatingView } from "@/components/star-rating";
 import { StatusBadge } from "@/components/status-badge";
+import { inspectionLeftLabel, inspectionMonthsLeft } from "@/lib/inspection-left";
 import { PostSaveTags } from "@/components/post-save-tags";
 import { archiveErrorNotice, archiveErrorReason } from "@/lib/archive-error";
 import { readLibraryView, writeLibraryView, type LibraryView } from "@/lib/library-view";
@@ -972,6 +973,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                     <span className="text-muted-foreground"> ・ {watchLabel(listing.watchStatus)}</span>
                     {info.region && <span className="text-muted-foreground"> ・ {info.region}</span>}
                     {listing.watchStatus === "bought" && <StatusBadge tone="notice" className="ml-1" data-card="my-car">マイカー</StatusBadge>}
+                    {!ended && (() => {
+                      const left = inspectionMonthsLeft(listing);
+                      return left != null && left <= 6 ? (
+                        <StatusBadge tone={left <= 3 ? "warn" : "neutral"} className="ml-1" data-card="inspection-left">{inspectionLeftLabel(left)}</StatusBadge>
+                      ) : null;
+                    })()}
                     <StarRatingView rating={listing.rating} className="ml-1" />
                     <ListingAgeBadge record={listing} className="ml-1" />
                   </p>
