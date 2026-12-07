@@ -45,6 +45,8 @@ import { PriceHistoryChart } from "@/components/price-history-chart";
 import { NegotiationMemoCard } from "@/components/negotiation-memo-card";
 import { SameModelMarketCard } from "@/components/same-model-market-card";
 import { SimilarCarsLink } from "@/components/similar-cars-link";
+import { LoanEstimateCard } from "@/components/loan-estimate-card";
+import { PriceDropBadgeView } from "@/components/price-drop-badge";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { peekListing } from "@/lib/listing-cache";
@@ -414,7 +416,9 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
           ))}
         </div>
 
-                <PriceHistoryChart record={record} />
+                <PriceDropBadgeView record={record} className="mt-3" />
+        <PriceHistoryChart record={record} />
+        <LoanEstimateCard record={record} />
 
         {keyFacts.length > 0 && (
           <section className="mt-8">

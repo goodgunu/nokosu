@@ -35,6 +35,7 @@ import { NotifySettingCard } from "@/components/notify-setting";
 import { CheckLogCard } from "@/components/check-log-card";
 import { NotifyPrefsCard } from "@/components/notify-prefs-card";
 import { AddToHomeGuide } from "@/components/add-to-home-guide";
+import { PriceDropBadgeView } from "@/components/price-drop-badge";
 import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
 import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
@@ -806,6 +807,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   </div>
                   )}
                   <div className="mt-2.5"><SpecChips info={info} /></div>
+                  <div className="mt-1.5"><PriceDropBadgeView record={listing} /></div>
                   <p className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
                     <span className="mr-1 inline-flex"><SourceBadge record={listing} /></span>
                     <span className={`${ended ? "font-bold text-black" : status === "掲載中" ? "font-bold text-live" : change.kind === "down" ? "text-live font-bold" : "text-muted-foreground"} ${!ended && change.kind === "down" ? "motion-pop inline-block" : ""}`} data-card="status">{status}</span>
