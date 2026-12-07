@@ -7,6 +7,7 @@ import { endSummary } from "@/lib/listing-end";
 import { watchLabel, type ArchiveRecord } from "@/lib/types";
 import { pricePer10kKmYen, pricePerYearYen } from "@/lib/value-metrics";
 import { formatManYen } from "@/lib/number-format";
+import { gradeName } from "@/lib/grade-name";
 
 const KEY_EQUIPMENT = [
   "ナビ",
@@ -66,6 +67,7 @@ function availabilityText(r: ArchiveRecord): string {
 }
 
 export const COMPARE_ROWS: CompareRow[] = [
+  { label: "グレード", value: (r) => gradeName(r) || "未記載" },
   { label: "支払総額", value: (r) => r.totalPrice || "未記載", rank: (r) => totalYen(r), better: "low" },
   { label: "車両本体", value: (r) => r.basePrice || "未記載" },
   {
