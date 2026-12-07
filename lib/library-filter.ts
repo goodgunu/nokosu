@@ -1,4 +1,6 @@
 import { sourceOf, type Source } from "@/lib/sites";
+import { distanceKm, totalYen } from "@/lib/library-sort";
+import { yearNumber } from "@/lib/format";
 import type { ArchiveRecord, WatchStatus } from "@/lib/types";
 
 export type StatusFilter = "all" | WatchStatus | "ended";
@@ -22,6 +24,7 @@ export function matchesQuery(listing: ArchiveRecord, query: string): boolean {
     listing.color,
     listing.totalPrice,
     ...(listing.memoEntries ?? []).map((entry) => entry.text),
+    ...((listing as { tags?: string[] }).tags ?? []),
   ]
     .join(" ")
     .toLowerCase();
@@ -63,9 +66,42 @@ export type ExtraFilter = {
   maker: string; // "" はすべて
   availability: AvailabilityFilter;
   favoritesOnly: boolean;
+  /** 支払総額の下限・上限（円）。null は指定なし */
+  priceMinYen: number | null;
+  priceMaxYen: number | null;
+  /** 年式の下限・上限（西暦）。null は指定なし */
+  yearMin: number | null;
+  yearMax: number | null;
+  /** 走行距離の下限・上限（km）。null は指定なし */
+  distanceMinKm: number | null;
+  distanceMaxKm: number | null;
 };
 
-export const NO_EXTRA_FILTER: ExtraFilter = { maker: "", availability: "all", favoritesOnly: false };
+export const NO_EXTRA_FILTER: ExtraFilter = {
+  maker: "",
+  availability: "all",
+  favoritesOnly: false,
+  priceMinYen: null,
+  priceMaxYen: null,
+  yearMin: null,
+  yearMax: null,
+  distanceMinKm: null,
+  distanceMaxKm: null,
+};
+
+/** 入力欄の数字を円・年・km に直す。空や不正は null */
+export function parseFilterNumber(raw: string): number | null {
+  const text = raw.trim().replace(/,/g, "");
+  if (!text) return null;
+  const n = Number(text);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** 万円の入力を円にする（例: "220" → 2_200_000） */
+export function manYenToYen(raw: string): number | null {
+  const n = parseFilterNumber(raw);
+  return n == null ? null : Math.round(n * 10_000);
+}
 
 export function makerOf(listing: Pick<ArchiveRecord, "maker">): string {
   return (listing.maker || "").trim();
@@ -88,9 +124,28 @@ export function matchesExtra(listing: ArchiveRecord, extra: ExtraFilter): boolea
   if (extra.availability === "ended" && listing.availability !== "ended") return false;
   if (extra.availability === "live" && listing.availability === "ended") return false;
   if (extra.favoritesOnly && !listing.favorite) return false;
+  const yen = totalYen(listing);
+  if (extra.priceMinYen != null && (yen == null || yen < extra.priceMinYen)) return false;
+  if (extra.priceMaxYen != null && (yen == null || yen > extra.priceMaxYen)) return false;
+  const year = yearNumber(listing);
+  if (extra.yearMin != null && (year == null || year < extra.yearMin)) return false;
+  if (extra.yearMax != null && (year == null || year > extra.yearMax)) return false;
+  const km = distanceKm(listing);
+  if (extra.distanceMinKm != null && (km == null || km < extra.distanceMinKm)) return false;
+  if (extra.distanceMaxKm != null && (km == null || km > extra.distanceMaxKm)) return false;
   return true;
 }
 
 export function isExtraActive(extra: ExtraFilter): boolean {
-  return Boolean(extra.maker) || extra.availability !== "all" || extra.favoritesOnly;
+  return (
+    Boolean(extra.maker) ||
+    extra.availability !== "all" ||
+    extra.favoritesOnly ||
+    extra.priceMinYen != null ||
+    extra.priceMaxYen != null ||
+    extra.yearMin != null ||
+    extra.yearMax != null ||
+    extra.distanceMinKm != null ||
+    extra.distanceMaxKm != null
+  );
 }

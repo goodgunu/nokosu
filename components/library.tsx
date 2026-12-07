@@ -23,7 +23,9 @@ import {
   filterListings,
   isExtraActive,
   makerOptions,
+  manYenToYen,
   matchesExtra,
+  parseFilterNumber,
   sourceCounts,
   type AvailabilityFilter,
   type ExtraFilter,
@@ -596,11 +598,92 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                 aria-pressed={extra.favoritesOnly}
                 data-control="favorites"
                 onClick={() => setExtra((current) => ({ ...current, favoritesOnly: !current.favoritesOnly }))}
-                className={`inline-flex h-10 items-center gap-1 rounded-lg border px-3 text-sm font-bold ${extra.favoritesOnly ? "border-[#E7692F] bg-[#E7692F] text-white" : "border-border bg-card text-muted-foreground"}`}
+                className={`inline-flex h-10 items-center gap-1 rounded-lg border px-3 text-sm font-bold ${extra.favoritesOnly ? "border-orange bg-orange text-white" : "border-border bg-card text-muted-foreground"}`}
               >
                 <HeartIcon filled={extra.favoritesOnly} color={extra.favoritesOnly ? "#FFFFFF" : undefined} className="size-4" />
                 お気に入り（<CountUpStat value={favoriteCount} className="tabular-nums" />）
               </button>
+            </div>
+            {/* 価格帯・年式・走行距離（万円・年・万kmで入力） */}
+            <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-3 sm:grid-cols-3" data-library="range-filters">
+              <label className="flex min-w-0 flex-col gap-1">
+                <span className="text-muted-foreground text-xs font-bold">支払総額（万円）</span>
+                <span className="flex items-center gap-1">
+                  <input
+                    inputMode="decimal"
+                    placeholder="下限"
+                    aria-label="支払総額の下限（万円）"
+                    className="border-border h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 text-sm"
+                    defaultValue={extra.priceMinYen != null ? String(extra.priceMinYen / 10_000) : ""}
+                    key={`pmin-${extra.priceMinYen ?? "x"}`}
+                    onBlur={(event) => setExtra((c) => ({ ...c, priceMinYen: manYenToYen(event.target.value) }))}
+                  />
+                  <span className="text-muted-foreground text-xs">〜</span>
+                  <input
+                    inputMode="decimal"
+                    placeholder="上限"
+                    aria-label="支払総額の上限（万円）"
+                    className="border-border h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 text-sm"
+                    defaultValue={extra.priceMaxYen != null ? String(extra.priceMaxYen / 10_000) : ""}
+                    key={`pmax-${extra.priceMaxYen ?? "x"}`}
+                    onBlur={(event) => setExtra((c) => ({ ...c, priceMaxYen: manYenToYen(event.target.value) }))}
+                  />
+                </span>
+              </label>
+              <label className="flex min-w-0 flex-col gap-1">
+                <span className="text-muted-foreground text-xs font-bold">年式（西暦）</span>
+                <span className="flex items-center gap-1">
+                  <input
+                    inputMode="numeric"
+                    placeholder="から"
+                    aria-label="年式の下限"
+                    className="border-border h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 text-sm"
+                    defaultValue={extra.yearMin ?? ""}
+                    key={`ymin-${extra.yearMin ?? "x"}`}
+                    onBlur={(event) => setExtra((c) => ({ ...c, yearMin: parseFilterNumber(event.target.value) }))}
+                  />
+                  <span className="text-muted-foreground text-xs">〜</span>
+                  <input
+                    inputMode="numeric"
+                    placeholder="まで"
+                    aria-label="年式の上限"
+                    className="border-border h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 text-sm"
+                    defaultValue={extra.yearMax ?? ""}
+                    key={`ymax-${extra.yearMax ?? "x"}`}
+                    onBlur={(event) => setExtra((c) => ({ ...c, yearMax: parseFilterNumber(event.target.value) }))}
+                  />
+                </span>
+              </label>
+              <label className="flex min-w-0 flex-col gap-1">
+                <span className="text-muted-foreground text-xs font-bold">走行距離（万km）</span>
+                <span className="flex items-center gap-1">
+                  <input
+                    inputMode="decimal"
+                    placeholder="から"
+                    aria-label="走行距離の下限（万km）"
+                    className="border-border h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 text-sm"
+                    defaultValue={extra.distanceMinKm != null ? String(extra.distanceMinKm / 10_000) : ""}
+                    key={`dmin-${extra.distanceMinKm ?? "x"}`}
+                    onBlur={(event) => {
+                      const n = parseFilterNumber(event.target.value);
+                      setExtra((c) => ({ ...c, distanceMinKm: n == null ? null : Math.round(n * 10_000) }));
+                    }}
+                  />
+                  <span className="text-muted-foreground text-xs">〜</span>
+                  <input
+                    inputMode="decimal"
+                    placeholder="まで"
+                    aria-label="走行距離の上限（万km）"
+                    className="border-border h-10 min-w-0 flex-1 rounded-lg border bg-card px-2 text-sm"
+                    defaultValue={extra.distanceMaxKm != null ? String(extra.distanceMaxKm / 10_000) : ""}
+                    key={`dmax-${extra.distanceMaxKm ?? "x"}`}
+                    onBlur={(event) => {
+                      const n = parseFilterNumber(event.target.value);
+                      setExtra((c) => ({ ...c, distanceMaxKm: n == null ? null : Math.round(n * 10_000) }));
+                    }}
+                  />
+                </span>
+              </label>
             </div>
           </div>
           </Collapse>
