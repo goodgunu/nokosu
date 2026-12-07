@@ -13,3 +13,11 @@ test("追加と削除", () => {
   assert.deepEqual(addTag(["赤"], "通勤"), ["赤", "通勤"]);
   assert.deepEqual(removeTag(["赤", "通勤"], "赤"), ["通勤"]);
 });
+
+test("前に使ったタグをよく使う順に候補にする（付いているものは除く）", async () => {
+  const { usedTagCandidates } = await import("../lib/tags");
+  const list = [{ tags: ["通勤", "赤"] }, { tags: ["家族", "通勤"] }, { tags: "bad" as unknown }, {}];
+  assert.deepEqual(usedTagCandidates(list), ["通勤", "赤", "家族", "bad"]);
+  assert.deepEqual(usedTagCandidates(list, ["通勤"]), ["赤", "家族", "bad"]);
+  assert.deepEqual(usedTagCandidates(list, [], 1), ["通勤"]);
+});

@@ -45,6 +45,7 @@ import { priceChange } from "@/lib/price-history";
 import { ENDED_KEPT_LABEL, endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { StarRatingView } from "@/components/star-rating";
+import { PostSaveTags } from "@/components/post-save-tags";
 import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -97,6 +98,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const [introDone, setIntroDone] = useState(false);
   // 動きの対象カード: 通知から開いた／いま保存した（淡く1回）、お気に入りを変えた（短いフラッシュ）
   const [highlightId, setHighlightId] = useState("");
+  // 保存した直後にタグを付ける欄を出す車
+  const [tagAskId, setTagAskId] = useState("");
   const [flashId, setFlashId] = useState("");
   const flipRef = useRef<HTMLDivElement>(null);
   // まとめて選ぶ（見送り・削除）。選んでいる間は比較バーの代わりに操作バーを出す
@@ -272,6 +275,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     }
     setNotice("");
     setNoticeError(false);
+    setTagAskId("");
     setBusy("掲載を読み取っています");
     try {
       const result = await requestArchive(target);
@@ -326,6 +330,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       await reload();
       setFlashId("");
       setHighlightId(saved.record.id);
+      setTagAskId(saved.record.id);
       const photoNote =
         photoIndexes === null
           ? "写真は今のままです。"
@@ -493,6 +498,15 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               onKeep={(indexes) => void keepDraft(indexes)}
               onTextOnly={() => void keepDraft(null)}
               onCancel={() => setDraft(null)}
+            />
+          )}
+          {!draft && tagAskId && listings.some((item) => item.id === tagAskId) && (
+            <PostSaveTags
+              key={tagAskId}
+              record={listings.find((item) => item.id === tagAskId)!}
+              listings={listings}
+              onSaved={(next) => setListings((rows) => rows.map((row) => (row.id === next.id ? next : row)))}
+              onClose={() => setTagAskId("")}
             />
           )}
         </section>
