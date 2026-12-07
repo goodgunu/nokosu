@@ -845,6 +845,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             >
               {selectMode ? "選ぶのをやめる" : "まとめて選ぶ"}
             </button>
+            {!selectMode && (
+              <Link href="/visit" className="inline-flex h-11 items-center rounded-lg border border-border bg-card px-3 text-sm font-bold text-[#7A2E0B]" data-control="visit-plan-link">
+                見に行く順番
+              </Link>
+            )}
             {selectMode && (
               <button
                 type="button"
