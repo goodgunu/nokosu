@@ -46,6 +46,7 @@ import { ENDED_KEPT_LABEL, endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { StarRatingView } from "@/components/star-rating";
 import { PostSaveTags } from "@/components/post-save-tags";
+import { archiveErrorNotice, archiveErrorReason } from "@/lib/archive-error";
 import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -290,14 +291,15 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
           setNotice("この掲載は終了していました。以前保存した内容に、終了の印を付けました。");
         } else {
           setNoticeError(true);
-          setNotice("この掲載はすでに終了していて、価格も写真も取れません。載っているうちに保存してください。");
+          setNotice(`${archiveErrorNotice("ended")}（この掲載は価格も写真も取れません）`);
           throw new Handled("ended");
         }
         return;
       }
       if (result.status === "error") {
+        const text = archiveErrorNotice(archiveErrorReason(target, result.message), result.message);
         setNoticeError(true);
-        setNotice(result.message);
+        setNotice(text);
         throw new Handled(result.message);
       }
       setDraft(result.listing);
