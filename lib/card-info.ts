@@ -1,3 +1,4 @@
+import { normalizeDistanceText } from "@/lib/number-format";
 import { factValue, isBlankValue } from "@/lib/format";
 import { repairState, type Repair } from "@/lib/library-sort";
 import type { ArchiveRecord } from "@/lib/types";
@@ -29,7 +30,7 @@ export function cardInfo(r: ArchiveRecord): CardInfo {
   const year = clean(factValue(r, "年式") || factValue(r, "年式(初度登録年)"));
   return {
     year,
-    distance: clean(factValue(r, "走行距離")),
+    distance: normalizeDistanceText(clean(factValue(r, "走行距離"))),
     color: clean(r.color || factValue(r, "車体色") || factValue(r, "色")),
     repair: repairState(r),
     repairText: clean(factValue(r, "修復歴")),

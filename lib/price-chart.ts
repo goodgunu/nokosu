@@ -1,3 +1,4 @@
+import { formatManYen } from "@/lib/number-format";
 // 価格変動グラフ用の純粋ロジック。描画は components/price-history-chart.tsx
 import { yenFromManDisplay } from "@/lib/format";
 import { listingAgeBadge, jstMonthDay } from "@/lib/listing-age";
@@ -25,8 +26,7 @@ export type PriceChartSummary = {
 const LONG_DAYS = 7;
 
 export function manYenLabel(yen: number): string {
-  const man = Math.round(yen / 1000) / 10;
-  return `${man.toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万円`;
+  return formatManYen(yen);
 }
 
 function yenOf(point: Pick<PricePoint, "totalPrice" | "priceYen">): number | null {

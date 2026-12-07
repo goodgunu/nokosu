@@ -1,3 +1,4 @@
+import { normalizeDistanceText } from "@/lib/number-format";
 import { cardInfo } from "@/lib/card-info";
 import { factValue, isBlankValue } from "@/lib/format";
 import { distanceKm, repairState, totalYen } from "@/lib/library-sort";
@@ -74,7 +75,7 @@ export const COMPARE_ROWS: CompareRow[] = [
     },
     better: "high",
   },
-  { label: "走行距離", value: (r) => fact(r, "走行距離") || "未記載", rank: (r) => distanceKm(r), better: "low" },
+  { label: "走行距離", value: (r) => normalizeDistanceText(fact(r, "走行距離")) || "未記載", rank: (r) => distanceKm(r), better: "low" },
   {
     label: "修復歴",
     value: (r) => fact(r, "修復歴") || "未記載",

@@ -1,6 +1,7 @@
 // 販売店への問い合わせ文の下書き。コピーするだけで、送るのは本人。純粋な部分。
 import { factValue, displayName } from "@/lib/format";
 import { totalYen } from "@/lib/library-sort";
+import { formatManYen, normalizeDistanceText } from "@/lib/number-format";
 import { SOURCE_LABEL, sourceOf } from "@/lib/sites";
 import type { ArchiveRecord } from "@/lib/types";
 
@@ -14,19 +15,14 @@ export const INQUIRY_TEMPLATES: { id: InquiryId; label: string }[] = [
   { id: "visit", label: "来店の予約" },
 ];
 
-function manLabel(yen: number | null): string {
-  if (yen == null) return "";
-  const man = yen / 10_000;
-  return `${Number.isInteger(man) ? man : man.toFixed(1)}万円`;
-}
 
 export function inquiryContext(record: Pick<ArchiveRecord, "title" | "maker" | "model" | "shopName" | "source" | "id" | "sourceUrl" | "totalPrice" | "basePrice" | "priceYen" | "highlights" | "sections">) {
   const year = factValue(record, "年式").replace(/\s+/g, " ").trim();
-  const distance = factValue(record, "走行距離").replace(/\s+/g, " ").trim();
+  const distance = normalizeDistanceText(factValue(record, "走行距離"));
   return {
     shop: record.shopName?.trim() || "ご担当者",
     car: displayName(record as ArchiveRecord) || record.title,
-    price: manLabel(totalYen(record)),
+    price: formatManYen(totalYen(record)),
     year,
     distance,
     url: record.sourceUrl,
