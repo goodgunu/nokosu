@@ -4,6 +4,7 @@ import { withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
 import { sanitizeTags } from "@/lib/tags";
 import { sanitizeRating } from "@/lib/rating";
+import { sanitizeEstimates } from "@/lib/estimate-log";
 import { sanitizeCarMinDropYen } from "@/lib/notify-prefs";
 import type { ArchiveRecord, MemoEntry, WatchStatus } from "@/lib/types";
 
@@ -63,6 +64,11 @@ export async function PATCH(request: Request, context: Context) {
     const logs = sanitizeDealerLogs(body.dealerLogs);
     if (logs && logs.length) next.dealerLogs = logs;
     else delete next.dealerLogs;
+  }
+  if ("estimates" in body) {
+    const estimates = sanitizeEstimates(body.estimates);
+    if (estimates.length) next.estimates = estimates;
+    else delete next.estimates;
   }
   if ("rating" in body) {
     const rating = sanitizeRating(body.rating);

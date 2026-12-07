@@ -50,6 +50,10 @@ import { ENDED_KEPT_LABEL } from "@/lib/listing-end";
 import { RelTime } from "@/components/rel-time";
 import { ListingTagsCard } from "@/components/listing-tags-card";
 import { StarRatingInput } from "@/components/star-rating";
+import { EstimateLogCard } from "@/components/estimate-log-card";
+import { diffLabel, estimateViews, sanitizeEstimates } from "@/lib/estimate-log";
+import { formatManYen } from "@/lib/number-format";
+import { totalYen } from "@/lib/library-sort";
 import { NotifyThresholdCard } from "@/components/notify-threshold-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -402,6 +406,15 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         {change.kind !== "same" && change.previous && (
           <p className={`mt-1 text-sm ${change.kind === "down" ? "text-live" : ""}`}>前回 {change.previous}</p>
         )}
+        {(() => {
+          const latest = estimateViews(sanitizeEstimates(record.estimates), totalYen(record)).at(-1);
+          return latest ? (
+            <p className="mt-1 text-sm" data-detail="latest-estimate">
+              見積もり <span className="font-bold tabular-nums">{formatManYen(latest.entry.totalYen)}</span>
+              {latest.diffFromListedYen != null && <span className="text-muted-foreground ml-1 text-xs">（{diffLabel(latest.diffFromListedYen)}）</span>}
+            </p>
+          ) : null;
+        })()}
         </div>
 
         <div key={`watch-${statusFlash}`} className={`mt-4 flex rounded-full border bg-card p-1 ${statusFlash ? "motion-flash" : ""}`} data-detail="watch-status">
@@ -427,6 +440,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
                 <PriceDropBadgeView record={record} className="mt-3" />
         <PriceHistoryChart record={record} />
         <LoanEstimateCard record={record} />
+        <EstimateLogCard record={record} onChange={setRecord} />
 
         {keyFacts.length > 0 && (
           <section className="mt-8">

@@ -75,7 +75,7 @@ export function checkListing(id: string) {
 
 export function patchListing(
   id: string,
-  patch: Partial<Pick<ArchiveRecord, "memo" | "memoEntries" | "watchStatus" | "availability" | "lastCheckedAt" | "favorite" | "inspectionChecklist" | "dealerLogs" | "tags">> & {
+  patch: Partial<Pick<ArchiveRecord, "memo" | "memoEntries" | "watchStatus" | "availability" | "lastCheckedAt" | "favorite" | "inspectionChecklist" | "dealerLogs" | "tags" | "estimates">> & {
     // 自分の評価（星1〜5）。null で外す
     rating?: number | null;
     // この車だけの値下げ通知のしきい値（円）。null で外す（共通の設定に戻る）

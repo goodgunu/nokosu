@@ -133,6 +133,8 @@ export type ArchiveRecord = {
   endsAt?: string;
   memo: string;
   memoEntries?: MemoEntry[];
+  // 見積もりの記録（手入力。任意）
+  estimates?: import("@/lib/estimate-log").EstimateEntry[];
   // 自分の評価（星1〜5。任意）
   rating?: number;
   // 自由なタグ（任意。古い保存には無い）
