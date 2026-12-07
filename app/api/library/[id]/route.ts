@@ -2,6 +2,7 @@ import { currentUser, unauthorized } from "@/lib/current-user";
 import { deleteRecord, getRecord, isListingId, putRecord } from "@/lib/store";
 import { withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
+import { sanitizeTags } from "@/lib/tags";
 import type { ArchiveRecord, MemoEntry, WatchStatus } from "@/lib/types";
 
 type Context = { params: Promise<{ id: string }> };
@@ -60,6 +61,11 @@ export async function PATCH(request: Request, context: Context) {
     const logs = sanitizeDealerLogs(body.dealerLogs);
     if (logs && logs.length) next.dealerLogs = logs;
     else delete next.dealerLogs;
+  }
+  if ("tags" in body) {
+    const tags = sanitizeTags(body.tags);
+    if (tags.length) next.tags = tags;
+    else delete next.tags;
   }
   // 掲載終了の印が付いたときは、そのときの価格と日付を残す（すでに記録があればそのまま）
   const saved = next.availability === record.availability ? next : withEndInfo(record, next);

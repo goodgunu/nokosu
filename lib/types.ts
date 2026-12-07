@@ -131,6 +131,8 @@ export type ArchiveRecord = {
   endsAt?: string;
   memo: string;
   memoEntries?: MemoEntry[];
+  // 自由なタグ（任意。古い保存には無い）
+  tags?: string[];
   // 現車確認チェック・販売店への連絡履歴（任意）
   inspectionChecklist?: ChecklistItem[];
   dealerLogs?: DealerLogItem[];

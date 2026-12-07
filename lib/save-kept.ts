@@ -4,6 +4,7 @@ import { fetchCarsensorPhoto } from "@/lib/fetch-carsensor-photo";
 import { choosePhotoIndexes, PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
 import { appendPhotos, getRecord, isListingId, putRecord, replacePhotos, type StoredImage } from "@/lib/store";
 import { priceHistoryAfter, sanitizePriceHistory } from "@/lib/price-history";
+import { sanitizeTags } from "@/lib/tags";
 import { sanitizeEndInfo, sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
 import type { ArchiveRecord, Availability, MemoEntry, ParsedListing, SavedPhoto, WatchStatus } from "@/lib/types";
@@ -31,6 +32,7 @@ export function recordFromListing(
     ...(!listing.ended && availability !== "ended" && sanitizeListedAt(listing.endsAt) ? { endsAt: listing.endsAt } : {}),
     memo: previous?.memo ?? "",
     memoEntries: previous?.memoEntries,
+    ...(previous?.tags?.length ? { tags: previous.tags } : {}),
     ...(previous?.inspectionChecklist?.length ? { inspectionChecklist: previous.inspectionChecklist } : {}),
     ...(previous?.dealerLogs?.length ? { dealerLogs: previous.dealerLogs } : {}),
     title: listing.title,
@@ -155,6 +157,7 @@ export function sanitizeImportedRecord(input: unknown): ArchiveRecord | null {
     ...(record.availability === "ended" && sanitizeEndInfo(record.endInfo) ? { endInfo: sanitizeEndInfo(record.endInfo) } : {}),
     memo: typeof record.memo === "string" ? record.memo.slice(0, 4000) : "",
     memoEntries: sanitizeMemoEntries(record.memoEntries),
+    ...(sanitizeTags(record.tags).length ? { tags: sanitizeTags(record.tags) } : {}),
     ...(sanitizeChecklist(record.inspectionChecklist)?.length ? { inspectionChecklist: sanitizeChecklist(record.inspectionChecklist) } : {}),
     ...(sanitizeDealerLogs(record.dealerLogs)?.length ? { dealerLogs: sanitizeDealerLogs(record.dealerLogs) } : {}),
     title: text(record.title, 300),
