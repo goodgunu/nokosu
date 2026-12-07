@@ -1,5 +1,6 @@
 "use client";
 
+import { RelTime } from "@/components/rel-time";
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { describeNotice, describeRun, jstDateTime, sanitizeCheckLog, type CheckLog } from "@/lib/check-log";
@@ -46,7 +47,7 @@ export function CheckLogCard() {
             {log === null
               ? "記録を読み込んでいます…"
               : latest
-                ? `最終チェック ${jstDateTime(latest.at)}（日本時間） ・ ${describeRun(latest)}`
+                ? <>最終チェック <RelTime value={latest.at} /> ・ {describeRun(latest)}</>
                 : "毎朝7時ごろに、保存した車の価格と掲載状況を自動でチェックします。最初のチェックが終わると、ここに記録が出ます。"}
           </p>
         </div>

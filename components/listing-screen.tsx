@@ -38,7 +38,6 @@ import { SOURCE_LABEL, sourceOf } from "@/lib/sites";
 import { displayName, formatMonthDay, formatWhen, isBlankValue, ledgerFacts, vehicleHeading } from "@/lib/format";
 import { priceChange } from "@/lib/price-history";
 import { endSummary } from "@/lib/listing-end";
-import { jstDateTime } from "@/lib/check-log";
 import { jstFullDate } from "@/lib/listing-age";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { PriceHistoryChart } from "@/components/price-history-chart";
@@ -48,6 +47,7 @@ import { SimilarCarsLink } from "@/components/similar-cars-link";
 import { LoanEstimateCard } from "@/components/loan-estimate-card";
 import { PriceDropBadgeView } from "@/components/price-drop-badge";
 import { ENDED_KEPT_LABEL } from "@/lib/listing-end";
+import { RelTime } from "@/components/rel-time";
 import { ListingTagsCard } from "@/components/listing-tags-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -254,7 +254,6 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
     .map(visibleSection)
     .filter((section): section is TableSection => Boolean(section));
   const info = cardInfo(record);
-  const checked = record.lastCheckedAt ? jstDateTime(record.lastCheckedAt) : "";
   // 最後の確認の試み（失敗も含む）が、最後に読み取れた時刻より新しい＝直近は読み取れなかった
   const attemptFailed = Boolean(record.checkAttemptAt && Date.parse(record.checkAttemptAt) > Date.parse(record.lastCheckedAt || ""));
   const change = priceChange(record);
@@ -353,7 +352,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             <span className={record.availability === "ended" ? "font-bold text-black" : record.availability === "live" ? "font-bold text-live" : ""}>
               {record.availability === "ended" ? ENDED_KEPT_LABEL : record.availability === "live" ? "掲載中" : "まだ確認していません"}
             </span>
-            <span className="text-muted-foreground" data-detail="last-checked"> ・ 最後に確認 {checked || `${jstDateTime(record.savedAt)}（保存したとき）`}（日本時間）</span>
+            <span className="text-muted-foreground" data-detail="last-checked"> ・ 最後に確認 {record.lastCheckedAt ? <RelTime value={record.lastCheckedAt} /> : <><RelTime value={record.savedAt} />（保存したとき）</>}</span>
             <a href={record.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs leading-6 font-bold underline underline-offset-4" style={{ color: "#7A2E0B" }} data-detail="source-link">
               出典：{SOURCE_LABEL[sourceOf(record)]}の元の掲載ページを開く
             </a>
