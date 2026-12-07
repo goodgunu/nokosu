@@ -10,6 +10,7 @@ import { rememberListing, rememberPhotoOrigin } from "@/lib/listing-cache";
 import { NAV_FORWARD, vtStyle } from "@/lib/motion";
 import { COMPARE_ROWS, bestIds, mainEquipment } from "@/lib/compare-rows";
 import { vehicleHeading } from "@/lib/format";
+import { compareText } from "@/lib/compare-text";
 import { fetchListing, photoSrc } from "@/lib/remote";
 import type { ArchiveRecord } from "@/lib/types";
 
@@ -17,6 +18,23 @@ const ORANGE = "#E7692F";
 
 export function CompareScreen() {
   const [records, setRecords] = useState<ArchiveRecord[] | null>(null);
+  const [shareNote, setShareNote] = useState("");
+
+  async function shareText() {
+    if (!records || records.length < 2) return;
+    const text = compareText(records);
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: "のこすの比較", text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setShareNote("比べた内容を文字でコピーしました。LINEやメモに貼れます。");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setShareNote("コピーできませんでした。");
+    }
+  }
 
   useEffect(() => {
     const ids = readCompare();
@@ -37,8 +55,10 @@ export function CompareScreen() {
 
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto max-w-4xl px-3 py-5 sm:px-6 sm:py-6">
+      <div className="print:hidden">
+        <SiteHeader />
+      </div>
+      <main className="mx-auto max-w-4xl px-3 py-5 sm:px-6 sm:py-6 print:max-w-none print:p-0">
         <div className="flex items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">並べて比べる</h1>
@@ -46,10 +66,25 @@ export function CompareScreen() {
               選んだ車を同じ項目で並べます。<span className="font-bold" style={{ color: "#9C3D12" }}>オレンジ</span>はいちばん安い・新しい・少ない・修復歴なしの車です。
             </p>
           </div>
-          <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
+          <Button variant="outline" nativeButton={false} render={<Link href="/" />} className="print:hidden">
             一覧へ戻る
           </Button>
         </div>
+        {records && records.length >= 2 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden" data-compare="share">
+            <button type="button" className="h-11 rounded-full border border-border bg-card px-4 text-sm font-bold text-[#7A2E0B]" onClick={() => void shareText()}>
+              文字で共有・コピーする
+            </button>
+            <button type="button" className="h-11 rounded-full border border-border bg-card px-4 text-sm font-bold text-[#7A2E0B]" onClick={() => window.print()}>
+              印刷する
+            </button>
+            {shareNote && (
+              <p className="text-xs" role="status">
+                {shareNote}
+              </p>
+            )}
+          </div>
+        )}
 
         {records === null ? (
           <p className="text-muted-foreground mt-8 text-sm">読み込み中</p>
@@ -63,7 +98,7 @@ export function CompareScreen() {
             </Button>
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-2xl border bg-card" data-compare-count={records.length}>
+          <div className="mt-4 overflow-x-auto rounded-2xl border bg-card print:overflow-visible" data-compare-count={records.length}>
             <div className={`grid ${count >= 3 ? "min-w-max sm:min-w-0" : "w-full"}`} style={{ gridTemplateColumns: gridTemplate }}>
               <div className="sticky left-0 z-10 border-b bg-card" />
               {records.map((record) => {
@@ -98,7 +133,7 @@ export function CompareScreen() {
                       {heading.maker && <p className="text-muted-foreground mt-1.5 truncate text-xs font-medium">{heading.maker}</p>}
                       <p className="line-clamp-2 text-[13px] leading-snug font-bold break-words">{heading.heading || record.title}</p>
                     </Link>
-                    <button type="button" className="text-muted-foreground mt-1 text-xs underline" onClick={() => remove(record.id)}>
+                    <button type="button" className="text-muted-foreground mt-1 inline-flex min-h-11 items-center text-xs underline print:hidden" onClick={() => remove(record.id)}>
                       比較から外す
                     </button>
                   </div>
