@@ -117,6 +117,56 @@ html.dark [role="img"] {
 html.dark [role="img"] {
   color: #111111;
 }
+html.dark .bg-yahoo .text-live,
+html.dark .bg-yahoo-deep .text-live,
+html.dark .bg-\[\#ffdc00\] .text-live,
+html.dark .bg-\[\#f5c400\] .text-live,
+html.dark .bg-\[\#FFD400\] .text-live,
+html.dark .bg-\[\#E5C200\] .text-live,
+html.dark [style^="background:#ffdc00" i] .text-live,
+html.dark [style*=";background:#ffdc00" i] .text-live,
+html.dark [style^="background: rgb(255, 220, 0)"] .text-live,
+html.dark [style*="; background: rgb(255, 220, 0)"] .text-live,
+html.dark [style^="background-color:#ffdc00" i] .text-live,
+html.dark [style*=";background-color:#ffdc00" i] .text-live,
+html.dark [style^="background-color: rgb(255, 220, 0)"] .text-live,
+html.dark [style*="; background-color: rgb(255, 220, 0)"] .text-live,
+html.dark [style^="background:#f5c400" i] .text-live,
+html.dark [style*=";background:#f5c400" i] .text-live,
+html.dark [style^="background: rgb(245, 196, 0)"] .text-live,
+html.dark [style*="; background: rgb(245, 196, 0)"] .text-live,
+html.dark [style^="background:#FFD400" i] .text-live,
+html.dark [style*=";background:#FFD400" i] .text-live,
+html.dark [style^="background: rgb(255, 212, 0)"] .text-live,
+html.dark [style*="; background: rgb(255, 212, 0)"] .text-live,
+html.dark [role="img"] .text-live {
+  color: var(--live);
+}
+html.dark .bg-yahoo .text-ended,
+html.dark .bg-yahoo-deep .text-ended,
+html.dark .bg-\[\#ffdc00\] .text-ended,
+html.dark .bg-\[\#f5c400\] .text-ended,
+html.dark .bg-\[\#FFD400\] .text-ended,
+html.dark .bg-\[\#E5C200\] .text-ended,
+html.dark [style^="background:#ffdc00" i] .text-ended,
+html.dark [style*=";background:#ffdc00" i] .text-ended,
+html.dark [style^="background: rgb(255, 220, 0)"] .text-ended,
+html.dark [style*="; background: rgb(255, 220, 0)"] .text-ended,
+html.dark [style^="background-color:#ffdc00" i] .text-ended,
+html.dark [style*=";background-color:#ffdc00" i] .text-ended,
+html.dark [style^="background-color: rgb(255, 220, 0)"] .text-ended,
+html.dark [style*="; background-color: rgb(255, 220, 0)"] .text-ended,
+html.dark [style^="background:#f5c400" i] .text-ended,
+html.dark [style*=";background:#f5c400" i] .text-ended,
+html.dark [style^="background: rgb(245, 196, 0)"] .text-ended,
+html.dark [style*="; background: rgb(245, 196, 0)"] .text-ended,
+html.dark [style^="background:#FFD400" i] .text-ended,
+html.dark [style*=";background:#FFD400" i] .text-ended,
+html.dark [style^="background: rgb(255, 212, 0)"] .text-ended,
+html.dark [style*="; background: rgb(255, 212, 0)"] .text-ended,
+html.dark [role="img"] .text-ended {
+  color: var(--ended);
+}
 
 /* 明るい面 → ダークの面（クラス） */
 html.dark .bg-white,
