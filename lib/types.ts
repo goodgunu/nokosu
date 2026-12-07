@@ -133,6 +133,8 @@ export type ArchiveRecord = {
   endsAt?: string;
   memo: string;
   memoEntries?: MemoEntry[];
+  // 「買った」にしたときの掲載内容（マイカー。任意）
+  myCar?: import("@/lib/my-car").MyCarSnapshot;
   // 見積もりの記録（手入力。任意）
   estimates?: import("@/lib/estimate-log").EstimateEntry[];
   // 自分の評価（星1〜5。任意）

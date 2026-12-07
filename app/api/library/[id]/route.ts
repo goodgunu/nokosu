@@ -5,6 +5,7 @@ import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
 import { sanitizeTags } from "@/lib/tags";
 import { sanitizeRating } from "@/lib/rating";
 import { sanitizeEstimates } from "@/lib/estimate-log";
+import { myCarAfterStatus } from "@/lib/my-car";
 import { sanitizeCarMinDropYen } from "@/lib/notify-prefs";
 import type { ArchiveRecord, MemoEntry, WatchStatus } from "@/lib/types";
 
@@ -46,7 +47,12 @@ export async function PATCH(request: Request, context: Context) {
       return [{ at, text: item.text.trim().slice(0, 500) }];
     });
   }
-  if (isWatchStatus(body.watchStatus)) next.watchStatus = body.watchStatus;
+  if (isWatchStatus(body.watchStatus)) {
+    next.watchStatus = body.watchStatus;
+    const myCar = myCarAfterStatus(record, body.watchStatus);
+    if (myCar) next.myCar = myCar;
+    else delete next.myCar;
+  }
   if (typeof body.favorite === "boolean") {
     if (body.favorite) next.favorite = true;
     else delete next.favorite;

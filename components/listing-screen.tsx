@@ -50,6 +50,7 @@ import { ENDED_KEPT_LABEL } from "@/lib/listing-end";
 import { RelTime } from "@/components/rel-time";
 import { ListingTagsCard } from "@/components/listing-tags-card";
 import { StarRatingInput } from "@/components/star-rating";
+import { MyCarCard } from "@/components/my-car-card";
 import { EstimateLogCard } from "@/components/estimate-log-card";
 import { diffLabel, estimateViews, sanitizeEstimates } from "@/lib/estimate-log";
 import { formatManYen } from "@/lib/number-format";
@@ -441,7 +442,10 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
                 if (next === record.watchStatus) return;
                 setStatusFlash((n) => n + 1);
                 setRecord({ ...record, watchStatus: next });
-                void patchListing(record.id, { watchStatus: next });
+                // 「買った」にしたときはサーバーでマイカーの記録を作るので、返ってきた内容に合わせる
+                void patchListing(record.id, { watchStatus: next })
+                  .then((saved) => setRecord((current) => (current && current.id === saved.record.id ? { ...current, watchStatus: saved.record.watchStatus, myCar: saved.record.myCar } : current)))
+                  .catch(() => {});
               }}
             >
               {status.label}
@@ -449,6 +453,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
           ))}
         </div>
         <StarRatingInput record={record} onChange={setRecord} />
+        <MyCarCard record={record} />
 
                 <PriceDropBadgeView record={record} className="mt-3" />
         <PriceHistoryChart record={record} />

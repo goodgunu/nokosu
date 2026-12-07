@@ -7,6 +7,7 @@ import { priceHistoryAfter, sanitizePriceHistory } from "@/lib/price-history";
 import { sanitizeTags } from "@/lib/tags";
 import { sanitizeRating } from "@/lib/rating";
 import { sanitizeEstimates } from "@/lib/estimate-log";
+import { sanitizeMyCar } from "@/lib/my-car";
 import { sanitizeCarMinDropYen } from "@/lib/notify-prefs";
 import { sanitizeEndInfo, sanitizeListedAt, withEndInfo } from "@/lib/listing-end";
 import { sanitizeChecklist, sanitizeDealerLogs } from "@/lib/negotiation-memo";
@@ -38,6 +39,7 @@ export function recordFromListing(
     ...(previous?.tags?.length ? { tags: previous.tags } : {}),
     ...(sanitizeRating(previous?.rating) ? { rating: sanitizeRating(previous?.rating) } : {}),
     ...(sanitizeEstimates(previous?.estimates).length ? { estimates: sanitizeEstimates(previous?.estimates) } : {}),
+    ...(previous?.watchStatus === "bought" && sanitizeMyCar(previous?.myCar) ? { myCar: sanitizeMyCar(previous?.myCar) } : {}),
     ...(sanitizeCarMinDropYen(previous?.notifyMinDropYen) != null ? { notifyMinDropYen: sanitizeCarMinDropYen(previous?.notifyMinDropYen) } : {}),
     ...(previous?.inspectionChecklist?.length ? { inspectionChecklist: previous.inspectionChecklist } : {}),
     ...(previous?.dealerLogs?.length ? { dealerLogs: previous.dealerLogs } : {}),
@@ -166,6 +168,7 @@ export function sanitizeImportedRecord(input: unknown): ArchiveRecord | null {
     ...(sanitizeTags(record.tags).length ? { tags: sanitizeTags(record.tags) } : {}),
     ...(sanitizeRating(record.rating) ? { rating: sanitizeRating(record.rating) } : {}),
     ...(sanitizeEstimates(record.estimates).length ? { estimates: sanitizeEstimates(record.estimates) } : {}),
+    ...(record.watchStatus === "bought" && sanitizeMyCar(record.myCar) ? { myCar: sanitizeMyCar(record.myCar) } : {}),
     ...(sanitizeCarMinDropYen(record.notifyMinDropYen) != null ? { notifyMinDropYen: sanitizeCarMinDropYen(record.notifyMinDropYen) } : {}),
     ...(sanitizeChecklist(record.inspectionChecklist)?.length ? { inspectionChecklist: sanitizeChecklist(record.inspectionChecklist) } : {}),
     ...(sanitizeDealerLogs(record.dealerLogs)?.length ? { dealerLogs: sanitizeDealerLogs(record.dealerLogs) } : {}),

@@ -15,11 +15,11 @@ export function shopKey(r: Pick<ArchiveRecord, "shopName" | "shopAddress">): str
   return `${name || "販売店不明"}|${address}`;
 }
 
-/** 見送り・掲載終了の車は外し、販売店ごとにまとめる。保存した順番が先、残りは台数の多い順 */
+/** 見送り・買った・掲載終了の車は外し、販売店ごとにまとめる。保存した順番が先、残りは台数の多い順 */
 export function groupByShop<T extends Car>(records: T[], order: string[]): (Omit<ShopGroup, "cars"> & { cars: T[] })[] {
   const map = new Map<string, { key: string; shopName: string; address: string; cars: T[] }>();
   for (const r of records) {
-    if (r.watchStatus === "passed" || r.availability === "ended") continue;
+    if (r.watchStatus === "passed" || r.watchStatus === "bought" || r.availability === "ended") continue;
     const key = shopKey(r);
     const hit = map.get(key);
     if (hit) hit.cars.push(r);

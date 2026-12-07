@@ -63,7 +63,7 @@ export function VisitPlanScreen() {
           </div>
         ) : groups.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed bg-card px-4 py-6 text-sm" data-visit="empty">
-            検討中の車がありません（見送り・掲載終了の車は入りません）。<Link href="/" className="font-bold underline underline-offset-4">一覧へ戻る</Link>
+            検討中の車がありません（見送り・買った・掲載終了の車は入りません）。<Link href="/" className="font-bold underline underline-offset-4">一覧へ戻る</Link>
           </p>
         ) : (
           <ol className="mt-5 space-y-3" data-visit="groups">
