@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
+import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
 export const metadata: Metadata = {
   title: "ページが見つかりません",
@@ -16,9 +17,12 @@ export default function NotFound() {
           <Link href="/" aria-label="のこす トップへ" className="inline-flex min-h-11 items-center">
             <Wordmark height={26} />
           </Link>
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-white">
-            のこすとは
-          </Link>
+          <div className="flex items-center gap-1">
+            <ThemeToggle storageKey="nokosu-theme" />
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-white">
+              のこすとは
+            </Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-5 py-16 text-center">

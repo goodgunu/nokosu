@@ -8,8 +8,10 @@ import { NkBackToTop } from "@/components/nk-back-to-top";
 import { JsonLd, buildSiteJsonLd } from "@/components/json-ld";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/lib/legal";
 import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
+import { themeScript } from "@/lib/theme/theme-script";
 import "./globals.css";
 import "@/lib/motion/motion.css";
+import "./theme-dark.css";
 
 const SITE_URL = "https://fleet-maple-mto3zo3.vercel.app";
 const SITE_DESCRIPTION = "カーセンサー・グーネット・カババ・ヤフオクの中古車掲載を、掲載終了の前に自分のアカウントへ残すメモ。値下げや掲載終了はLINEでお知らせします。";
@@ -58,6 +60,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={SITE_JSON_LD} />
       </head>
       <body className="bg-background text-foreground min-h-full">
+        {/* 表示テーマ（ダーク）を最初の描画の前に決める。白い画面が一瞬出ないように */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript("nokosu-theme") }} />
         <MotionBoot />
         {/* ログインのクッキーがある人は、画面が動き出すまでトップを隠して「確認しています」を出す */}
         <script dangerouslySetInnerHTML={{ __html: AUTH_HINT_SCRIPT }} />

@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
+import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
     <div className="min-h-full" style={{ background: "#FFFFFF", color: "#1C1917" }}>
       <header style={{ background: "#E4682C", color: "#FFFFFF" }}>
-        <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3.5 sm:px-7">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-1.5 sm:px-7">
           <Link href="/" aria-label="のこす トップへ">
             <Wordmark height={26} />
           </Link>
+          <ThemeToggle storageKey="nokosu-theme" className="-mr-2" />
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-7">

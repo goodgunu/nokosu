@@ -1,0 +1,516 @@
+/*
+ * ダークモード（html.dark のときだけ効く）。描画前に lib/theme/theme-script.ts が html に "dark" を付けます。
+ * 1) 色の変数をダーク用にする
+ * 2) 直接書かれた明るい色（bg-white・style の #FFFFFF など）を、ダーク用の面と文字色に置きかえる
+ * 3) 黄色・緑のボタンのような「明るいままの面」の中は、文字を黒のままにする（--dk-fg を戻す）
+ * 切り替えに動きは付けません。ライトのときは何も変わりません。
+ */
+:root { color-scheme: light; }
+
+
+html.dark {
+  color-scheme: dark;
+  --orange: #E4682C;
+  --orange-ink: #f5b48c;
+  --live: #4ade80;
+  --green: #E4682C;
+  --background: #121212;
+  --foreground: #ececec;
+  --card: #1c1c1e;
+  --card-foreground: #ececec;
+  --popover: #1c1c1e;
+  --popover-foreground: #ececec;
+  --primary: #E4682C;
+  --primary-foreground: #ffffff;
+  --secondary: #242427;
+  --secondary-foreground: #ececec;
+  --muted: #242427;
+  --muted-foreground: #b0aca6;
+  --accent: #242427;
+  --accent-foreground: #ececec;
+  --destructive: #f87171;
+  --border: #38383b;
+  --input: #48484c;
+  --ring: #E4682C;
+  --stamp: #f08a57;
+  --dk-fg: #ececec;
+  --dk-fg-2: #c9c5bf;
+  --dk-fg-3: #b0aca6;
+  --dk-surface: #1c1c1e;
+  --dk-surface-2: #242427;
+  --dk-tint: #2b1d16;
+  --dk-tint-line: #5a3a2a;
+  --dk-accent-ink: #f5b48c;
+  --dk-green-ink: #6ee7a0;
+  --dk-green-bg: #15271d;
+  --dk-red-ink: #fca5a5;
+  --dk-red-bg: #2d1616;
+  --dk-amber-ink: #fcd34d;
+  --dk-amber-bg: #2b2412;
+  --dk-line: rgb(255 255 255 / 0.16);
+  --motion-lift-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
+  --motion-card-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+  --motion-dist-track: rgb(255 255 255 / 0.14);
+  --motion-dist-median: rgb(255 255 255 / 0.55);
+  --motion-dist-marker: #ececec;
+  --motion-field-error: #fca5a5;
+  --motion-chart-tooltip-bg: #ececec;
+  --motion-chart-tooltip-fg: #111111;
+}
+
+
+/* 明るいままの面（ブランドの黄色・スマホ画面のイラスト role="img"）。中はライトの色のまま */
+html.dark .bg-yahoo,
+html.dark .bg-yahoo-deep,
+html.dark .bg-\[\#ffdc00\],
+html.dark .bg-\[\#f5c400\],
+html.dark .bg-\[\#FFD400\],
+html.dark .bg-\[\#E5C200\],
+html.dark [style^="background:#ffdc00" i],
+html.dark [style*=";background:#ffdc00" i],
+html.dark [style^="background: rgb(255, 220, 0)"],
+html.dark [style*="; background: rgb(255, 220, 0)"],
+html.dark [style^="background-color:#ffdc00" i],
+html.dark [style*=";background-color:#ffdc00" i],
+html.dark [style^="background-color: rgb(255, 220, 0)"],
+html.dark [style*="; background-color: rgb(255, 220, 0)"],
+html.dark [style^="background:#f5c400" i],
+html.dark [style*=";background:#f5c400" i],
+html.dark [style^="background: rgb(245, 196, 0)"],
+html.dark [style*="; background: rgb(245, 196, 0)"],
+html.dark [style^="background:#FFD400" i],
+html.dark [style*=";background:#FFD400" i],
+html.dark [style^="background: rgb(255, 212, 0)"],
+html.dark [style*="; background: rgb(255, 212, 0)"],
+html.dark [role="img"] {
+  --dk-fg: #111111;
+  --dk-fg-2: #44403c;
+  --dk-fg-3: #6b6560;
+  --dk-surface: #ffffff;
+  --dk-surface-2: #f2f2f2;
+  --dk-tint: #fff6ef;
+  --dk-tint-line: #f0c8ae;
+  --dk-accent-ink: #7a2e0b;
+  --dk-green-ink: #046c30;
+  --dk-green-bg: #e7f6ec;
+  --dk-red-ink: #b91c1c;
+  --dk-red-bg: #fee2e2;
+  --dk-amber-ink: #92400e;
+  --dk-amber-bg: #fef3c7;
+  --dk-line: rgb(0 0 0 / 0.14);
+  --foreground: #111111;
+  --background: #f7f7f7;
+  --card: #ffffff;
+  --border: #e5e5e5;
+  --live: #008a00;
+  --muted: #f2f2f2;
+  --muted-foreground: #666666;
+  --card-foreground: #111111;
+  --orange-ink: #7a2e0b;
+  --stamp: #e4682c;
+  --input: #e5e5e5;
+  --secondary: #f7f7f7;
+  --accent: #f2f2f2;
+  --destructive: #b23a2b;
+  color-scheme: light;
+}
+
+html.dark [role="img"] {
+  color: #111111;
+}
+
+/* 明るい面 → ダークの面（クラス） */
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95,
+html.dark .bg-\[\#FFFFFF\],
+html.dark [class*="bg-[#FFFFFF]/"],
+html.dark .bg-\[\#ffffff\],
+html.dark [class*="bg-[#ffffff]/"] {
+  background-color: var(--dk-surface);
+}
+html.dark .bg-stone-100,
+html.dark .bg-stone-200,
+html.dark .bg-\[\#F2F2F2\],
+html.dark [class*="bg-[#F2F2F2]/"],
+html.dark .bg-\[\#f5f5f4\],
+html.dark [class*="bg-[#f5f5f4]/"],
+html.dark .bg-black\/5,
+html.dark .bg-black\/\[0\.05\],
+html.dark .bg-black\/10,
+html.dark .bg-\[\#FAF7F2\],
+html.dark [class*="bg-[#FAF7F2]/"] {
+  background-color: var(--dk-surface-2);
+}
+html.dark .bg-\[\#FFF8D6\],
+html.dark [class*="bg-[#FFF8D6]/"],
+html.dark .bg-\[\#fff8d6\],
+html.dark [class*="bg-[#fff8d6]/"],
+html.dark .bg-\[\#FFFDF2\],
+html.dark [class*="bg-[#FFFDF2]/"],
+html.dark .bg-\[\#FFF6EF\],
+html.dark [class*="bg-[#FFF6EF]/"],
+html.dark .bg-\[\#FFF1E6\],
+html.dark [class*="bg-[#FFF1E6]/"],
+html.dark .bg-\[\#FFF7F0\],
+html.dark [class*="bg-[#FFF7F0]/"],
+html.dark .bg-amber-100 {
+  background-color: var(--dk-tint);
+}
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-50,
+html.dark .bg-\[\#EAFBF0\],
+html.dark [class*="bg-[#EAFBF0]/"] {
+  background-color: var(--dk-green-bg);
+}
+html.dark .bg-sky-50 {
+  background-color: #14232e;
+}
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: var(--dk-red-bg);
+}
+html.dark .bg-yahoo .bg-black\/5,
+html.dark .bg-yahoo .bg-black\/\[0\.05\],
+html.dark .bg-yahoo .bg-black\/10 {
+  background-color: rgb(0 0 0 / 0.07);
+}
+html.dark .bg-yahoo .bg-white,
+html.dark .bg-yahoo .bg-white\/90,
+html.dark .bg-yahoo .bg-white\/95,
+html.dark .bg-\[\#ffdc00\] .bg-white,
+html.dark .bg-\[\#ffdc00\] .bg-white\/90,
+html.dark .bg-\[\#ffdc00\] .bg-white\/95 {
+  background-color: #ffffff;
+}
+
+/* 濃い文字 → ダークで読める文字（クラス）。黄色の面の中は --dk-fg で黒に戻ります */
+html.dark .text-black,
+html.dark .text-ink,
+html.dark .text-\[\#111111\],
+html.dark [class*="text-[#111111]/"],
+html.dark .text-\[\#0f1419\],
+html.dark [class*="text-[#0f1419]/"],
+html.dark .text-black\/85,
+html.dark .text-black\/80,
+html.dark .text-foreground {
+  color: var(--dk-fg);
+}
+html.dark .text-black\/75,
+html.dark .text-black\/70,
+html.dark .text-stone-700,
+html.dark .text-\[\#555555\],
+html.dark [class*="text-[#555555]/"] {
+  color: var(--dk-fg-2);
+}
+html.dark .text-\[\#6B6560\],
+html.dark [class*="text-[#6B6560]/"] {
+  color: var(--dk-fg-3);
+}
+html.dark .text-amber-900,
+html.dark .text-amber-500 {
+  color: var(--dk-amber-ink);
+}
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-\[\#057A35\],
+html.dark [class*="text-[#057A35]/"] {
+  color: var(--dk-green-ink);
+}
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: var(--dk-red-ink);
+}
+html.dark .text-\[\#7A2E0B\],
+html.dark [class*="text-[#7A2E0B]/"],
+html.dark .text-orange-ink {
+  color: var(--dk-accent-ink);
+}
+html.dark .text-sky-800 {
+  color: #7dd3fc;
+}
+
+/* 線 */
+html.dark .border-black\/10,
+html.dark .border-black\/15,
+html.dark .border-black\/20,
+html.dark .border-black {
+  border-color: var(--dk-line);
+}
+html.dark .border-\[\#F3E5AB\],
+html.dark [class*="border-[#F3E5AB]/"],
+html.dark .border-\[\#CBEFD8\],
+html.dark [class*="border-[#CBEFD8]/"],
+html.dark .border-emerald-200,
+html.dark .border-sky-200 {
+  border-color: var(--dk-tint-line);
+}
+html.dark .border-red-300 {
+  border-color: #7f1d1d;
+}
+
+/* style で直接書かれた色（!important で上書き。ライトでは効きません） */
+html.dark [style^="background:#FFFFFF" i],
+html.dark [style*=";background:#FFFFFF" i],
+html.dark [style^="background: rgb(255, 255, 255)"],
+html.dark [style*="; background: rgb(255, 255, 255)"],
+html.dark [style^="background:#ffffff" i],
+html.dark [style*=";background:#ffffff" i],
+html.dark [style^="background: rgb(255, 255, 255)"],
+html.dark [style*="; background: rgb(255, 255, 255)"],
+html.dark [style^="background:linear-gradient(180deg,#FFFFFF,#F4F4F6)" i],
+html.dark [style*=";background:linear-gradient(180deg,#FFFFFF,#F4F4F6)" i],
+html.dark [style^="background: linear-gradient(rgb(255, 255, 255), rgb(244, 244, 246))"],
+html.dark [style*="; background: linear-gradient(rgb(255, 255, 255), rgb(244, 244, 246))"] {
+  background: var(--dk-surface) !important;
+}
+html.dark [style^="background:#f5f5f4" i],
+html.dark [style*=";background:#f5f5f4" i],
+html.dark [style^="background: rgb(245, 245, 244)"],
+html.dark [style*="; background: rgb(245, 245, 244)"],
+html.dark [style^="background:#F2F2F2" i],
+html.dark [style*=";background:#F2F2F2" i],
+html.dark [style^="background: rgb(242, 242, 242)"],
+html.dark [style*="; background: rgb(242, 242, 242)"],
+html.dark [style^="background:#C5C3BE" i],
+html.dark [style*=";background:#C5C3BE" i],
+html.dark [style^="background: rgb(197, 195, 190)"],
+html.dark [style*="; background: rgb(197, 195, 190)"],
+html.dark [style^="background:#FAF7F2" i],
+html.dark [style*=";background:#FAF7F2" i],
+html.dark [style^="background: rgb(250, 247, 242)"],
+html.dark [style*="; background: rgb(250, 247, 242)"],
+html.dark [style^="background:#F4F4F5" i],
+html.dark [style*=";background:#F4F4F5" i],
+html.dark [style^="background: rgb(244, 244, 245)"],
+html.dark [style*="; background: rgb(244, 244, 245)"],
+html.dark [style^="background:#EDEDED" i],
+html.dark [style*=";background:#EDEDED" i],
+html.dark [style^="background: rgb(237, 237, 237)"],
+html.dark [style*="; background: rgb(237, 237, 237)"] {
+  background: var(--dk-surface-2) !important;
+}
+html.dark [style^="background:#F8D3B8" i],
+html.dark [style*=";background:#F8D3B8" i],
+html.dark [style^="background: rgb(248, 211, 184)"],
+html.dark [style*="; background: rgb(248, 211, 184)"],
+html.dark [style^="background:#F9E3D0" i],
+html.dark [style*=";background:#F9E3D0" i],
+html.dark [style^="background: rgb(249, 227, 208)"],
+html.dark [style*="; background: rgb(249, 227, 208)"],
+html.dark [style^="background:#FFF8D6" i],
+html.dark [style*=";background:#FFF8D6" i],
+html.dark [style^="background: rgb(255, 248, 214)"],
+html.dark [style*="; background: rgb(255, 248, 214)"],
+html.dark [style^="background:#fff8d6" i],
+html.dark [style*=";background:#fff8d6" i],
+html.dark [style^="background: rgb(255, 248, 214)"],
+html.dark [style*="; background: rgb(255, 248, 214)"],
+html.dark [style^="background:#FFF6EF" i],
+html.dark [style*=";background:#FFF6EF" i],
+html.dark [style^="background: rgb(255, 246, 239)"],
+html.dark [style*="; background: rgb(255, 246, 239)"],
+html.dark [style^="background:#FFF1E6" i],
+html.dark [style*=";background:#FFF1E6" i],
+html.dark [style^="background: rgb(255, 241, 230)"],
+html.dark [style*="; background: rgb(255, 241, 230)"],
+html.dark [style^="background:#FFF7F0" i],
+html.dark [style*=";background:#FFF7F0" i],
+html.dark [style^="background: rgb(255, 247, 240)"],
+html.dark [style*="; background: rgb(255, 247, 240)"] {
+  background: var(--dk-tint) !important;
+}
+html.dark [style^="background:#E7F6EC" i],
+html.dark [style*=";background:#E7F6EC" i],
+html.dark [style^="background: rgb(231, 246, 236)"],
+html.dark [style*="; background: rgb(231, 246, 236)"],
+html.dark [style^="background:#E8F8EE" i],
+html.dark [style*=";background:#E8F8EE" i],
+html.dark [style^="background: rgb(232, 248, 238)"],
+html.dark [style*="; background: rgb(232, 248, 238)"],
+html.dark [style^="background:#EAFBF0" i],
+html.dark [style*=";background:#EAFBF0" i],
+html.dark [style^="background: rgb(234, 251, 240)"],
+html.dark [style*="; background: rgb(234, 251, 240)"] {
+  background: var(--dk-green-bg) !important;
+}
+html.dark [style^="background:#FEE2E2" i],
+html.dark [style*=";background:#FEE2E2" i],
+html.dark [style^="background: rgb(254, 226, 226)"],
+html.dark [style*="; background: rgb(254, 226, 226)"] {
+  background: var(--dk-red-bg) !important;
+}
+html.dark [style^="color:#1C1917" i],
+html.dark [style*=";color:#1C1917" i],
+html.dark [style^="color: rgb(28, 25, 23)"],
+html.dark [style*="; color: rgb(28, 25, 23)"],
+html.dark [style^="color:#111" i],
+html.dark [style*=";color:#111" i],
+html.dark [style^="color: rgb(17, 17, 17)"],
+html.dark [style*="; color: rgb(17, 17, 17)"],
+html.dark [style^="color:#000000" i],
+html.dark [style*=";color:#000000" i],
+html.dark [style^="color: rgb(0, 0, 0)"],
+html.dark [style*="; color: rgb(0, 0, 0)"],
+html.dark [style^="color:#1c1917" i],
+html.dark [style*=";color:#1c1917" i],
+html.dark [style^="color: rgb(28, 25, 23)"],
+html.dark [style*="; color: rgb(28, 25, 23)"] {
+  color: var(--dk-fg) !important;
+}
+html.dark [style^="color:#52525B" i],
+html.dark [style*=";color:#52525B" i],
+html.dark [style^="color: rgb(82, 82, 91)"],
+html.dark [style*="; color: rgb(82, 82, 91)"],
+html.dark [style^="color:#44403C" i],
+html.dark [style*=";color:#44403C" i],
+html.dark [style^="color: rgb(68, 64, 60)"],
+html.dark [style*="; color: rgb(68, 64, 60)"],
+html.dark [style^="color:#57534E" i],
+html.dark [style*=";color:#57534E" i],
+html.dark [style^="color: rgb(87, 83, 78)"],
+html.dark [style*="; color: rgb(87, 83, 78)"],
+html.dark [style^="color:#57534e" i],
+html.dark [style*=";color:#57534e" i],
+html.dark [style^="color: rgb(87, 83, 78)"],
+html.dark [style*="; color: rgb(87, 83, 78)"],
+html.dark [style^="color:rgba(0,0,0,0.78)" i],
+html.dark [style*=";color:rgba(0,0,0,0.78)" i],
+html.dark [style^="color: rgba(0, 0, 0, 0.78)"],
+html.dark [style*="; color: rgba(0, 0, 0, 0.78)"],
+html.dark [style^="color:#33425e" i],
+html.dark [style*=";color:#33425e" i],
+html.dark [style^="color: rgb(51, 66, 94)"],
+html.dark [style*="; color: rgb(51, 66, 94)"],
+html.dark [style^="color:#555" i],
+html.dark [style*=";color:#555" i],
+html.dark [style^="color: rgb(85, 85, 85)"],
+html.dark [style*="; color: rgb(85, 85, 85)"] {
+  color: var(--dk-fg-2) !important;
+}
+html.dark [style^="color:#6B6560" i],
+html.dark [style*=";color:#6B6560" i],
+html.dark [style^="color: rgb(107, 101, 96)"],
+html.dark [style*="; color: rgb(107, 101, 96)"],
+html.dark [style^="color:#666" i],
+html.dark [style*=";color:#666" i],
+html.dark [style^="color: rgb(102, 102, 102)"],
+html.dark [style*="; color: rgb(102, 102, 102)"],
+html.dark [style^="color:#888888" i],
+html.dark [style*=";color:#888888" i],
+html.dark [style^="color: rgb(136, 136, 136)"],
+html.dark [style*="; color: rgb(136, 136, 136)"],
+html.dark [style^="color:#aaa" i],
+html.dark [style*=";color:#aaa" i],
+html.dark [style^="color: rgb(170, 170, 170)"],
+html.dark [style*="; color: rgb(170, 170, 170)"] {
+  color: var(--dk-fg-3) !important;
+}
+html.dark [style^="color:#7A2E0B" i],
+html.dark [style*=";color:#7A2E0B" i],
+html.dark [style^="color: rgb(122, 46, 11)"],
+html.dark [style*="; color: rgb(122, 46, 11)"],
+html.dark [style^="color:#9C3D12" i],
+html.dark [style*=";color:#9C3D12" i],
+html.dark [style^="color: rgb(156, 61, 18)"],
+html.dark [style*="; color: rgb(156, 61, 18)"],
+html.dark [style^="color:#B45309" i],
+html.dark [style*=";color:#B45309" i],
+html.dark [style^="color: rgb(180, 83, 9)"],
+html.dark [style*="; color: rgb(180, 83, 9)"],
+html.dark [style^="color:#92400E" i],
+html.dark [style*=";color:#92400E" i],
+html.dark [style^="color: rgb(146, 64, 14)"],
+html.dark [style*="; color: rgb(146, 64, 14)"] {
+  color: var(--dk-accent-ink) !important;
+}
+html.dark [style^="color:#046C30" i],
+html.dark [style*=";color:#046C30" i],
+html.dark [style^="color: rgb(4, 108, 48)"],
+html.dark [style*="; color: rgb(4, 108, 48)"],
+html.dark [style^="color:#057A35" i],
+html.dark [style*=";color:#057A35" i],
+html.dark [style^="color: rgb(5, 122, 53)"],
+html.dark [style*="; color: rgb(5, 122, 53)"],
+html.dark [style^="color:#05813A" i],
+html.dark [style*=";color:#05813A" i],
+html.dark [style^="color: rgb(5, 129, 58)"],
+html.dark [style*="; color: rgb(5, 129, 58)"] {
+  color: var(--dk-green-ink) !important;
+}
+html.dark [style^="color:#B91C1C" i],
+html.dark [style*=";color:#B91C1C" i],
+html.dark [style^="color: rgb(185, 28, 28)"],
+html.dark [style*="; color: rgb(185, 28, 28)"] {
+  color: var(--dk-red-ink) !important;
+}
+html.dark [style^="border-color:#F3E5AB" i],
+html.dark [style*=";border-color:#F3E5AB" i],
+html.dark [style^="border-color: rgb(243, 229, 171)"],
+html.dark [style*="; border-color: rgb(243, 229, 171)"],
+html.dark [style^="border-color:#F0C8AE" i],
+html.dark [style*=";border-color:#F0C8AE" i],
+html.dark [style^="border-color: rgb(240, 200, 174)"],
+html.dark [style*="; border-color: rgb(240, 200, 174)"],
+html.dark [style^="border-color:#F7E1D2" i],
+html.dark [style*=";border-color:#F7E1D2" i],
+html.dark [style^="border-color: rgb(247, 225, 210)"],
+html.dark [style*="; border-color: rgb(247, 225, 210)"],
+html.dark [style^="border-color:#D6D3D1" i],
+html.dark [style*=";border-color:#D6D3D1" i],
+html.dark [style^="border-color: rgb(214, 211, 209)"],
+html.dark [style*="; border-color: rgb(214, 211, 209)"] {
+  border-color: var(--dk-tint-line) !important;
+}
+html.dark [style^="border:1px solid #F0C8AE" i],
+html.dark [style*=";border:1px solid #F0C8AE" i],
+html.dark [style^="border: 1px solid rgb(240, 200, 174)"],
+html.dark [style*="; border: 1px solid rgb(240, 200, 174)"],
+html.dark [style^="border:2px solid #F0C8AE" i],
+html.dark [style*=";border:2px solid #F0C8AE" i],
+html.dark [style^="border: 2px solid rgb(240, 200, 174)"],
+html.dark [style*="; border: 2px solid rgb(240, 200, 174)"],
+html.dark [style^="border:1px solid #E3E3E6" i],
+html.dark [style*=";border:1px solid #E3E3E6" i],
+html.dark [style^="border: 1px solid rgb(227, 227, 230)"],
+html.dark [style*="; border: 1px solid rgb(227, 227, 230)"],
+html.dark [style^="border-color:rgba(60,60,67,0.22)" i],
+html.dark [style*=";border-color:rgba(60,60,67,0.22)" i],
+html.dark [style^="border-color: rgba(60, 60, 67, 0.22)"],
+html.dark [style*="; border-color: rgba(60, 60, 67, 0.22)"] {
+  border-color: var(--dk-line) !important;
+}
+
+/* 入力欄・ボタンの既定（UA の白い面を消す） */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  background-color: var(--dk-surface-2);
+  color: var(--dk-fg);
+  border-color: var(--dk-line);
+}
+html.dark ::placeholder {
+  color: var(--dk-fg-3);
+}
+
+/* スクロールの色味の層は、ダークでは出さない（暗い面に色が乗ると濁るため） */
+html.dark .motion-scroll-tint {
+  display: none;
+}
+
+/* ヘッダーのテーマ切り替えボタン */
+.theme-toggle {
+  color: inherit;
+  background: transparent;
+}
+.theme-toggle:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+html.dark .theme-toggle:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
