@@ -48,6 +48,7 @@ import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { StarRatingView } from "@/components/star-rating";
 import { PostSaveTags } from "@/components/post-save-tags";
 import { archiveErrorNotice, archiveErrorReason } from "@/lib/archive-error";
+import { readLibraryView, writeLibraryView, type LibraryView } from "@/lib/library-view";
 import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -88,6 +89,8 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
       return DEFAULT_PAGE_SIZE;
     }
   });
+  const [view, setView] = useState<LibraryView>(() => (typeof window === "undefined" ? "card" : readLibraryView(localStorage)));
+  const compact = view === "compact";
   const [page, setPage] = useState(() =>
     typeof window === "undefined" ? 1 : parsePage(new URLSearchParams(window.location.search).get("page")),
   );
@@ -838,6 +841,25 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                 このページをすべて選ぶ
               </button>
             )}
+            <div className="flex rounded-lg border border-border bg-card p-0.5" role="group" aria-label="一覧の見た目" data-control="library-view">
+              {([
+                ["card", "カード"],
+                ["compact", "コンパクト"],
+              ] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={view === id}
+                  onClick={() => {
+                    setView(id);
+                    writeLibraryView(localStorage, id);
+                  }}
+                  className={`h-10 min-w-11 rounded-md px-3 text-xs font-bold ${view === id ? "bg-[#E7692F] text-white" : "text-muted-foreground"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <label className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground text-xs font-bold">表示件数</span>
               <select
@@ -873,9 +895,9 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               <li
                 key={listing.id}
                 data-flip-id={listing.id}
-                className={`motion-card-lift min-w-0 rounded-2xl border bg-card shadow-sm ${listing.watchStatus === "passed" ? "opacity-60" : ""} ${flashId.startsWith(`${listing.id}:`) ? "motion-flash" : highlightId === listing.id ? "motion-highlight" : ""}`}
+                className={`motion-card-lift min-w-0 rounded-2xl border bg-card shadow-sm ${compact ? "grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[8rem_minmax(0,1fr)]" : ""} ${listing.watchStatus === "passed" ? "opacity-60" : ""} ${flashId.startsWith(`${listing.id}:`) ? "motion-flash" : highlightId === listing.id ? "motion-highlight" : ""}`}
               >
-                <div className="relative overflow-hidden rounded-t-2xl">
+                <div className={`relative overflow-hidden ${compact ? "row-span-2 rounded-l-2xl" : "rounded-t-2xl"}`}>
                   <FavoriteButton id={listing.id} favorite={Boolean(listing.favorite)} onToggle={() => void toggleFavorite(listing.id)} />
                   <Link
                     href={`/listings/${listing.id}`}
@@ -887,7 +909,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                     }}
                   >
                     <SharedElement name={vtName("photo", listing.id)}>
-                    <div className="motion-photo-zoom bg-muted aspect-[16/10] w-full overflow-hidden" data-card-photo={listing.id}>
+                    <div className={`motion-photo-zoom bg-muted w-full overflow-hidden ${compact ? "aspect-square h-full" : "aspect-[16/10]"}`} data-card-photo={listing.id}>
                       {listing.photoCount > 0 ? (
                         <ArchiveImage src={photoSrc(listing.id, 0, listing.updatedAt)} alt={`${listing.title}の写真`} className="size-full object-cover" />
                       ) : (
@@ -897,9 +919,9 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                     </SharedElement>
                   </Link>
                 </div>
-                <Link href={`/listings/${listing.id}`} transitionTypes={[NAV_FORWARD]} onClick={() => rememberListing(listing)} className="block min-w-0 border-t-2 border-t-[#E4682C] p-3 pb-1 sm:p-4 sm:pb-1">
+                <Link href={`/listings/${listing.id}`} transitionTypes={[NAV_FORWARD]} onClick={() => rememberListing(listing)} className={`block min-w-0 ${compact ? "border-l-2 border-l-[#E4682C] p-2.5 pb-0" : "border-t-2 border-t-[#E4682C] p-3 pb-1 sm:p-4 sm:pb-1"}`}>
                   {heading.maker && <p className="text-muted-foreground text-xs font-medium tracking-wide">{heading.maker}</p>}
-                  <h2 className="line-clamp-2 break-words text-[17px] font-bold leading-snug">{heading.heading || displayName(listing)}</h2>
+                  <h2 className={`break-words font-bold leading-snug ${compact ? "line-clamp-1 text-[15px]" : "line-clamp-2 text-[17px]"}`}>{heading.heading || displayName(listing)}</h2>
                   {endInfo ? (
                     <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-card="ended-summary">
                       <p className="flex items-baseline gap-1 leading-none">
@@ -916,12 +938,12 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                       <PriceNumber display={listing.totalPrice || listing.basePrice} className="text-[26px] font-extrabold tabular-nums text-[#E4682C]" data-card="total" />
                       {showsMan(listing.totalPrice || listing.basePrice) && <span className="text-sm font-bold">万円</span>}
                     </p>
-                    {base && (
+                    {base && !compact && (
                       <p className="text-muted-foreground text-[15px]">{sourceOf(listing) === "yahoo-auction" && !ended ? "現在の" : ""}車体価格 <span className="font-medium tabular-nums text-foreground">{base}</span></p>
                     )}
                   </div>
                   )}
-                  <div className="mt-2.5"><SpecChips info={info} /></div>
+                  {!compact && <div className="mt-2.5"><SpecChips info={info} /></div>}
                   <div className="mt-1.5"><PriceDropBadgeView record={listing} /></div>
                   <p className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
                     <span className="mr-1 inline-flex"><SourceBadge record={listing} /></span>
@@ -932,7 +954,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                     <ListingAgeBadge record={listing} className="ml-1" />
                   </p>
                 </Link>
-                <div className="flex justify-end px-2 pb-1.5 sm:px-3">
+                <div className={`flex justify-end px-2 pb-1.5 sm:px-3 ${compact ? "border-l-2 border-l-[#E4682C]" : ""}`}>
                   {selectMode ? (
                     <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm font-bold text-[#7A2E0B]" data-card="bulk-pick">
                       <input type="checkbox" className="size-5" checked={selectedIds.includes(listing.id)} onChange={() => setSelectedIds((current) => toggleSelected(current, listing.id))} />
@@ -952,11 +974,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             return (
               <div ref={flipRef} className="min-w-0">
                 {introDone ? (
-                  <ul key={`page-${paged.page}`} className="motion-crossfade min-w-0 space-y-3" data-library="cards">
+                  <ul key={`page-${paged.page}`} className={`motion-crossfade min-w-0 ${compact ? "space-y-2" : "space-y-3"}`} data-library="cards" data-view={view}>
                     {cards}
                   </ul>
                 ) : (
-                  <Stagger as="ul" skip={3} className="min-w-0 space-y-3">
+                  <Stagger as="ul" skip={3} className={`min-w-0 ${compact ? "space-y-2" : "space-y-3"}`}>
                     {cards}
                   </Stagger>
                 )}
