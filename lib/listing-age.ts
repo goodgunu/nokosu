@@ -90,3 +90,20 @@ export function listingAgeBadge(
     title: `のこすに保存した日（${since}）から${days}日。掲載開始日は掲載サイトから取れませんでした`,
   };
 }
+
+// 長期在庫のサイン。掲載開始日が分かれば掲載から90日以上、分からなければ保存から60日以上で、まだ掲載中の車だけ
+export const LONG_STOCK_LISTED_DAYS = 90;
+export const LONG_STOCK_SAVED_DAYS = 60;
+
+export function longStockSignal(
+  record: Pick<ArchiveRecord, "listedAt" | "savedAt" | "availability" | "endInfo">,
+  now: string | number | Date = Date.now(),
+): { days: number; label: string; title: string } | null {
+  if (record.availability === "ended") return null;
+  const badge = listingAgeBadge(record, now);
+  if (!badge) return null;
+  const limit = badge.kind === "listed" ? LONG_STOCK_LISTED_DAYS : LONG_STOCK_SAVED_DAYS;
+  if (badge.days < limit) return null;
+  const basis = badge.kind === "listed" ? `掲載から${badge.days}日` : `保存してから${badge.days}日（掲載開始日は不明）`;
+  return { days: badge.days, label: "掲載が長め・交渉の余地ありかも", title: `${basis}たっています。値引きや諸費用の相談がしやすいことがあります（目安です）` };
+}

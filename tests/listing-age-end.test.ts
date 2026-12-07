@@ -153,3 +153,13 @@ test("カババ: 「公開」の日付を掲載開始日として読む", () => 
   assert.equal(live.status, "ok");
   if (live.status === "ok") assert.equal(jstDateKey(live.listing.listedAt), "2026-10-16");
 });
+
+test("長期在庫のサイン：掲載から90日／保存から60日以上の掲載中だけ", async () => {
+  const { longStockSignal } = await import("../lib/listing-age");
+  const now = "2026-12-07T03:00:00Z";
+  assert.equal(longStockSignal({ savedAt: "2026-11-01T00:00:00Z", availability: "live" } as never, now), null);
+  assert.match(longStockSignal({ savedAt: "2026-10-01T00:00:00Z", availability: "live" } as never, now)!.label, /交渉の余地/);
+  assert.equal(longStockSignal({ savedAt: "2026-10-01T00:00:00Z", availability: "ended" } as never, now), null);
+  assert.equal(longStockSignal({ savedAt: "2026-12-01T00:00:00Z", listedAt: "2026-10-01T00:00:00Z", availability: "live" } as never, now), null);
+  assert.ok(longStockSignal({ savedAt: "2026-12-01T00:00:00Z", listedAt: "2026-08-01T00:00:00Z", availability: "live" } as never, now));
+});

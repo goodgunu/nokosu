@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { listingAgeBadge } from "@/lib/listing-age";
+import { listingAgeBadge, longStockSignal } from "@/lib/listing-age";
+import { StatusBadge } from "@/components/status-badge";
 import type { ArchiveRecord } from "@/lib/types";
 
 // 「掲載から○日」（掲載サイトの掲載開始日から）と「保存から○日」（のこすに保存した日から）を見分けられる小さな印。
@@ -20,16 +21,18 @@ export function ListingAgeBadge({
   const badge = listingAgeBadge(record, now ?? mountedAt);
   if (!badge) return null;
   const listed = badge.kind === "listed";
+  const long = longStockSignal(record, now ?? mountedAt);
   return (
-    <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${listed ? "" : "border"} ${className}`}
-      style={listed ? { background: "#FFF1E6", color: "#9C3D12" } : { borderColor: "#D6D3D1", color: "#57534E", background: "#FFFFFF" }}
-      title={badge.title}
-      data-age={badge.kind}
-      data-age-days={badge.days}
-    >
-      {badge.label}
-      <span className="sr-only">（{badge.title}）</span>
-    </span>
+    <>
+      <StatusBadge tone={listed ? "listed" : "neutral"} className={className} title={badge.title} data-age={badge.kind} data-age-days={badge.days}>
+        {badge.label}
+        <span className="sr-only">（{badge.title}）</span>
+      </StatusBadge>
+      {long && (
+        <StatusBadge tone="notice" className="ml-1" title={long.title} data-badge="long-stock">
+          {long.label}
+        </StatusBadge>
+      )}
+    </>
   );
 }
