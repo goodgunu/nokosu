@@ -44,6 +44,7 @@ import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { PriceHistoryChart } from "@/components/price-history-chart";
 import { NegotiationMemoCard } from "@/components/negotiation-memo-card";
 import { SameModelMarketCard } from "@/components/same-model-market-card";
+import { SimilarCarsLink } from "@/components/similar-cars-link";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { peekListing } from "@/lib/listing-cache";
@@ -434,6 +435,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
 
         <NegotiationMemoCard record={record} onChange={setRecord} />
         <SameModelMarketCard record={record} />
+        <SimilarCarsLink record={record} />
 
         <section className="mt-8 rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-baseline justify-between">

@@ -81,6 +81,23 @@ export function carsensorSoubaUrl(codes: CarsensorModelCodes): string {
   return `https://www.carsensor.net/usedcar/b${codes.csMakerCode}/s${codes.csModelCode}/souba/`;
 }
 
+/** 同じ車種の在庫一覧（相場ページではなく、探す用）。実測で 200 を返す形 */
+export function carsensorCatalogUrl(codes: CarsensorModelCodes): string {
+  return `https://www.carsensor.net/usedcar/b${codes.csMakerCode}/s${codes.csModelCode}/index.html`;
+}
+
+/**
+ * 終了した掲載向け「似た車を探す」リンク。
+ * コードがあれば車種一覧、なければフリーワード検索。データ取得はしない。
+ */
+export function carsensorSimilarSearchUrl(record: CarsensorMarketLinkInput): string | null {
+  const codes = carsensorCodesFrom(record);
+  if (codes) return carsensorCatalogUrl(codes);
+  const key = sameModelKey(record);
+  if (!key) return null;
+  return `https://www.carsensor.net/usedcar/freeword/${encodeURIComponent(key)}/index.html`;
+}
+
 /**
  * 同じ車種のカーセンサー相場（または検索）ページURL。
  * コードがあれば車種の相場ページ、なければ車種名のフリーワード検索。
