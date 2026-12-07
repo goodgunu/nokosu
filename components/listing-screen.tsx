@@ -553,6 +553,17 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
             </p>
           )}
         </section>
+        <p className="text-muted-foreground pb-2 text-xs leading-6">
+          <a
+            href="https://oku-bice.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cross-site="oku"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            この車のパーツは、おくで残せるよ
+          </a>
+        </p>
         <LineAddCard />
       </main>
 

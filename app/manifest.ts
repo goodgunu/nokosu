@@ -11,6 +11,17 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
+    // Android の共有メニューから開く（GET。title / text / url を /share-target へ渡す）
+    share_target: {
+      action: "/share-target",
+      method: "GET",
+      enctype: "application/x-www-form-urlencoded",
+      params: {
+        title: "title",
+        text: "text",
+        url: "url",
+      },
+    },
     background_color: "#f7f7f7",
     theme_color: "#e4682c",
     // app/icon.png（512×512）は /icon.png で配信。180 は app/apple-icon.png（/apple-icon.png）

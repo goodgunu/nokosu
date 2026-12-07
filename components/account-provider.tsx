@@ -125,7 +125,7 @@ function readNoHint(): boolean | null {
 
 function isGatedPath(pathname: string): boolean {
   if (pathname === "/") return true;
-  return ["/listings", "/compare", "/line", "/from-line"].some((base) => pathname === base || pathname.startsWith(`${base}/`));
+  return ["/listings", "/compare", "/line", "/from-line", "/share-target"].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
 function currentPath(): string {
