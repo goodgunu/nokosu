@@ -7,6 +7,7 @@ import { SOURCE_BADGE_CLASS, SourceBadge } from "@/components/source-badge";
 import { PriceNumber, SpecChips, priceNumber, showsMan } from "@/components/spec-chip";
 import { ArchiveImage } from "@/components/archive-image";
 import { PhotoPicker } from "@/components/photo-picker";
+import { DeleteAllCard } from "@/components/delete-all-card";
 import { LineAddCard } from "@/components/line-add-link";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -583,6 +584,17 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   一覧をCSVで書き出す
                 </Button>
               </div>
+              <DeleteAllCard
+                count={listings.length}
+                onDeleted={(deleted) => {
+                  setListings([]);
+                  setCompareIds([]);
+                  setLocalCount(0);
+                  exitSelect();
+                  setNoticeError(false);
+                  setNotice(`保存データを削除しました（${deleted}台）。`);
+                }}
+              />
             </div>
           </Collapse>
           <Collapse open={toolsOpen === "filters"} id="library-filters">

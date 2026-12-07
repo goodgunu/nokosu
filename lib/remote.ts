@@ -150,3 +150,7 @@ export async function loadRemotePhotos(record: ArchiveRecord) {
 }
 
 export type { WatchStatus };
+
+export function deleteAllRemoteData(confirm: string) {
+  return requestJson<{ ok: boolean; deleted: number }>("/api/library/all", { method: "DELETE", body: JSON.stringify({ confirm }) });
+}

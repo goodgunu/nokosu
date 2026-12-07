@@ -171,6 +171,29 @@ export async function deleteRecord(email: string, id: string): Promise<void> {
   await r2Delete([file]).catch(() => undefined);
 }
 
+// 本人の保存データをすべて消す（車の記録・保存した写真・共有ページ・自動チェックの記録）。
+// ほかの人のフォルダには触れない。アカウントとLINE連携・通知の設定は残す
+export async function deleteAllUserData(email: string): Promise<{ deleted: number }> {
+  const folder = userFolder(email);
+  if (!/^[a-f0-9]{20}$/.test(folder)) return { deleted: 0 };
+  const records = await listRecords(email);
+  for (const record of records) await deleteRecord(email, record.id);
+  // 記録が無くなった写真が残っていれば、本人のフォルダの分だけまとめて消す
+  if (fileStoreEnabled()) {
+    await rm(path.join(dataDir(), "photos", folder), { recursive: true, force: true });
+    await rm(path.join(dataDir(), "records", folder), { recursive: true, force: true });
+    await rm(path.join(dataDir(), "check-log", `${folder}.json`), { force: true });
+  } else {
+    const leftovers = [
+      ...(await listBlobPathnames(`photos/${folder}/`)),
+      ...(await listBlobPathnames(`records/${folder}/`)),
+      `check-log/${folder}.json`,
+    ];
+    await r2Delete(leftovers).catch(() => undefined);
+  }
+  return { deleted: records.length };
+}
+
 export async function adoptLegacyLibrary(email: string): Promise<void> {
   const owner = await getOwner();
   if (!owner || owner.email !== email) return;
