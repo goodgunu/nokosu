@@ -7,19 +7,28 @@ import {
   newChecklistItem,
   newDealerLog,
   presetChecklist,
+  initialChecklist,
   sanitizeChecklist,
   sanitizeDealerLogs,
 } from "../lib/negotiation-memo";
 import { sanitizeImportedRecord } from "../lib/save-kept";
 import type { ArchiveRecord } from "../lib/types";
 
-test("定番プリセットは8項目", () => {
-  assert.equal(CHECKLIST_PRESETS.length, 8);
+test("定番プリセット：見に行く前の項目（修復歴・記録簿・車検・タイヤ・下回り）を含む", () => {
+  assert.equal(CHECKLIST_PRESETS.length, 13);
+  const labels = CHECKLIST_PRESETS.map((item) => item.label).join(" ");
+  for (const word of ["修復歴", "記録簿", "車検", "タイヤの溝", "下回り"]) assert.ok(labels.includes(word), word);
   const list = presetChecklist();
-  assert.equal(list.length, 8);
+  assert.equal(list.length, 13);
   assert.ok(list.every((item) => item.checked === false));
   const kept = presetChecklist([{ id: "engine", label: "旧", checked: true }]);
   assert.equal(kept.find((item) => item.id === "engine")?.checked, true);
+  // 自分で足した項目は消さず、足りない定番だけ後ろに足す
+  const custom = presetChecklist([{ id: "mine", label: "自分の項目", checked: true }]);
+  assert.equal(custom[0].id, "mine");
+  assert.equal(custom.length, 14);
+  assert.deepEqual(initialChecklist(undefined).map((item) => item.id), CHECKLIST_PRESETS.map((item) => item.id));
+  assert.equal(initialChecklist([{ id: "x", label: "既存", checked: false }]).length, 1);
   assert.equal(dealerChannelLabel("phone"), "電話");
   assert.equal(dealerChannelLabel("visit"), "来店");
 });

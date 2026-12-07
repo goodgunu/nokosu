@@ -6,6 +6,7 @@ import {
   checklistProgress,
   DEALER_CHANNELS,
   dealerChannelLabel,
+  initialChecklist,
   newChecklistItem,
   newDealerLog,
   presetChecklist,
@@ -28,7 +29,7 @@ type Props = {
 export function NegotiationMemoCard({ record, onChange }: Props) {
   const [openCheck, setOpenCheck] = useState(false);
   const [openLogs, setOpenLogs] = useState(false);
-  const [checklist, setChecklist] = useState<ChecklistItem[]>(() => sanitizeChecklist(record.inspectionChecklist) ?? []);
+  const [checklist, setChecklist] = useState<ChecklistItem[]>(() => initialChecklist(record.inspectionChecklist));
   const [logs, setLogs] = useState<DealerLogItem[]>(() => sanitizeDealerLogs(record.dealerLogs) ?? []);
   const [customLabel, setCustomLabel] = useState("");
   const [channel, setChannel] = useState<DealerChannel>("phone");
@@ -38,7 +39,7 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setChecklist(sanitizeChecklist(record.inspectionChecklist) ?? []);
+    setChecklist(initialChecklist(record.inspectionChecklist));
     setLogs(sanitizeDealerLogs(record.dealerLogs) ?? []);
   }, [record.id, record.inspectionChecklist, record.dealerLogs]);
 
@@ -61,12 +62,12 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
     try {
       const saved = await patchListing(record.id, { inspectionChecklist: nextChecklist, dealerLogs: nextLogs });
       onChange(saved.record);
-      setChecklist(sanitizeChecklist(saved.record.inspectionChecklist) ?? []);
+      setChecklist(initialChecklist(saved.record.inspectionChecklist));
       setLogs(sanitizeDealerLogs(saved.record.dealerLogs) ?? []);
       setMessage("保存しました");
     } catch {
       onChange(record);
-      setChecklist(sanitizeChecklist(record.inspectionChecklist) ?? []);
+      setChecklist(initialChecklist(record.inspectionChecklist));
       setLogs(sanitizeDealerLogs(record.dealerLogs) ?? []);
       setError("保存できませんでした。もう一度お試しください。");
     } finally {
@@ -121,8 +122,8 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
       <div className="rounded-xl border bg-card px-4 py-3 shadow-sm" style={{ borderColor: "#F0C8AE" }}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-bold">現車確認チェック（{progress.checked}/{progress.total || "−"}）</h2>
-            <p className="text-muted-foreground text-xs leading-5">見に行ったときに確認したい項目を、その場でチェックできます。</p>
+            <h2 className="text-sm font-bold">見に行く前・現車確認チェック（{progress.checked}/{progress.total || "−"}）</h2>
+            <p className="text-muted-foreground text-xs leading-5">修復歴・記録簿・車検の残り・タイヤの溝・下回りのサビなどを、1台ごとにチェックできます。</p>
           </div>
           <button
             type="button"
@@ -139,7 +140,7 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
         {openCheck && (
           <div className="mt-3 space-y-2 border-t pt-3" style={{ borderColor: "#F0C8AE" }}>
             {checklist.length === 0 && (
-              <p className="text-muted-foreground text-xs leading-5">まだ項目がありません。「定番の項目を入れる」から始められます。</p>
+              <p className="text-muted-foreground text-xs leading-5">まだ項目がありません。「定番の項目を足す」から始められます。</p>
             )}
             <ul className="space-y-1" ref={checkRef}>
               {checklist.map((item) => (
@@ -170,7 +171,7 @@ export function NegotiationMemoCard({ record, onChange }: Props) {
             </ul>
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" disabled={busy} onClick={loadPresets} className="min-h-11 rounded-full border px-4 text-xs font-bold" style={{ borderColor: "#F0C8AE", color: "#7A2E0B" }} data-control="load-presets">
-                定番の項目を入れる
+                定番の項目を足す
               </button>
             </div>
             <form

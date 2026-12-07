@@ -16,6 +16,7 @@ export const DEALER_CHANNELS: { id: DealerChannel; label: string }[] = [
   { id: "other", label: "その他" },
 ];
 
+// 見に行く前・現車確認の定番項目。id は古い保存と合わせるため変えない（後ろに足すだけ）
 export const CHECKLIST_PRESETS: { id: string; label: string }[] = [
   { id: "exterior", label: "外装のキズ・凹み・再塗装" },
   { id: "underbody", label: "下回り・足回りのサビ" },
@@ -25,6 +26,11 @@ export const CHECKLIST_PRESETS: { id: string; label: string }[] = [
   { id: "inspection", label: "車検残・法定整備" },
   { id: "estimate", label: "見積書の諸費用内訳" },
   { id: "warranty", label: "保証内容・納車時期" },
+  { id: "stock", label: "行く前に在庫と来店日時を確認" },
+  { id: "tires", label: "タイヤの溝・製造年" },
+  { id: "interior", label: "内装の汚れ・臭い・シート" },
+  { id: "electric", label: "エアコン・ナビ・電装品の動作" },
+  { id: "keys", label: "スペアキー・取扱説明書" },
 ];
 
 export function dealerChannelLabel(channel: DealerChannel | string): string {
@@ -39,13 +45,18 @@ function shortId(): string {
   return `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// 定番の項目を足す。自分で足した項目とチェック済みの状態は残し、足りない定番だけを後ろに足す
 export function presetChecklist(existing?: ChecklistItem[] | null): ChecklistItem[] {
-  const checked = new Map((existing ?? []).map((item) => [item.id, item.checked]));
-  return CHECKLIST_PRESETS.map((item) => ({
-    id: item.id,
-    label: item.label,
-    checked: checked.get(item.id) === true,
-  }));
+  const current = existing ?? [];
+  const have = new Set(current.map((item) => item.id));
+  const missing = CHECKLIST_PRESETS.filter((item) => !have.has(item.id)).map((item) => ({ id: item.id, label: item.label, checked: false }));
+  return [...current, ...missing].slice(0, CHECKLIST_LIMIT);
+}
+
+/** まだ一度も使っていない車に、最初から見せておく項目（保存はチェックしたときに初めて行う） */
+export function initialChecklist(saved?: ChecklistItem[] | null): ChecklistItem[] {
+  const list = sanitizeChecklist(saved) ?? [];
+  return list.length ? list : presetChecklist([]);
 }
 
 export function sanitizeChecklist(input: unknown): ChecklistItem[] | undefined {
