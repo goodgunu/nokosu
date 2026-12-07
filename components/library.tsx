@@ -42,12 +42,13 @@ import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
 import { priceChange } from "@/lib/price-history";
 import { endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
-import { photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
+import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
 import { BOTTOM_BAR_BG, BOTTOM_BAR_CLASS, libraryMainPadClass } from "@/lib/bottom-chrome";
 import { rememberListing, rememberPhotoOrigin } from "@/lib/listing-cache";
 import { useBottomBarFlag } from "@/components/use-bottom-bar-flag";
+import { bulkDeleteConfirmText, bulkResultNotice, keepVisible, runBulk, toggleAll, toggleSelected } from "@/lib/bulk-select";
 import { Collapse, NAV_FORWARD, Presence, SaveButton, SharedElement, Stagger, showToast, useCountUp, useFlipList, usePop, vtName } from "@/lib/motion";
 
 
@@ -94,7 +95,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   const [highlightId, setHighlightId] = useState("");
   const [flashId, setFlashId] = useState("");
   const flipRef = useRef<HTMLDivElement>(null);
-  useBottomBarFlag(compareIds.length > 0);
+  // まとめて選ぶ（見送り・削除）。選んでいる間は比較バーの代わりに操作バーを出す
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  useBottomBarFlag(compareIds.length > 0 || selectMode);
   const [toolsOpen, setToolsOpen] = useState<"" | "filters" | "backup">("");
 
   async function reload() {
@@ -195,6 +200,48 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
     }
   }
   const counts = useMemo(() => sourceCounts(listings, "all", query), [listings, query]);
+
+  function exitSelect() {
+    setSelectMode(false);
+    setSelectedIds([]);
+  }
+
+  async function bulkPass() {
+    const ids = keepVisible(selectedIds, listings.map((item) => item.id));
+    if (!ids.length || bulkBusy) return;
+    setBulkBusy(true);
+    const result = await runBulk(ids, (id) => patchListing(id, { watchStatus: "passed" }));
+    const done = new Set(result.done);
+    setListings((rows) => rows.map((row) => (done.has(row.id) ? { ...row, watchStatus: "passed" } : row)));
+    setBulkBusy(false);
+    setNoticeError(result.failed.length > 0);
+    setNotice(bulkResultNotice("pass", result.done.length, result.failed.length));
+    setSelectedIds(result.failed);
+    if (!result.failed.length) setSelectMode(false);
+  }
+
+  async function bulkDelete() {
+    const ids = keepVisible(selectedIds, listings.map((item) => item.id));
+    if (!ids.length || bulkBusy) return;
+    if (!window.confirm(bulkDeleteConfirmText(ids.length))) return;
+    setBulkBusy(true);
+    const result = await runBulk(ids, async (id) => {
+      await deleteRemoteListing(id);
+      await deleteListing(id).catch(() => undefined);
+    });
+    const done = new Set(result.done);
+    setListings((rows) => rows.filter((row) => !done.has(row.id)));
+    setCompareIds((current) => {
+      const next = current.filter((id) => !done.has(id));
+      writeCompare(next);
+      return next;
+    });
+    setBulkBusy(false);
+    setNoticeError(result.failed.length > 0);
+    setNotice(bulkResultNotice("delete", result.done.length, result.failed.length));
+    setSelectedIds(result.failed);
+    if (!result.failed.length) setSelectMode(false);
+  }
 
   function toggleCompare(id: string) {
     setCompareIds((current) => {
@@ -391,7 +438,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
   return (
     <>
       <SiteHeader />
-      <main className={`mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 ${libraryMainPadClass(compareIds.length)}`}>
+      <main className={`mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 ${libraryMainPadClass(compareIds.length + (selectMode ? 1 : 0))}`}>
         <section className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
           <label htmlFor="carsensor-url" className="mb-2 block text-sm font-bold">
             中古車の詳細ページURL（カーセンサー・グーネット・カババ・ヤフオク）
@@ -723,6 +770,25 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               <span className="font-bold tabular-nums">{paged.total}</span>台中{" "}
               <span className="font-bold tabular-nums">{paged.from}〜{paged.to}</span>台を表示
             </p>
+            <button
+              type="button"
+              data-control="bulk-select"
+              aria-pressed={selectMode}
+              onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}
+              className={`h-11 rounded-lg border px-3 text-sm font-bold ${selectMode ? "border-[#E7692F] bg-[#E7692F] text-white" : "border-border bg-card text-[#7A2E0B]"}`}
+            >
+              {selectMode ? "選ぶのをやめる" : "まとめて選ぶ"}
+            </button>
+            {selectMode && (
+              <button
+                type="button"
+                data-control="bulk-all"
+                onClick={() => setSelectedIds((current) => toggleAll(current, paged.items.map((item) => item.id)))}
+                className="h-11 rounded-lg border border-border bg-card px-3 text-sm font-bold"
+              >
+                このページをすべて選ぶ
+              </button>
+            )}
             <label className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground text-xs font-bold">表示件数</span>
               <select
@@ -817,10 +883,17 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
                   </p>
                 </Link>
                 <div className="flex justify-end px-2 pb-1.5 sm:px-3">
+                  {selectMode ? (
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm font-bold text-[#7A2E0B]" data-card="bulk-pick">
+                      <input type="checkbox" className="size-5" checked={selectedIds.includes(listing.id)} onChange={() => setSelectedIds((current) => toggleSelected(current, listing.id))} />
+                      選ぶ
+                    </label>
+                  ) : (
                   <label className="flex min-h-10 cursor-pointer items-center gap-1 rounded-md px-2.5 text-xs font-medium text-muted-foreground">
                     <input type="checkbox" className="size-3.5" checked={compareIds.includes(listing.id)} onChange={() => toggleCompare(listing.id)} />
                     比べる
                   </label>
+                  )}
                 </div>
               </li>
               );
@@ -861,7 +934,22 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         </footer>
       </main>
 
-      {compareIds.length > 0 && (
+      {selectMode && (
+        <div className={BOTTOM_BAR_CLASS} style={{ background: BOTTOM_BAR_BG, borderColor: "#F0C8AE" }} data-library="bulk-bar">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold" aria-live="polite">{selectedIds.length}台を選択中</p>
+            <div className="flex gap-2">
+              <Button variant="outline" disabled={!selectedIds.length || bulkBusy} onClick={() => void bulkPass()}>
+                見送りにする
+              </Button>
+              <Button disabled={!selectedIds.length || bulkBusy} onClick={() => void bulkDelete()} className="bg-[#B42318] text-white hover:bg-[#B42318]/90">
+                削除する
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {!selectMode && compareIds.length > 0 && (
         <div className={BOTTOM_BAR_CLASS} style={{ background: BOTTOM_BAR_BG, borderColor: "#F0C8AE" }} data-library="compare-bar">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <p className="text-sm">
