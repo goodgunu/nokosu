@@ -45,6 +45,7 @@ import { priceChange } from "@/lib/price-history";
 import { ENDED_KEPT_LABEL, endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { StarRatingView } from "@/components/star-rating";
+import { ALREADY_SAVED_LABEL, findSaved, RESAVED_NOTICE } from "@/lib/duplicate-save";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
 import { watchLabel, type ArchiveRecord, type ParsedListing } from "@/lib/types";
@@ -296,7 +297,11 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
         throw new Handled(result.message);
       }
       setDraft(result.listing);
-      setNotice("写真を選んでから残してください。選ばなかった写真は保存しません。");
+      setNotice(
+        findSaved(listings, result.listing.id)
+          ? `${ALREADY_SAVED_LABEL}。保存した車を見るか、もう一度残して内容を新しくできます。`
+          : "写真を選んでから残してください。選ばなかった写真は保存しません。",
+      );
     } catch (error) {
       // 案内を出し済み（Handled）のときは、そのまま残す
       if (!(error instanceof Handled)) {
@@ -330,7 +335,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               ? `写真は${saved.record.photoCount}枚残しました。`
               : "写真は残していません。";
       {
-        const text = saved.updated ? `同じ車両を更新しました。${photoNote}` : `アカウントに保存しました。${photoNote}`;
+        const text = saved.updated ? `${RESAVED_NOTICE}${photoNote}` : `アカウントに保存しました。${photoNote}`;
         setNotice(text);
         showToast(saved.updated ? "更新しました" : "保存しました");
       }
@@ -483,6 +488,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
             <PhotoPicker
               listing={draft}
               replacing={listings.some((item) => item.id === draft.id)}
+              existing={findSaved(listings, draft.id)}
               busy={busy}
               onKeep={(indexes) => void keepDraft(indexes)}
               onTextOnly={() => void keepDraft(null)}

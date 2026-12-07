@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PHOTO_KEEP_LIMIT } from "@/lib/keep-photos";
-import type { ParsedListing } from "@/lib/types";
+import type { ArchiveRecord, ParsedListing } from "@/lib/types";
+import { alreadySavedText, savedDetailHref } from "@/lib/duplicate-save";
 
 export function PhotoPicker({
   listing,
   replacing,
+  existing,
   busy,
   onKeep,
   onTextOnly,
@@ -15,6 +18,8 @@ export function PhotoPicker({
 }: {
   listing: ParsedListing;
   replacing: boolean;
+  // すでに保存している同じ車（あれば「もう保存しています」と元の詳細への道を出す）
+  existing?: Pick<ArchiveRecord, "id" | "savedAt">;
   busy: string;
   onKeep: (indexes: number[]) => void;
   onTextOnly: () => void;
@@ -44,6 +49,15 @@ export function PhotoPicker({
   return (
     <section className="mt-4 rounded-2xl border bg-card px-4 py-5 sm:px-6">
       <h2 className="font-heading text-2xl">残す写真を選ぶ</h2>
+      {existing && (
+        <div className="mt-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: "var(--border, #F0C8AE)", background: "#FFF7F0", color: "#7A2E0B" }} data-picker="already-saved">
+          <p className="font-bold">{alreadySavedText(existing)}</p>
+          <p className="mt-1 text-xs leading-5">もう一度残すと、同じ車の内容を新しくします（メモ・タグ・評価はそのまま）。</p>
+          <Link href={savedDetailHref(existing.id)} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">
+            保存した車を見る
+          </Link>
+        </div>
+      )}
       <p className="text-muted-foreground mt-2 text-sm leading-7">
         {listing.title}の写真を{listing.photos.length}枚表示しています。販売店のPRや、車と関係ないものは外して、残したい写真だけ選んでください。選んでいない写真は保存しません。
         {replacing ? " 保存すると、今残している写真はこの選択に入れ替わります。" : ""}
