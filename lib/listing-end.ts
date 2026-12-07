@@ -93,3 +93,6 @@ export function endSummary(record: Pick<ArchiveRecord, "availability" | "endInfo
     dateLabel: "終了日不明",
   };
 }
+
+/** 掲載が終わった車の言い方。記録は消えないことを一緒に伝える */
+export const ENDED_KEPT_LABEL = "掲載終了（記録は残っています）";

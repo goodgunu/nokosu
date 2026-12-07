@@ -132,7 +132,7 @@ export function SameModelMarketCard({ record }: { record: ArchiveRecord }) {
                 ) : null}
                 <span className="min-w-0 flex-1 truncate font-bold" style={{ color: "#7A2E0B" }}>
                   {peer.name}
-                  {peer.availability === "ended" ? <span className="text-muted-foreground ml-1 text-xs font-normal">掲載終了</span> : null}
+                  {peer.availability === "ended" ? <span className="text-muted-foreground ml-1 text-xs font-normal">掲載終了（記録あり）</span> : null}
                 </span>
                 <span className="shrink-0 tabular-nums font-extrabold" style={{ color: "#E4682C" }}>{peer.display}</span>
               </Link>

@@ -47,6 +47,7 @@ import { SameModelMarketCard } from "@/components/same-model-market-card";
 import { SimilarCarsLink } from "@/components/similar-cars-link";
 import { LoanEstimateCard } from "@/components/loan-estimate-card";
 import { PriceDropBadgeView } from "@/components/price-drop-badge";
+import { ENDED_KEPT_LABEL } from "@/lib/listing-end";
 import { ListingTagsCard } from "@/components/listing-tags-card";
 import { InquiryDraftCard } from "@/components/inquiry-draft-card";
 import { checkListing, deleteRemoteListing, fetchListing, loadRemotePhotos, patchListing, photoSrc, saveKept } from "@/lib/remote";
@@ -350,9 +351,12 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
           <span>
             <span className={`mr-2 inline-block size-1.5 rounded-full align-middle ${record.availability === "live" ? "bg-live" : "bg-[#b5b5b5]"}`} />
             <span className={record.availability === "ended" ? "font-bold text-black" : record.availability === "live" ? "font-bold text-live" : ""}>
-              {record.availability === "ended" ? "掲載終了" : record.availability === "live" ? "掲載中" : "まだ確認していません"}
+              {record.availability === "ended" ? ENDED_KEPT_LABEL : record.availability === "live" ? "掲載中" : "まだ確認していません"}
             </span>
-            {checked ? <span className="text-muted-foreground" data-detail="last-checked"> ・ 最終チェック {checked}（日本時間）</span> : null}
+            <span className="text-muted-foreground" data-detail="last-checked"> ・ 最後に確認 {checked || `${jstDateTime(record.savedAt)}（保存したとき）`}（日本時間）</span>
+            <a href={record.sourceUrl} target="_blank" rel="noreferrer" className="block text-xs leading-6 font-bold underline underline-offset-4" style={{ color: "#7A2E0B" }} data-detail="source-link">
+              出典：{SOURCE_LABEL[sourceOf(record)]}の元の掲載ページを開く
+            </a>
             {attemptFailed ? <span className="text-muted-foreground block text-xs leading-5" data-detail="check-retry">直近のチェックで掲載ページを読み取れませんでした。次の自動チェックでもう一度見ます。</span> : null}
             {record.availability !== "ended" ? <span className="text-muted-foreground block text-xs leading-5" data-detail="auto-check-note">毎朝7時ごろに自動でチェックしています</span> : null}
           </span>
@@ -389,7 +393,7 @@ export function ListingScreen({ id, startPicking = false, highlight = false }: {
         <p className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
           <span className="mr-1 inline-flex"><SourceBadge record={record} /></span>
           <span className={record.availability === "ended" ? "font-bold text-black" : record.availability === "live" ? "font-bold text-live" : "text-muted-foreground"}>
-            {record.availability === "ended" ? "掲載終了" : record.availability === "live" ? "掲載中" : "未確認"}
+            {record.availability === "ended" ? ENDED_KEPT_LABEL : record.availability === "live" ? "掲載中" : "未確認"}
           </span>
           {info.region && <span className="text-muted-foreground"> ・ {info.region}</span>}
           <ListingAgeBadge record={record} className="ml-1" />

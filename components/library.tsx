@@ -40,7 +40,7 @@ import { LibraryPager } from "@/components/library-pager";
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, PAGE_SIZE_KEY, paginate, parsePage, parsePageSize, type PageSize } from "@/lib/library-page";
 import { SOURCE_LABEL, sourceOf, type Source } from "@/lib/sites";
 import { priceChange } from "@/lib/price-history";
-import { endSummary } from "@/lib/listing-end";
+import { ENDED_KEPT_LABEL, endSummary } from "@/lib/listing-end";
 import { ListingAgeBadge } from "@/components/listing-age-badge";
 import { deleteRemoteListing, photoSrc, fetchListings, loadRemotePhotos, patchListing, saveKept, uploadSavedCar } from "@/lib/remote";
 import { requestArchive, saveErrorMessage } from "@/lib/save-listing";
@@ -814,7 +814,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               const ended = listing.availability === "ended";
               const endInfo = endSummary(listing);
               const status = ended
-                ? "掲載終了"
+                ? ENDED_KEPT_LABEL
                 : change.kind === "same"
                   ? listing.availability === "live"
                     ? "掲載中"
