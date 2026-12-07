@@ -949,7 +949,7 @@ export function Library({ lineReady = false }: { lineReady?: boolean }) {
               <Button variant="outline" disabled={!selectedIds.length || bulkBusy} onClick={() => void bulkPass()}>
                 見送りにする
               </Button>
-              <Button disabled={!selectedIds.length || bulkBusy} onClick={() => void bulkDelete()} className="bg-[#B42318] text-white hover:bg-[#B42318]/90">
+              <Button disabled={!selectedIds.length || bulkBusy} onClick={() => void bulkDelete()} variant="destructive">
                 削除する
               </Button>
             </div>
