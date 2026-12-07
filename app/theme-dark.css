@@ -12,7 +12,6 @@ html.dark {
   color-scheme: dark;
   --orange: #E4682C;
   --orange-ink: #f5b48c;
-  --live: #4ade80;
   --green: #E4682C;
   --background: #121212;
   --foreground: #ececec;
@@ -142,6 +141,7 @@ html.dark .bg-\[\#FAF7F2\],
 html.dark [class*="bg-[#FAF7F2]/"] {
   background-color: var(--dk-surface-2);
 }
+html.dark .bg-yahoo\/40,
 html.dark .bg-\[\#FFF8D6\],
 html.dark [class*="bg-[#FFF8D6]/"],
 html.dark .bg-\[\#fff8d6\],
@@ -185,6 +185,8 @@ html.dark .bg-\[\#ffdc00\] .bg-white\/95 {
 }
 
 /* 濃い文字 → ダークで読める文字（クラス）。黄色の面の中は --dk-fg で黒に戻ります */
+html.dark .text-ink\/85,
+html.dark .text-ink\/80,
 html.dark .text-black,
 html.dark .text-ink,
 html.dark .text-\[\#111111\],
@@ -196,6 +198,7 @@ html.dark .text-black\/80,
 html.dark .text-foreground {
   color: var(--dk-fg);
 }
+html.dark .text-ink\/70,
 html.dark .text-black\/75,
 html.dark .text-black\/70,
 html.dark .text-stone-700,
@@ -204,7 +207,9 @@ html.dark [class*="text-[#555555]/"] {
   color: var(--dk-fg-2);
 }
 html.dark .text-\[\#6B6560\],
-html.dark [class*="text-[#6B6560]/"] {
+html.dark [class*="text-[#6B6560]/"],
+html.dark .text-ink\/60,
+html.dark .text-ink\/50 {
   color: var(--dk-fg-3);
 }
 html.dark .text-amber-900,
@@ -229,8 +234,15 @@ html.dark .text-orange-ink {
 html.dark .text-sky-800 {
   color: #7dd3fc;
 }
+html.dark .text-live {
+  color: #4ade80;
+}
+html.dark .text-ended {
+  color: #f87171;
+}
 
 /* 線 */
+html.dark .border-ink\/20,
 html.dark .border-black\/10,
 html.dark .border-black\/15,
 html.dark .border-black\/20,
